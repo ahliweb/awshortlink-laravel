@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Analytics\AnalyticsService;
@@ -20,7 +21,7 @@ Migrator::resetAllData();
 $appDb = PostgreSql::app();
 $resolverDb = PostgreSql::resolver();
 
-// Create & approve baseline active link /buka/promo-62 and /buka/promo62
+// Create & approve baseline active link <base>/promo-62 and <base>/promo62
 $draftHknDash = LinkLifecycleService::createDraft(
     actorId: Migrator::USER_PLATFORM_OWNER,
     unitId: Migrator::UNIT_ROOT,
@@ -49,7 +50,7 @@ LinkLifecycleService::approveAndPublish(
 
 // TV-001: Uppercase ASCII slug normalized to lowercase -> 302 Found
 $tv001 = ResolveSlug::resolve('GET', 'PROMO-62', ['User-Agent' => 'Mozilla/5.0 Chrome/130.0'], $resolverDb);
-TestAssert::same(302, $tv001['http_status'], 'TV-001: GET /buka/PROMO-62 must return 302');
+TestAssert::same(302, $tv001['http_status'], ('TV-001: GET ' . Branding::basePath() . '/PROMO-62 must return 302'));
 TestAssert::same('https://ahliweb.com/info/promo-62', $tv001['location'], 'TV-001: Location must match canonical URL');
 TestAssert::contains('no-store', $tv001['headers']['Cache-Control'], 'TV-001: Cache-Control must include no-store');
 TestAssert::same('no-referrer', $tv001['headers']['Referrer-Policy'], 'TV-001: Referrer-Policy must be no-referrer');
@@ -139,17 +140,17 @@ $ctx->run(static function (\PDO $db): void {
     TestAssert::same('CHAINED_SHORTENER_FORBIDDEN', $tv014['error_code'], 'TV-014: CHAINED_SHORTENER_FORBIDDEN');
 });
 
-// TV-015: Incoming query string on /buka/promo62?token=... is never forwarded to destination
+// TV-015: Incoming query string on <base>/promo62?token=... is never forwarded to destination
 $tv015 = ResolveSlug::resolve('GET', 'promo62', ['User-Agent' => 'Mozilla/5.0 Firefox/132.0'], $resolverDb);
 TestAssert::same(302, $tv015['http_status'], 'TV-015: 302');
 TestAssert::same('https://ahliweb.com/promo62', $tv015['location'], 'TV-015: Location never appends incoming query string');
 
-// TV-016: HEAD /buka/promo62 returns 302 + Location but does NOT increment click counter
+// TV-016: HEAD <base>/promo62 returns 302 + Location but does NOT increment click counter
 $tv016 = ResolveSlug::resolve('HEAD', 'promo62', ['User-Agent' => 'Mozilla/5.0 Firefox/132.0'], $resolverDb);
 TestAssert::same(302, $tv016['http_status'], 'TV-016: HEAD returns 302');
 TestAssert::same(false, $tv016['click_recorded'], 'TV-016: HEAD must not record click');
 
-// TV-017: POST /buka/promo62 rejected with 405 Method Not Allowed + Allow: GET, HEAD
+// TV-017: POST <base>/promo62 rejected with 405 Method Not Allowed + Allow: GET, HEAD
 $tv017 = ResolveSlug::resolve('POST', 'promo62', [], $resolverDb);
 TestAssert::same(405, $tv017['http_status'], 'TV-017: POST must return 405');
 TestAssert::same('GET, HEAD', $tv017['headers']['Allow'], 'TV-017: Allow header must be GET, HEAD');

@@ -4,7 +4,7 @@
 # Pakai: SSH_HOST=... REMOTE_DIR=... ./scripts/activate-admin.sh [email]
 set -euo pipefail
 : "${SSH_HOST:?set SSH_HOST (ssh config alias or user@host)}"
-: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html/buka)}"
+: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html)}"
 EMAIL="${1:-owner@ahliweb.com}"
 
 read -rsp "Password baru untuk ${EMAIL} (min 12 karakter): " PW; echo

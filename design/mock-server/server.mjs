@@ -48,7 +48,7 @@ function resolveRef(spec, refObj) {
 }
 
 export function createContractMockServer(spec = loadYamlSpec()) {
-  const basePath = '/buka/api/v1';
+  const basePath = '/api/v1';
   const routes = [];
 
   for (const [rawPath, pathItem] of Object.entries(spec.paths || {})) {
@@ -120,7 +120,7 @@ export function createContractMockServer(spec = loadYamlSpec()) {
       });
       res.end(
         JSON.stringify({
-          type: 'https://s.ahliweb.com/buka/problems/method-not-allowed',
+          type: 'https://s.ahliweb.com/problems/method-not-allowed',
           title: 'Metode HTTP Tidak Diizinkan',
           status: 405,
           code: 'METHOD_NOT_ALLOWED',
@@ -207,6 +207,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const port = Number(process.env.PORT || 4010);
   const { server, routes } = createContractMockServer();
   server.listen(port, '127.0.0.1', () => {
-    console.log(`AW Shortlink Contract Mock Server listening on http://127.0.0.1:${port}/buka/api/v1 (${routes.length} operations loaded from docs/api/openapi.yaml)`);
+    console.log(`AW Shortlink Contract Mock Server listening on http://127.0.0.1:${port}/api/v1 (${routes.length} operations loaded from docs/api/openapi.yaml)`);
   });
 }

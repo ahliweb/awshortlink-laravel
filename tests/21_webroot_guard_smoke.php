@@ -7,7 +7,7 @@ require dirname(__DIR__) . '/bootstrap/autoload.php';
 use Tests\TestAssert;
 
 /*
- * TST-OPS-WEBROOT-001 - the /buka/ webroot guard written by scripts/build-release-zip.sh denies everything except the
+ * TST-OPS-WEBROOT-001 - the <base>/ webroot guard written by scripts/build-release-zip.sh denies everything except the
  * front controller, public assets and application routes; scripts/upgrade-ssh.sh reports leftover uploads and checks
  * the guard over HTTP after every upgrade.
  *
@@ -18,7 +18,7 @@ use Tests\TestAssert;
  *
  * The root .htaccess is extracted from the build script and its RewriteRule/RewriteCond/FilesMatch patterns are
  * evaluated with PCRE (the engine Apache uses) against request paths, emulating per-directory matching relative to
- * RewriteBase /buka/. A one-off run against a real Apache + mod_rewrite + PHP is recorded in the PR.
+ * RewriteBase <base>/. A one-off run against a real Apache + mod_rewrite + PHP is recorded in the PR.
  */
 echo "==> [21] Running Webroot Guard Suite (.htaccess allowlist, leftover report, TST-OPS-WEBROOT-001)...\n";
 
@@ -30,7 +30,21 @@ TestAssert::true($start !== false, 'Build: root .htaccess heredoc found');
 $body = substr($build, (int) $start);
 $body = substr($body, strpos($body, "\n") + 1);
 $htaccess = substr($body, 0, (int) strpos($body, "\nEOF\n"));
-TestAssert::contains('RewriteBase /buka/', $htaccess, 'htaccess: RewriteBase /buka/');
+TestAssert::contains('RewriteBase @@REWRITE_BASE@@', $htaccess, 'htaccess: RewriteBase is a placeholder resolved from the base path at build time');
+TestAssert::contains('REWRITE_BASE="${BASE_PATH}/"', $build, 'Build: RewriteBase derives from the base path of BASE_URL ("/" at the domain root)');
+TestAssert::contains('sed -i "s#@@REWRITE_BASE@@#${REWRITE_BASE}#" "${STAGING_DIR}/.htaccess"', $build, 'Build: placeholder replaced in the staged .htaccess');
+TestAssert::true(!str_contains($build, 'staging_buka') && !str_contains($build, 's.ahliweb.com/buka'), 'Build: no hardcoded /buka install path');
+
+// Every top-level directory denied by the guard must be a reserved slug, so at the domain root no slug can point at a
+// path the web server refuses to serve.
+preg_match('/RewriteRule \^\(([^)]+)\)\(\/\.\*\)\?\$ - \[F/', $htaccess, $dirRule);
+$deniedDirs = array_values(array_filter(explode('|', (string) ($dirRule[1] ?? '')), static fn (string $d): bool => $d !== '\\.git'));
+$reserved = (require $root . '/config/shortlink.php')['reserved_slugs'];
+TestAssert::true(count($deniedDirs) >= 8, 'htaccess: directory deny rule parsed');
+foreach ($deniedDirs as $dir) {
+    TestAssert::true(in_array($dir, $reserved, true), "Directory denied by the guard is a reserved slug: {$dir}");
+}
+
 
 // --- Parse the deny rules (RewriteRule <pattern> - [F,...]) with their RewriteCond lines, in order.
 $rules = [];
@@ -58,9 +72,11 @@ TestAssert::true(count($filesMatch) >= 2, 'htaccess: FilesMatch fallbacks for se
 
 $pcre = static fn (string $pattern, bool $nc): string => '~' . str_replace('~', '\~', $pattern) . '~' . ($nc ? 'i' : '');
 
-/** Emulates the deny decision for a request path relative to /buka/ (no leading slash). */
-$denied = static function (string $path) use ($rules, $filesMatch, $pcre): bool {
-    $requestFilename = '/home/u/web/d/public_html/buka/' . $path;
+// The guard is evaluated for a root install (RewriteBase /) and for a subdirectory install (RewriteBase /buka/).
+foreach (['/', '/buka/'] as $rewriteBase) {
+/** Emulates the deny decision for a request path relative to the install directory (no leading slash). */
+$denied = static function (string $path) use ($rules, $filesMatch, $pcre, $rewriteBase): bool {
+    $requestFilename = '/home/u/web/d/public_html' . rtrim($rewriteBase, '/') . '/' . $path;
     foreach ($rules as $rule) {
         $condsOk = true;
         foreach ($rule['conds'] as [$var, $pattern]) {
@@ -92,20 +108,21 @@ $mustDeny = [
     'buka-backup.tar.gz', 'release.zip', 'notes.txt', 'php.ini', 'index.php.bak', 'dump.dump',
 ];
 foreach ($mustDeny as $path) {
-    TestAssert::true($denied($path), "Denied over HTTP: /buka/{$path}");
+    TestAssert::true($denied($path), "[RewriteBase {$rewriteBase}] Denied over HTTP: {$path}");
 }
 $mustAllow = [
     '', 'index.php', 'assets/images/brand-logo.png', 'kampanye', 'admin', 'admin/links', 'laporan',
     'api/v1/health', 'docs',
 ];
 foreach ($mustAllow as $path) {
-    TestAssert::true(!$denied($path), "Allowed (front controller, asset or route): /buka/{$path}");
+    TestAssert::true(!$denied($path), "[RewriteBase {$rewriteBase}] Allowed (front controller, asset or route): {$path}");
+}
 }
 TestAssert::contains('RewriteRule ^ index.php [L]', $htaccess, 'htaccess: unknown paths still routed to index.php');
 TestAssert::contains('Options -Indexes', $htaccess, 'htaccess: directory listing off');
 
-// --- Package ships the public assets at /buka/assets/ (no hand-uploaded copy needed).
-TestAssert::contains('cp -r "${ROOT_DIR}/public/assets" "${STAGING_DIR}/assets"', $build, 'Build: public assets shipped at /buka/assets/');
+// --- Package ships the public assets at <base>/assets/ (no hand-uploaded copy needed).
+TestAssert::contains('cp -r "${ROOT_DIR}/public/assets" "${STAGING_DIR}/assets"', $build, 'Build: public assets shipped at <base>/assets/');
 
 // --- upgrade-ssh.sh reports leftovers (never deletes) and checks the guard over HTTP.
 $upgrade = (string) file_get_contents($root . '/scripts/upgrade-ssh.sh');

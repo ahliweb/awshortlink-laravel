@@ -53,7 +53,7 @@ Check PR otomatis berjalan lewat GitHub Actions (`.github/workflows/ci.yml`). Ge
 
 ## Deployment
 
-Produksi dilakukan operator **tanpa SSH** dari artefak yang dibangun di mesin tepercaya (`scripts/build-artifact.sh`), mengikuti [docs/deployment-no-ssh.md](docs/deployment-no-ssh.md) dan [docs/operations-runbook.md](docs/operations-runbook.md). **Tidak ada deploy produksi tanpa Go/No-Go Gerbang 15 yang ditandatangani dan persetujuan manusia** ([docs/workflow-gates.md](docs/workflow-gates.md)). rute publik `/buka/*` hanya setelah terbukti aman didelegasikan oleh server web situs induk. Jangan menimpa `.htaccess` induk dan jangan membuat endpoint installer, artisan, atau migrasi yang terjangkau web.
+Produksi dilakukan operator **tanpa SSH** dari artefak yang dibangun di mesin tepercaya (`scripts/build-artifact.sh`), mengikuti [docs/deployment-no-ssh.md](docs/deployment-no-ssh.md) dan [docs/operations-runbook.md](docs/operations-runbook.md). **Tidak ada deploy produksi tanpa Go/No-Go Gerbang 15 yang ditandatangani dan persetujuan manusia** ([docs/workflow-gates.md](docs/workflow-gates.md)). rute publik `/*` hanya setelah terbukti aman didelegasikan oleh server web situs induk. Jangan menimpa `.htaccess` induk dan jangan membuat endpoint installer, artisan, atau migrasi yang terjangkau web.
 
 ## Keamanan
 

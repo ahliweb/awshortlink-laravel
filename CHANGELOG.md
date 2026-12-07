@@ -1,10 +1,21 @@
 # Changelog — AW Shortlink Laravel
 
-## [Unreleased] — Rilis publik ahliweb.com: dokumentasi dan identitas digeneralisasi
+## [1.5.9] — URL bawaan di akar domain (base path dari `APP_URL`); klien PostgreSQL 18 di CI — 2026-12-08
 
-Klasifikasi: dokumen dan identitas. Tidak ada perubahan perilaku aplikasi selain yang tercatat di bagian rilis di bawah.
+Klasifikasi: perangkat lunak (routing, paket rilis, skrip deploy), uji, dan dokumen. **Tanpa patch database.** Upgrade dari v1.5.8: kode saja. Instalasi yang tetap berada di subdirektori mempertahankan `APP_URL` dengan path-nya (mis. `https://example.org/buka`) dan memberi `BASE_URL` yang sama saat membangun paket, sehingga `RewriteBase` tetap benar. Pindah ke akar domain berarti mengubah `APP_URL`, document root server, dan membangun ulang paket dengan `BASE_URL` akar. Keputusan: [ADR-0012](docs/adr/0012-base-path-from-app-url-root-default.md), `DEC-036`.
 
 ### Changed
+- **URL bawaan deployment sekarang berada di root domain: `https://s.ahliweb.com/`** (sebelumnya `https://s.ahliweb.com/buka/`). Path dasar aplikasi diambil dari path `APP_URL`: `https://s.ahliweb.com` berarti root (bawaan baru), sedangkan `https://example.org/buka` berarti instalasi di subdirektori `/buka`, yang tetap didukung. Seluruh rute aplikasi (`/`, `/<slug>`, `/admin`, `/admin/login`, `/api/v1/...`, `/livewire/...`, `/assets/...`, `/docs/...`, `/laporan`) dihitung relatif terhadap path dasar itu.
+- **Pada instalasi root, nama rute tingkat atas (mis. `admin`, `api`, `login`, `livewire`, `assets`, `docs`, `laporan`) dicadangkan sebagai slug tautan** dan tidak dapat dipakai untuk membuat tautan pendek.
+- **CI:** image PHP di CI kini memasang PostgreSQL client 18 dari PGDG, sehingga suite 27 berjalan di GitHub Actions.
+- **Variabel lingkungan yang tidak pernah dibaca kode dihapus dari `.env.example` dan `configure-env.sh`:** `SESSION_PATH`, `FILAMENT_PATH`, `LIVEWIRE_UPDATE_PATH`, `LIVEWIRE_ASSET_URL`. `scripts/deploy-ssh.sh` kini mewajibkan `BASE_URL` dan meneruskannya sebagai `APP_URL`.
+- Kontrak OpenAPI: server `https://s.ahliweb.com/api/v1`; mock server melayani `/api/v1/*`.
+- Lisensi MIT: pemegang hak cipta AhliWeb.
+
+### Added
+- Suite `tests/34_base_path_smoke.php` (`TST-BASEPATH-001`): permintaan representatif di bawah base path akar dan `/buka`, penolakan slug yang sama dengan segmen rute tingkat atas, tanpa sisa `/buka` pada HTML mode akar.
+
+### Rilis publik ahliweb.com (bagian dari commit publik v1.5.8)
 - **Repositori publik `ahliweb/awshortlink-laravel` memuat isi produksi v1.5.8 dengan identitas ahliweb.com.** Seluruh dokumen (README, AGENTS, CONTRIBUTING, ADR, desain, runbook, SOP, Panduan Pengguna, skrip generator dokumen formal) ditulis untuk "organisasi pemilik deployment"; AhliWeb (`s.ahliweb.com`) hanyalah identitas dan contoh bawaan. Nama organisasi, logo, dan kode unit akar dibaca dari variabel lingkungan (`BRAND_ORG_NAME`, `BRAND_ORG_SHORT`, `BRAND_ROOT_UNIT_CODE`, `BRAND_LOGO_PATH`, `BRAND_LOGO_URL`).
 - **Peran admin utama organisasi pertama menjadi `org_admin` (label "Admin Utama").** Konstanta unit akar menjadi `UNIT_ROOT`; kode unit akar mengikuti `BRAND_ROOT_UNIT_CODE` (bawaan `AHLIWEB`); data contoh memakai unit bisnis generik (`scripts/seed-example-units.php`).
 - **SOP dan Panduan Pengguna adalah templat berstatus DRAF.** Nomor dokumen, tanggal efektif, pejabat, tanda tangan, stempel, alamat, dan dasar hukum khusus instansi diisi manual oleh pemilik deployment; dasar hukum bawaan dibatasi pada peraturan nasional yang berlaku umum (UU PDP, UU ITE). AI tidak pernah menandatangani, memberi nomor resmi, atau mengisi tanggal efektif.

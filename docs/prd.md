@@ -12,7 +12,7 @@
 ## Requirements / priority / testable acceptance
 | ID | Prio | Requirement | Acceptance |
 | --- | --- | --- | --- |
-| REQ-001 | P0 | Public route /buka/{slug} resolves only approved active URL | Valid GET returns configured 302 and exact Location; no destination network fetch |
+| REQ-001 | P0 | Public route /{slug} resolves only approved active URL | Valid GET returns configured 302 and exact Location; no destination network fetch |
 | REQ-002 | P0 | Human-friendly custom slug and random slug | Unicode/encoding policy, collision/unique and reserved namespace tested |
 | REQ-003 | P0 | Destination editable with version history | Existing short URL remains stable; authorized changes audited and cache-safe |
 | REQ-004 | P0 | URL safety policy | Reject malformed/unsafe schemes, embedded credentials, forbidden hosts; reviewed external domains |
@@ -47,11 +47,11 @@
 - Treat clicks as visits/events, not identity, service completion or medical outcomes.
 
 ## Five canonical flows
-1. Campaign link (example slug `promo62`): staff submits /buka/promo62 -> approver reviews destination -> publishes -> QR print -> eventual destination replacement with new approved version.
-2. Survey link (example slug `skm`): /buka/skm -> safe public survey; Analytics reports daily referrals without full respondent identity.
-3. Unit directory: /buka/direktori -> official directory; unit owner manages associated link content subject to scopes.
-4. Training materials: /buka/materi-pelatihan -> approved public materials; edit destination keeps poster QR stable.
-5. DBD campaign: /buka/cegah-dbd with tagged channel variants; aggregate per-channel comparisons without visitor profiling.
+1. Campaign link (example slug `promo62`): staff submits /promo62 -> approver reviews destination -> publishes -> QR print -> eventual destination replacement with new approved version.
+2. Survey link (example slug `skm`): /skm -> safe public survey; Analytics reports daily referrals without full respondent identity.
+3. Unit directory: /direktori -> official directory; unit owner manages associated link content subject to scopes.
+4. Training materials: /materi-pelatihan -> approved public materials; edit destination keeps poster QR stable.
+5. DBD campaign: /cegah-dbd with tagged channel variants; aggregate per-channel comparisons without visitor profiling.
 
 ## Instrumentation and KPIs
 Service uptime, redirect p50/p95/p99, 4xx/5xx, invalid-destination attempts, time to suspension, number of published links, daily valid clicks, suspicious-bot counts, and accuracy of audit, plus accessibility pass/fail. Clearly separate proposed targets from actual measurements.

@@ -1,6 +1,6 @@
 # Panduan Pengguna AW Shortlink
 
-> **Status: DRAF (belum disahkan).** Versi aplikasi 1.5.8. Versi dokumen 1.1.0. Tanggal 7 Desember 2026.
+> **Status: DRAF (belum disahkan).** Versi aplikasi 1.5.9. Versi dokumen 1.1.0. Tanggal 7 Desember 2026.
 > Organisasi pemilik deployment (contoh: AhliWeb), AhliWeb. Penetap: [Jabatan pimpinan penetap]. Pemeriksa: [Jabatan pemeriksa]. Sumber kanonik; PDF dan HTML dibangun oleh `scripts/generate-manual.py`.
 
 
@@ -97,7 +97,7 @@ Nama, surel, dan alamat tautan pada gambar adalah **data contoh**, bukan data se
 
 Alamat situs sering panjang dan sulit diketik, misalnya `https://ahliweb.com/materi/2026/katalog-layanan-terbaru-contoh.pdf`. **Tautan pendek** adalah alamat singkat yang, bila dibuka, otomatis membawa pengunjung ke alamat panjang itu. Contoh pada panduan ini:
 
-`https://s.ahliweb.com/buka/webinar-pelanggan`
+`https://s.ahliweb.com/webinar-pelanggan`
 
 Bagian terakhir, `webinar-pelanggan`, disebut **slug**. Slug adalah nama pendek yang Anda pilih sendiri, atau yang dibuatkan sistem. Alamat panjang tujuan disebut **URL tujuan**.
 
@@ -124,15 +124,15 @@ Bagian terakhir, `webinar-pelanggan`, disebut **slug**. Slug adalah nama pendek 
 
 | Sisi | Alamat | Untuk siapa |
 | --- | --- | --- |
-| **Publik** (tanpa masuk) | `https://s.ahliweb.com/buka/` | Masyarakat: mencari tautan, membuka tautan, melaporkan masalah. |
-| **Panel admin** (harus masuk) | `https://s.ahliweb.com/buka/admin` | Petugas, Penyetuju, dan Admin Utama. |
+| **Publik** (tanpa masuk) | `https://s.ahliweb.com/` | Masyarakat: mencari tautan, membuka tautan, melaporkan masalah. |
+| **Panel admin** (harus masuk) | `https://s.ahliweb.com/admin` | Petugas, Penyetuju, dan Admin Utama. |
 
-Panduan ini memakai 50 tangkapan layar dari aplikasi versi 1.5.8 dengan data contoh. Aplikasi mengenal 8 peran, 62 izin, dan 8 unit organisasi bawaan (unit akar dan beberapa unit contoh yang dapat diganti).
+Panduan ini memakai 50 tangkapan layar dari aplikasi versi 1.5.9 dengan data contoh. Aplikasi mengenal 8 peran, 62 izin, dan 8 unit organisasi bawaan (unit akar dan beberapa unit contoh yang dapat diganti).
 
 
 ## 3. Peran dan hak akses
 
-**Peran** menentukan apa yang boleh Anda lakukan. Admin yang memberikan peran saat membuat akun Anda. Tabel di bawah dihitung dari aturan izin pada aplikasi versi 1.5.8.
+**Peran** menentukan apa yang boleh Anda lakukan. Admin yang memberikan peran saat membuat akun Anda. Tabel di bawah dihitung dari aturan izin pada aplikasi versi 1.5.9.
 
 | Peran | Buat tautan | Ubah tautan | Setujui, tangguhkan | Lihat statistik | Log audit | Kelola pengguna | Tangani laporan | Pengaturan | Tautan yang terlihat |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -173,9 +173,9 @@ Arti: **Ya** berarti peran itu memegang izin tersebut, **-** berarti tidak. Kolo
 
 | Untuk | Alamat |
 | --- | --- |
-| Halaman publik | `https://s.ahliweb.com/buka/` |
-| Masuk sebagai petugas | `https://s.ahliweb.com/buka/admin/login` |
-| Melaporkan tautan bermasalah | `https://s.ahliweb.com/buka/laporan` |
+| Halaman publik | `https://s.ahliweb.com/` |
+| Masuk sebagai petugas | `https://s.ahliweb.com/admin/login` |
+| Melaporkan tautan bermasalah | `https://s.ahliweb.com/laporan` |
 
 > **Pastikan alamatnya benar**
 > Ketik alamat sendiri atau pakai penanda halaman (bookmark). **Jangan** masuk lewat tautan yang dikirim lewat pesan dari orang tak dikenal. Alamat yang benar diawali `https://` dan memakai domain `s.ahliweb.com`.
@@ -229,7 +229,7 @@ Arti: **Ya** berarti peran itu memegang izin tersebut, **-** berarti tidak. Kolo
 
 ### Langkah-langkah
 
-1. Buka peramban lalu ketik alamat `https://s.ahliweb.com/buka/admin/login`, kemudian tekan **Enter**. Anda juga bisa memilih **Panel Admin Staf** di menu atas halaman publik.
+1. Buka peramban lalu ketik alamat `https://s.ahliweb.com/admin/login`, kemudian tekan **Enter**. Anda juga bisa memilih **Panel Admin Staf** di menu atas halaman publik.
 2. Ketik surel kerja Anda pada kolom **Alamat Email Kerja**.
 3. Ketik kata sandi pada kolom **Kata Sandi**. Titik-titik yang muncul sudah benar; huruf besar dan kecil dibedakan.
 4. Bila akun Anda memakai MFA, buka aplikasi autentikator lalu ketik 6 angka pada kolom **Kode MFA Authenticator**. Bila tidak, biarkan kosong.
@@ -561,7 +561,7 @@ Bila tujuan tautan berisiko **sedang** atau **tinggi**, tautan tidak langsung te
 4. Tekan **Unduh Gambar PNG** untuk dokumen Word atau presentasi dan media sosial.
 5. Atau tekan **Unduh Vektor SVG** untuk cetak besar seperti spanduk dan baliho, karena tetap tajam saat diperbesar.
 
-![Pratinjau kode QR resmi bertanda logo merek untuk tautan /buka/promo-layanan, rincian tautan, serta tombol Unduh Gambar PNG dan Unduh Vektor SVG](screenshots/UI-007-qr-code.png)
+![Pratinjau kode QR resmi bertanda logo merek untuk tautan /promo-layanan, rincian tautan, serta tombol Unduh Gambar PNG dan Unduh Vektor SVG](screenshots/UI-007-qr-code.png)
 
 *Gambar 19. Halaman pratinjau dan unduh kode QR. Penanda: 3 = Rincian tautan; 4 = Tombol Unduh Gambar PNG; 5 = Tombol Unduh Vektor SVG.*
 
@@ -587,12 +587,12 @@ Bab ini menunjukkan sisi publik. Anda mungkin perlu menjelaskannya kepada warga,
 **Siapa:** Siapa saja, tanpa perlu masuk.  
 
 > **Sebelum mulai**
-> Alamat portal `https://s.ahliweb.com/buka/` atau tautan pendek dari poster atau QR.
+> Alamat portal `https://s.ahliweb.com/` atau tautan pendek dari poster atau QR.
 
 
 ### Langkah-langkah
 
-1. Buka `https://s.ahliweb.com/buka/`. **Beranda publik** memuat daftar tautan resmi yang berstatus Aktif dan bervisibilitas Publik.
+1. Buka `https://s.ahliweb.com/`. **Beranda publik** memuat daftar tautan resmi yang berstatus Aktif dan bervisibilitas Publik.
 2. Ketik kata kunci pada **kotak pencarian**, misalnya “promo”.
 3. Tekan **Cari Tautan**. Hanya tautan yang cocok yang tampil.
 4. Tekan **Buka Tautan** pada tautan yang Anda inginkan.
@@ -729,7 +729,7 @@ Bab ini menunjukkan sisi publik. Anda mungkin perlu menjelaskannya kepada warga,
 
 ### Langkah-langkah
 
-1. Buka `https://s.ahliweb.com/buka/laporan`, atau tekan **Laporkan** di beranda atau di samping tautan yang bersangkutan.
+1. Buka `https://s.ahliweb.com/laporan`, atau tekan **Laporkan** di beranda atau di samping tautan yang bersangkutan.
 2. **Langkah 1:** cari tautan yang bermasalah pada kolom pencarian, lalu tekan **Cari Tautan**.
 
 ![Halaman Laporkan Penyalahgunaan Tautan Pendek: Langkah 1 mencari tautan bermasalah, Langkah 2 mengisi formulir laporan](screenshots/UI-018-abuse-report.png)
@@ -858,7 +858,7 @@ Menu **Unit Organisasi** menampilkan susunan organisasi Anda; data bawaan memuat
 
 ## 17. Peran, kebijakan, dan inspektur akses
 
-Bab ini membahas tiga menu kelompok **IAM & Keamanan**. Daftar peran dan daftar kebijakan hanya dibaca; mengubah peran atau kebijakan tidak dilakukan dari layar ini pada versi 1.5.8. Yang dapat Anda kerjakan di sini: memutuskan permintaan peran sensitif, menguji alamat tujuan di simulator, dan memeriksa hak akses seseorang.
+Bab ini membahas tiga menu kelompok **IAM & Keamanan**. Daftar peran dan daftar kebijakan hanya dibaca; mengubah peran atau kebijakan tidak dilakukan dari layar ini pada versi 1.5.9. Yang dapat Anda kerjakan di sini: memutuskan permintaan peran sensitif, menguji alamat tujuan di simulator, dan memeriksa hak akses seseorang.
 
 
 ### Peran dan Izin
@@ -1234,7 +1234,7 @@ Pencatatan tambahan per kunjungan (jenis perangkat, kota). Sifatnya **opt-in** d
 Paling lama 8 jam, dan berakhir bila diam 30 menit.
 
 **Bagaimana melaporkan tautan mencurigakan?**  
-Buka `https://s.ahliweb.com/buka/laporan` atau tekan **Laporkan** di beranda publik, lalu ikuti bab 15.
+Buka `https://s.ahliweb.com/laporan` atau tekan **Laporkan** di beranda publik, lalu ikuti bab 15.
 
 **Bolehkah memakai bit.ly atau penyingkat lain sebagai tujuan?**  
 Tidak. Penyingkat tautan lain dilarang dan akan ditolak.
@@ -1358,7 +1358,9 @@ Isian dalam tanda kurung siku `[...]` belum ditetapkan oleh organisasi dan perlu
 | Versi dokumen | Tanggal | Keterangan |
 | --- | --- | --- |
 | 1.0.0 | 7 Desember 2026 | Penyusunan ulang menyeluruh: bahasa awam, langkah bernomor dengan penanda pada gambar, peran dan hak akses sesuai perilaku aplikasi, pemecahan masalah, dan glosarium. Diterbitkan ulang untuk aplikasi versi 1.5.6: Inspektur Akses kini pemeriksaan sungguhan, menu Pengguna, Peran, Unit, dan Log Audit dibatasi cakupan unit, staf dasar hanya mengelola akun sendiri, peran sensitif menunggu persetujuan pihak kedua, kunci API dibuat dari Pengaturan (kunci tampil sekali), dasbor dan Kesehatan menampilkan data nyata, serta status Log Audit hanya VALID setelah verifikasi. Berstatus draf. |
-| 1.1.0 | [ ...... ] | Diterbitkan untuk aplikasi versi 1.5.8. Tangkapan layar diambil ulang dan ditambah (Kunci API: buat, rahasia tampil sekali, daftar dengan kolom Pemilik, cabut dengan alasan; antrean Permintaan Peran terisi; simulator tujuan; Kesehatan Sistem lengkap). Bab Peran, Kebijakan, dan Pengaturan ditulis ulang sesuai layar itu, pernyataan bahwa kunci belum dapat dicabut dihapus, dan tampilan dirancang ulang (sampul, nomor bab, ikon kotak, potongan gambar berfokus dengan penanda sesuai nomor langkah). Dasar hukum diperiksa ke peraturan.bpk.go.id dan sebagian diganti. Berstatus draf. Tanggal revisi diisi pejabat saat pengesahan. |
+| 1.1.0 | [ ...... ] | Diterbitkan untuk aplikasi versi 1.5.9. Tangkapan layar diambil ulang dan ditambah (Kunci API: buat, rahasia tampil sekali, daftar dengan kolom Pemilik, cabut dengan alasan; antrean Permintaan Peran terisi; simulator tujuan; Kesehatan Sistem lengkap). Bab Peran, Kebijakan, dan Pengaturan ditulis ulang sesuai layar itu, pernyataan bahwa kunci belum dapat dicabut dihapus, dan tampilan dirancang ulang (sampul, nomor bab, ikon kotak, potongan gambar berfokus dengan penanda sesuai nomor langkah). Dasar hukum diperiksa ke peraturan.bpk.go.id dan sebagian diganti. Berstatus draf. Tanggal revisi diisi pejabat saat pengesahan. |
+
+Edisi panduan sebelumnya tetap disimpan sebagai arsip sejarah: `panduan-sistem-lengkap-v1.5.8.pdf`.
 
 
 ## 26. Lampiran: daftar layar contoh
@@ -1367,53 +1369,53 @@ Tabel ini dihitung dari berkas manifest tangkapan layar (50 layar). Alamat yang 
 
 | Kode layar | Alamat | Peran pada contoh |
 | --- | --- | --- |
-| `UI-001-login-gagal` | `/buka/admin/login` | Publik (tanpa masuk) |
-| `UI-001-login-terisi` | `/buka/admin/login` | Publik (tanpa masuk) |
-| `UI-001-login` | `/buka/admin/login` | Publik (tanpa masuk) |
-| `UI-002-dasbor-petugas` | `/buka/admin` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-002-dashboard` | `/buka/admin` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-003-edit-link` | `/buka/admin/links` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-003-links-petugas` | `/buka/admin/links` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-003-links` | `/buka/admin/links` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-004-create-link-berhasil` | `/buka/admin/links?msg=...` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-004-create-link-kirim` | `/buka/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-004-create-link-kosong` | `/buka/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-004-create-link` | `/buka/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-006-approvals-admin-sendiri` | `/buka/admin/approvals` | Admin Utama (contoh), peran Admin Utama |
-| `UI-006-approvals-aktif` | `/buka/admin/approvals?tab=active` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-006-approvals-disetujui` | `/buka/admin/approvals?msg=approved` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
-| `UI-006-approvals-ditangguhkan` | `/buka/admin/approvals?tab=suspended` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-006-approvals-petugas` | `/buka/admin/approvals` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-006-approvals-tinggi` | `/buka/admin/approvals` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
-| `UI-006-approvals` | `/buka/admin/approvals` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
-| `UI-007-qr-code` | `/buka/admin/links/{id}/qr` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-008-public-home` | `/buka/` | Publik (tanpa masuk) |
-| `UI-008-public-mobile` | `/buka/` | Publik (tanpa masuk) |
-| `UI-008-public-search` | `/buka/?q=...` | Publik (tanpa masuk) |
-| `UI-009-halaman-pengalihan` | `/buka/{slug}` | Publik (tanpa masuk) |
-| `UI-009-status-page` | `/buka/{slug}` | Publik (tanpa masuk) |
-| `UI-010-analytics` | `/buka/admin/analytics` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-010-detail-analytics` | `/buka/admin/links/{id}/analytics` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-011-audit-trail` | `/buka/admin/audit` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-012-user-add` | `/buka/admin/users` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-012-user-management` | `/buka/admin/users` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-013-unit-hierarchy` | `/buka/admin/units` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-014-rbac-roles-antrean` | `/buka/admin/roles` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
-| `UI-014-rbac-roles` | `/buka/admin/roles` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-015-abac-policies` | `/buka/admin/policies` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-015-abac-simulator` | `/buka/admin/policies#sim-heading` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-016-access-inspector` | `/buka/admin/access-inspector` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-akses-dibatasi` | `/buka/admin/settings` | Petugas Pemasaran (contoh), peran Admin Unit |
-| `UI-017-api-buat-formulir` | `/buka/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-api-cabut` | `/buka/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-api-dicabut` | `/buka/admin/settings?tab=api&msg=revoked` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-api-kunci-baru` | `/buka/admin/settings/api-keys/create` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-settings-api` | `/buka/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-settings-csv` | `/buka/admin/settings?tab=csv` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-settings-health-rincian` | `/buka/admin/settings?tab=health` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-settings-health` | `/buka/admin/settings?tab=health` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-017-settings-ops` | `/buka/admin/settings?tab=domains` | Pemilik Platform (akun demo), peran Pemilik Platform |
-| `UI-018-abuse-report-form` | `/buka/laporan` | Publik (tanpa masuk) |
-| `UI-018-abuse-report-terkirim` | `/buka/laporan?msg=reported` | Publik (tanpa masuk) |
-| `UI-018-abuse-report` | `/buka/laporan` | Publik (tanpa masuk) |
-| `UI-018-admin-reports` | `/buka/admin/reports` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-001-login-gagal` | `/admin/login` | Publik (tanpa masuk) |
+| `UI-001-login-terisi` | `/admin/login` | Publik (tanpa masuk) |
+| `UI-001-login` | `/admin/login` | Publik (tanpa masuk) |
+| `UI-002-dasbor-petugas` | `/admin` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-002-dashboard` | `/admin` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-003-edit-link` | `/admin/links` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-003-links-petugas` | `/admin/links` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-003-links` | `/admin/links` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-004-create-link-berhasil` | `/admin/links?msg=...` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-004-create-link-kirim` | `/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-004-create-link-kosong` | `/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-004-create-link` | `/admin/links/create` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-006-approvals-admin-sendiri` | `/admin/approvals` | Admin Utama (contoh), peran Admin Utama |
+| `UI-006-approvals-aktif` | `/admin/approvals?tab=active` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-006-approvals-disetujui` | `/admin/approvals?msg=approved` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
+| `UI-006-approvals-ditangguhkan` | `/admin/approvals?tab=suspended` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-006-approvals-petugas` | `/admin/approvals` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-006-approvals-tinggi` | `/admin/approvals` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
+| `UI-006-approvals` | `/admin/approvals` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
+| `UI-007-qr-code` | `/admin/links/{id}/qr` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-008-public-home` | `/` | Publik (tanpa masuk) |
+| `UI-008-public-mobile` | `/` | Publik (tanpa masuk) |
+| `UI-008-public-search` | `/?q=...` | Publik (tanpa masuk) |
+| `UI-009-halaman-pengalihan` | `/{slug}` | Publik (tanpa masuk) |
+| `UI-009-status-page` | `/{slug}` | Publik (tanpa masuk) |
+| `UI-010-analytics` | `/admin/analytics` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-010-detail-analytics` | `/admin/links/{id}/analytics` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-011-audit-trail` | `/admin/audit` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-012-user-add` | `/admin/users` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-012-user-management` | `/admin/users` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-013-unit-hierarchy` | `/admin/units` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-014-rbac-roles-antrean` | `/admin/roles` | Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan |
+| `UI-014-rbac-roles` | `/admin/roles` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-015-abac-policies` | `/admin/policies` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-015-abac-simulator` | `/admin/policies#sim-heading` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-016-access-inspector` | `/admin/access-inspector` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-akses-dibatasi` | `/admin/settings` | Petugas Pemasaran (contoh), peran Admin Unit |
+| `UI-017-api-buat-formulir` | `/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-api-cabut` | `/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-api-dicabut` | `/admin/settings?tab=api&msg=revoked` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-api-kunci-baru` | `/admin/settings/api-keys/create` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-settings-api` | `/admin/settings?tab=api` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-settings-csv` | `/admin/settings?tab=csv` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-settings-health-rincian` | `/admin/settings?tab=health` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-settings-health` | `/admin/settings?tab=health` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-017-settings-ops` | `/admin/settings?tab=domains` | Pemilik Platform (akun demo), peran Pemilik Platform |
+| `UI-018-abuse-report-form` | `/laporan` | Publik (tanpa masuk) |
+| `UI-018-abuse-report-terkirim` | `/laporan?msg=reported` | Publik (tanpa masuk) |
+| `UI-018-abuse-report` | `/laporan` | Publik (tanpa masuk) |
+| `UI-018-admin-reports` | `/admin/reports` | Pemilik Platform (akun demo), peran Pemilik Platform |

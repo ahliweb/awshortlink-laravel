@@ -2,11 +2,11 @@
 
 ## Metadata
 
-- Version: `v1.5.8`
-- Last updated: `2026-12-07`
+- Version: `v1.5.9`
+- Last updated: `2026-12-08`
 - Changeset: `Rilis publik ahliweb.com: dokumentasi digeneralisasi untuk organisasi mana pun yang men-deploy AW Shortlink (AhliWeb sebagai identitas contoh).`
 
-**Status:** Implementasi dirilis sampai `v1.5.8` (berkas `VERSION`; lihat [CHANGELOG](../CHANGELOG.md)). Upgrade database yang ada ke v1.5.8 wajib menerapkan patch SQL `20261206_iam_unit_scope.sql`, `20261207_api_key_rate_limit.sql`, lalu `20261206_rls_single_user_maintenance.sql` (paling akhir) sebelum kode, ke v1.5.0 wajib menerapkan patch SQL v1.5.0 lebih dulu (dan patch v1.4.0 bila database lebih lama dari v1.4.0). Gerbang 9 dan 15 adalah keputusan manusia pada organisasi pemilik deployment ([workflow-gates.md](workflow-gates.md)); dokumen ini tidak menyatakan versi mana yang berjalan di produksi, itu dibuktikan oleh catatan operator deployment Anda.
+**Status:** Implementasi dirilis sampai `v1.5.9` (berkas `VERSION`; lihat [CHANGELOG](../CHANGELOG.md)). v1.5.9 tidak membawa patch database. Upgrade database yang ada dari versi lebih lama ke v1.5.8/v1.5.9 wajib menerapkan patch SQL `20261206_iam_unit_scope.sql`, `20261207_api_key_rate_limit.sql`, lalu `20261206_rls_single_user_maintenance.sql` (paling akhir) sebelum kode, ke v1.5.0 wajib menerapkan patch SQL v1.5.0 lebih dulu (dan patch v1.4.0 bila database lebih lama dari v1.4.0). Gerbang 9 dan 15 adalah keputusan manusia pada organisasi pemilik deployment ([workflow-gates.md](workflow-gates.md)); dokumen ini tidak menyatakan versi mana yang berjalan di produksi, itu dibuktikan oleh catatan operator deployment Anda.
 
 | Path | Deliverable | Workflow |
 | --- | --- | --- |
@@ -57,6 +57,10 @@ See [ADR index](adr/README.md). ADR-0004 is superseded by ADR-0005. Binding chan
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
 
 ## Changelog
+
+### 2026-12-08 - v1.5.9
+
+- URL bawaan di akar domain (`https://s.ahliweb.com/`); base path diambil dari path `APP_URL` ([ADR-0012](adr/0012-base-path-from-app-url-root-default.md)); instalasi subdirektori tetap didukung.
 
 ### 2026-12-07 - v1.5.8
 

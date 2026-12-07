@@ -20,7 +20,7 @@ use RuntimeException;
 /**
  * Deterministic Dynamic ISO/IEC 18004 QR Code SVG & PNG Generator with Center Logo (#16, TST-005, API-019, API-020).
  *
- * Encodes ONLY the canonical public short link URL (`https://<host>/buka/<slug>`),
+ * Encodes ONLY the canonical public short link URL (`https://<host><base>/<slug>`),
  * never the mutable destination URL, so destination updates do not invalidate printed QR codes.
  * Uses Error Correction Level H (30%) and stamps the deployment brand logo cleanly in the center.
  * Scannable by standard mobile smartphone cameras, Google Lens, and QR scanner apps.
@@ -245,7 +245,7 @@ final class RenderQr
             )
             : '';
 
-        $safeTitle = htmlspecialchars('QR Shortlink /buka/' . $slug, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        $safeTitle = htmlspecialchars(('QR Shortlink ' . Branding::basePath() . '/') . $slug, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $safeDesc = htmlspecialchars($encodedUrl, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $headerTags = sprintf("<title>%s</title>\n<desc>%s</desc>\n", $safeTitle, $safeDesc);
 

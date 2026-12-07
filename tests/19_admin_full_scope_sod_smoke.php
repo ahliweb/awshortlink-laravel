@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Abac\RuleSchemaValidator;
 use App\Domain\AccessControl\Database\RlsContext;
@@ -96,8 +97,8 @@ foreach ([
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 $post = static fn (string $actor, string $path, array $body): array => Kernel::handle('POST', $path, $html($actor), [], $body);
 $loc = static fn (array $r): string => (string) ($r['headers']['Location'] ?? '');
-$list = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin/links', $html($actor))['body'];
-$queue = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin/approvals', $html($actor), ['tab' => 'pending'])['body'];
+$list = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($actor))['body'];
+$queue = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/approvals'), $html($actor), ['tab' => 'pending'])['body'];
 
 const ADM_HOST_LOW = 'https://ahliweb.com/';
 const ADM_HOST_MEDIUM = 'https://portal.example.go.id/';
@@ -105,7 +106,7 @@ const ADM_HOST_HIGH = 'https://www.example.com/';
 $future = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->modify('+30 days')->format('Y-m-d');
 
 $create = static function (string $actor, string $slug, string $hostPrefix, string $expiresOn = '') use ($post, $loc): void {
-    $r = $post($actor, '/buka/admin/links/create', [
+    $r = $post($actor, (Branding::basePath() . '/admin/links/create'), [
         'title' => 'Judul ' . $slug,
         'destination_url' => $hostPrefix . $slug,
         'slug_mode' => 'manual',
@@ -129,13 +130,13 @@ $link = static function (string $slug) use ($mig): array {
     }
     return $row;
 };
-$edit = static fn (string $actor, array $l, string $title): array => $post($actor, '/buka/admin/links/edit', [
+$edit = static fn (string $actor, array $l, string $title): array => $post($actor, (Branding::basePath() . '/admin/links/edit'), [
     'link_id' => $l['id'], 'title' => $title, 'destination_url' => '', 'slug' => '',
 ]);
 $formFor = static fn (string $html, string $linkId): bool => str_contains($html, 'name="link_id" value="' . $linkId . '"')
-    && str_contains($html, 'action="/buka/admin/approvals/approve"');
+    && str_contains($html, ('action="' . Branding::basePath() . '/admin/approvals/approve"'));
 $rowFor = static function (string $html, string $slug): string {
-    $pos = strpos($html, '/buka/' . $slug . '<');
+    $pos = strpos($html, (Branding::basePath() . '/') . $slug . '<');
     if ($pos === false) {
         return '';
     }
@@ -191,7 +192,7 @@ TestAssert::same('Diubah Admin Utama', $link('adm-a-low')['title'], 'Refused edi
 $r = $edit($editor, $b, 'Tidak boleh');
 TestAssert::same('Diubah Penyetuju', $link('adm-b-low')['title'], 'editor cannot edit a foreign link');
 
-$qr = static fn (string $actor, array $l): int => (int) Kernel::handle('GET', '/buka/admin/links/' . $l['id'] . '/qr', $html($actor))['status'];
+$qr = static fn (string $actor, array $l): int => (int) Kernel::handle('GET', (Branding::basePath() . '/admin/links/') . $l['id'] . '/qr', $html($actor))['status'];
 TestAssert::same(200, $qr($admin, $a), 'org_admin opens QR of a foreign link');
 TestAssert::same(200, $qr($approver, $a), 'approver opens QR of a foreign link');
 TestAssert::same(404, $qr($unitB, $a), 'unit_admin B gets 404 for QR of A (no existence oracle)');
@@ -262,29 +263,29 @@ $apRow = $rowFor($apQ, 'adm-ap-medium');
 TestAssert::true($apRow !== '' && !$formFor($apRow, (string) $apm['id']), 'approver-proposer gets no approve button for own medium-risk item');
 TestAssert::contains('Tidak dapat menyetujui sendiri (SoD)', $apRow, 'approver-proposer sees the SoD label');
 
-$r = $post($admin, '/buka/admin/approvals/approve', ['link_id' => $m['id']]);
+$r = $post($admin, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $m['id']]);
 TestAssert::contains('msg=approved', $loc($r), 'org_admin approves own medium-risk link');
 $mAfter = $link('adm-own-medium');
 TestAssert::same(['active', 'current', $admin, $admin], [$mAfter['status'], $mAfter['dest_status'], $mAfter['proposed_by'], $mAfter['approved_by']], 'Self-approved by the SoD-exempt admin');
 
-$r = $post($admin, '/buka/admin/approvals/approve', ['link_id' => $h['id']]);
+$r = $post($admin, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $h['id']]);
 TestAssert::contains('msg=approved', $loc($r), 'org_admin approves own high-risk link that has an expiry');
-$r = $post($admin, '/buka/admin/approvals/approve', ['link_id' => $ho['id']]);
+$r = $post($admin, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $ho['id']]);
 TestAssert::contains('msg=err_expiry_required', $loc($r), 'Expiry rule still applies to an SoD-exempt admin');
-$r = $post($admin, '/buka/admin/approvals/approve', ['link_id' => $ho['id'], 'expires_on' => $future]);
+$r = $post($admin, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $ho['id'], 'expires_on' => $future]);
 TestAssert::contains('msg=approved', $loc($r), 'org_admin approves own high-risk link while setting its expiry');
 
 // Edit-form expiry (DEC-027) for the SoD-exempt proposer: may extend the expiry of own ACTIVE high-risk link
 $future2 = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->modify('+60 days')->format('Y-m-d');
-$r = $post($admin, '/buka/admin/links/edit', ['link_id' => $h['id'], 'title' => 'Judul adm-own-high', 'destination_url' => '', 'slug' => '', 'expires_on' => $future2]);
+$r = $post($admin, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $h['id'], 'title' => 'Judul adm-own-high', 'destination_url' => '', 'slug' => '', 'expires_on' => $future2]);
 TestAssert::true(!str_contains($loc($r), 'err'), 'SoD-exempt admin extends expiry of own active high-risk link: ' . $loc($r));
 $expWib = (string) $mig->query("SELECT to_char(expires_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') FROM shortlink.links WHERE slug_normalized = 'adm-own-high'")->fetchColumn();
 TestAssert::same($future2, $expWib, 'Extended expiry saved');
 
-$r = $post($apProposer, '/buka/admin/approvals/approve', ['link_id' => $apm['id']]);
+$r = $post($apProposer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $apm['id']]);
 TestAssert::contains('msg=err_sod', $loc($r), 'approver (not exempt) cannot approve own medium-risk link');
 TestAssert::same('draft', $link('adm-ap-medium')['status'], 'Refused self-approval left the link a draft');
-$r = $post($approver, '/buka/admin/approvals/approve', ['link_id' => $apm['id']]);
+$r = $post($approver, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $apm['id']]);
 TestAssert::contains('msg=approved', $loc($r), 'An independent approver approves it');
 
 // ---------------------------------------------------------------------------------------------------------

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Http\Kernel;
 use App\Support\PostgreSql;
@@ -11,7 +12,7 @@ use App\Support\UuidV7;
 use Tests\TestAssert;
 
 /*
- * TST-DEST-AUTHZ-001 (issue #106, PERM-012 destinations.propose): POST /buka/api/v1/destinations/evaluate used to evaluate a
+ * TST-DEST-AUTHZ-001 (issue #106, PERM-012 destinations.propose): POST <base>/api/v1/destinations/evaluate used to evaluate a
  * URL against the domain rules in RlsContext::systemGlobal() for anyone, anonymous included, and the verdict carried the
  * `reason` text of domain rules. It now needs an admin session and destinations.propose (same as API-004). The URL is only
  * classified, never fetched.
@@ -70,7 +71,7 @@ $evaluate = static function (?string $actor, string $url): array {
     if ($actor !== null) {
         $headers['X-Actor-Id'] = $actor;
     }
-    $r = Kernel::handle('POST', '/buka/api/v1/destinations/evaluate', $headers, [], ['url' => $url]);
+    $r = Kernel::handle('POST', (Branding::basePath() . '/api/v1/destinations/evaluate'), $headers, [], ['url' => $url]);
     $decoded = json_decode((string) $r['body'], true);
 
     return ['status' => (int) $r['status'], 'raw' => (string) $r['body'], 'body' => is_array($decoded) ? $decoded : []];

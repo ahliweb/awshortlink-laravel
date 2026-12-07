@@ -9,6 +9,7 @@ use App\Domain\AccessControl\Gate\AuthorizationPipeline;
 use App\Domain\Audit\AuditWriter;
 use App\Domain\DestinationPolicy\UrlCanonicalizer;
 use App\Domain\Identity\IamScope;
+use App\Support\Branding;
 use App\Support\PostgreSql;
 use App\Support\UuidV7;
 use PDO;
@@ -473,7 +474,7 @@ final class OpsAndSecurityService
         $reportId = UuidV7::generate();
         $db = $resolverPdo ?? PostgreSql::resolver();
         $cleanSlug = strtolower(trim($slugReported));
-        $cleanSlug = preg_replace('#^/buka/#i', '', $cleanSlug);
+        $cleanSlug = preg_replace('#^' . preg_quote(Branding::basePath(), '#') . '/#i', '', $cleanSlug);
         $cleanSlug = trim($cleanSlug, '/');
 
         $linkId = null;

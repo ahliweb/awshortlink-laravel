@@ -6,7 +6,7 @@
 Central site owner (1), unit admin (1-2), program editor (2), approver (1), analyst or communications officer (1), accessibility tester/representative citizen (1-2), hosting/security operator (1). Obtain institutional permission; recruit volunteers; avoid collecting health or personal details. Store consent and recordings securely outside source repository.
 
 ## Research questions
-Who creates links? Who owns a slug when a program ends? What approval applies to an own-domain vs external target? How often must a link be suspended? How does hosting staff change /buka route without SSH? What constitutes a meaningful analytics number for public education? What QR printing sizes? Existing brand guidelines and contact process?
+Who creates links? Who owns a slug when a program ends? What approval applies to an own-domain vs external target? How often must a link be suspended? How does hosting staff change the base-path route without SSH? What constitutes a meaningful analytics number for public education? What QR printing sizes? Existing brand guidelines and contact process?
 
 ## Usability sessions
 Each participant completes tasks on interactive prototype:

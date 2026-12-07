@@ -16,7 +16,12 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 : "${SSH_HOST:?set SSH_HOST (ssh config alias or user@host)}"
-: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html/buka)}"
+: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html)}"
+BASE_URL="${BASE_URL:?set BASE_URL (URL publik instalasi, mis. https://host atau https://host/buka)}"; BASE_URL="${BASE_URL%/}"
+export BASE_URL
+# Base path = path component of BASE_URL ('' di akar domain, '/buka' untuk subfolder); satu sumber dengan APP_URL aplikasi.
+BASE_PATH="${BASE_URL#*://}"; if [[ "${BASE_PATH}" == */* ]]; then BASE_PATH="/${BASE_PATH#*/}"; BASE_PATH="${BASE_PATH%/}"; else BASE_PATH=""; fi
+BASE_PATH_RE="${BASE_PATH//./\\.}"
 ZIP="${ROOT_DIR}/build/awshortlink_release.zip"
 SQL="${ROOT_DIR}/build/database_import.sql"
 SSH_OPTS=(-o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
@@ -98,20 +103,19 @@ else
 fi
 
 echo "==> [5/5] Buat .env (chmod 600) & verifikasi"
-# configure-env.sh membaca: host, port, db, user, pass, 'N' (role terpisah), APP_URL (default)
-{ send_creds; printf 'N\n\n'; } | ssh "${SSH_OPTS[@]}" "${SSH_HOST}" "cd '${REMOTE_DIR}' && ./configure-env.sh" | tail -n 12
+# configure-env.sh membaca: host, port, db, user, pass, 'N' (role terpisah), APP_URL (= BASE_URL; path-nya menjadi base path)
+{ send_creds; printf 'N\n%s\n' "${BASE_URL}"; } | ssh "${SSH_OPTS[@]}" "${SSH_HOST}" "cd '${REMOTE_DIR}' && ./configure-env.sh" | tail -n 12
 
-BASE_URL="${BASE_URL:?set BASE_URL (https://host/buka)}"; BASE_URL="${BASE_URL%/}"
 head_code() { curl -s -o /dev/null -I -w '%{http_code}' --max-redirs 0 "$1" || true; }
-echo "    /buka/ -> HTTP $(head_code "${BASE_URL}/") (harapan 200)"
-echo "    /buka/.env -> HTTP $(head_code "${BASE_URL}/.env") (harapan 403)"
+echo "    / -> HTTP $(head_code "${BASE_URL}/") (harapan 200)"
+echo "    /.env -> HTTP $(head_code "${BASE_URL}/.env") (harapan 403)"
 # Slug uji: SMOKE_SLUGS="a b c" atau, bila kosong, sampai 3 slug publik yang ditautkan di beranda (HEAD, tanpa menambah klik).
-SMOKE_SLUGS="${SMOKE_SLUGS:-$(curl -s --max-redirs 0 "${BASE_URL}/" | grep -oE 'href="(https?://[^"/]+)?/buka/[A-Za-z0-9_-]+/?"' | sed -E 's#^href="(https?://[^"/]+)?/buka/##; s#/?"$##' | grep -viE '^(admin|laporan|docs|api|assets|cari|static|livewire)$' | awk '!s[$0]++' | head -n 3 | tr '\n' ' ' || true)}"
+SMOKE_SLUGS="${SMOKE_SLUGS:-$(curl -s --max-redirs 0 "${BASE_URL}/" | grep -oE "href=\"(https?://[^\"/]+)?${BASE_PATH_RE}/[A-Za-z0-9_-]+/?\"" | sed -E "s#^href=\"(https?://[^\"/]+)?${BASE_PATH_RE}/##; s#/?\"\$##" | grep -viE '^(admin|laporan|docs|api|assets|cari|static|livewire)$' | awk '!s[$0]++' | head -n 3 | tr '\n' ' ' || true)}"
 if [[ -z "${SMOKE_SLUGS// /}" ]]; then
   echo "    tidak ada slug publik untuk diuji (belum ada tautan di beranda)"
 else
   for slug in ${SMOKE_SLUGS}; do
-    echo "    /buka/${slug} -> HTTP $(head_code "${BASE_URL}/${slug}") (harapan 302)"
+    echo "    /${slug} -> HTTP $(head_code "${BASE_URL}/${slug}") (harapan 302)"
   done
 fi
 unset DB_PASS

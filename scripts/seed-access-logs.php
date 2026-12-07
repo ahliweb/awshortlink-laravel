@@ -178,11 +178,11 @@ $rls->run(static function (PDO $tx): void {
         $currentCount = (int) $stChk->fetchColumn();
 
         if ($currentCount > 0) {
-            echo "    Tautan /buka/{$slug} sudah memiliki {$currentCount} log. Lewati seeding.\n";
+            echo "    Tautan /{$slug} sudah memiliki {$currentCount} log. Lewati seeding.\n";
             continue;
         }
 
-        echo "    Menyisipkan log akses untuk /buka/{$slug}...\n";
+        echo "    Menyisipkan log akses untuk /{$slug}...\n";
         foreach ($seedProfiles as $p) {
             $occurredAt = gmdate('Y-m-d H:i:sP', $baseTime - $p['time_offset']);
             $logId = UuidV7::generate();

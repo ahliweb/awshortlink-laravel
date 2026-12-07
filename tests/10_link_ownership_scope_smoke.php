@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Analytics\AnalyticsService;
 use App\Domain\Links\BulkCsvProcessor;
@@ -117,7 +118,7 @@ TestAssert::throws(static fn () => LinkOwnership::scopePredicate(false, 'l.creat
 // ---------------------------------------------------------------------------------------------------------
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 $create = static function (string $actor, string $slug, bool $publish) use ($html): void {
-    $r = Kernel::handle('POST', '/buka/admin/links/create', $html($actor), [], [
+    $r = Kernel::handle('POST', (Branding::basePath() . '/admin/links/create'), $html($actor), [], [
         'title' => 'Judul ' . $slug,
         'destination_url' => 'https://ahliweb.com/' . $slug,
         'slug_mode' => 'manual',
@@ -152,7 +153,7 @@ TestAssert::same('draft', $draftA['status'], 'Draft A stays draft');
 // ---------------------------------------------------------------------------------------------------------
 // 3. ACL-OWN-001 link list
 // ---------------------------------------------------------------------------------------------------------
-$list = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin/links', $html($actor), ['status' => 'all'])['body'];
+$list = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($actor), ['status' => 'all'])['body'];
 $listA = $list($userA);
 TestAssert::contains('milik-staf-a', $listA, 'Creator A sees own link');
 TestAssert::true(!str_contains($listA, 'milik-staf-b'), 'Creator A does NOT see link B');
@@ -160,7 +161,7 @@ $listB = $list($userB);
 TestAssert::contains('milik-staf-b', $listB, 'Creator B sees own link');
 TestAssert::true(!str_contains($listB, 'milik-staf-a'), 'Creator B does NOT see link A');
 TestAssert::true(!str_contains($listB, 'draf-staf-a'), 'Creator B does NOT see draft A');
-$searchB = (string) Kernel::handle('GET', '/buka/admin/links', $html($userB), ['q' => 'staf-a'])['body'];
+$searchB = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($userB), ['q' => 'staf-a'])['body'];
 TestAssert::true(!str_contains($searchB, 'milik-staf-a'), 'Searching for A as B returns nothing');
 foreach ([Migrator::USER_PLATFORM_OWNER => 'protected owner', $roleOwner => 'platform_owner role'] as $owner => $label) {
     $listO = $list($owner);
@@ -175,7 +176,7 @@ TestAssert::true(!str_contains($listRevoked, 'milik-staf-a') && !str_contains($l
 // ---------------------------------------------------------------------------------------------------------
 $post = static fn (string $actor, string $path, array $body): array => Kernel::handle('POST', $path, $html($actor), [], $body);
 
-$r = $post($userB, '/buka/admin/links/edit', ['link_id' => $a['id'], 'title' => 'DIBAJAK', 'destination_url' => '', 'status' => 'archived', 'slug' => '']);
+$r = $post($userB, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $a['id'], 'title' => 'DIBAJAK', 'destination_url' => '', 'status' => 'archived', 'slug' => '']);
 TestAssert::contains('msg=err_update', (string) ($r['headers']['Location'] ?? ''), 'B editing A is refused');
 TestAssert::contains(LinkOwnership::DENY_CODE, urldecode((string) ($r['headers']['Location'] ?? '')), 'Refusal reports not found');
 $after = $linkRow('milik-staf-a');
@@ -183,44 +184,44 @@ TestAssert::same($a['title'], $after['title'], 'Title of A unchanged after forei
 TestAssert::same('active', $after['status'], 'Status of A unchanged after foreign edit');
 TestAssert::same($a['version'], $after['version'], 'Version of A unchanged after foreign edit');
 
-$r = $post($userB, '/buka/admin/links/toggle-visibility', ['link_id' => $a['id'], 'visibility' => 'unlisted']);
+$r = $post($userB, (Branding::basePath() . '/admin/links/toggle-visibility'), ['link_id' => $a['id'], 'visibility' => 'unlisted']);
 TestAssert::contains('msg=err_update', (string) ($r['headers']['Location'] ?? ''), 'B hiding A is refused');
 TestAssert::same('public', $linkRow('milik-staf-a')['visibility'], 'Visibility of A unchanged');
 
-$r = $post($userB, '/buka/admin/links/delete', ['link_id' => $a['id']]);
+$r = $post($userB, (Branding::basePath() . '/admin/links/delete'), ['link_id' => $a['id']]);
 TestAssert::contains('msg=err_delete', (string) ($r['headers']['Location'] ?? ''), 'B archiving A is refused');
 TestAssert::same('active', $linkRow('milik-staf-a')['status'], 'A not archived by B');
 
-$r = $post($userB, '/buka/admin/links/restore', ['link_id' => $a['id']]);
+$r = $post($userB, (Branding::basePath() . '/admin/links/restore'), ['link_id' => $a['id']]);
 TestAssert::contains('msg=err_restore', (string) ($r['headers']['Location'] ?? ''), 'B restoring A is refused');
 
 $st =$mig->prepare('SELECT count(*) FROM shortlink.link_audit_events WHERE link_id = :lid AND actor_id = :actor');
 $st->execute([':lid' => $a['id'], ':actor' => $userB]);
 TestAssert::same(0, (int) $st->fetchColumn(), 'No audit mutation recorded for refused foreign actions');
 
-$r = $post($userA, '/buka/admin/links/edit', ['link_id' => $a['id'], 'title' => 'Judul Baru A', 'destination_url' => '', 'status' => 'active', 'slug' => '']);
+$r = $post($userA, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $a['id'], 'title' => 'Judul Baru A', 'destination_url' => '', 'status' => 'active', 'slug' => '']);
 TestAssert::contains('msg=updated', (string) ($r['headers']['Location'] ?? ''), 'Creator A edits own link');
 TestAssert::same('Judul Baru A', $linkRow('milik-staf-a')['title'], 'A title updated by creator');
 
-$r = $post($roleOwner, '/buka/admin/links/edit', ['link_id' => $b['id'], 'title' => 'Diubah Owner', 'destination_url' => '', 'status' => 'active', 'slug' => '']);
+$r = $post($roleOwner, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $b['id'], 'title' => 'Diubah Owner', 'destination_url' => '', 'status' => 'active', 'slug' => '']);
 TestAssert::contains('msg=updated', (string) ($r['headers']['Location'] ?? ''), 'Owner (role) edits link B');
 TestAssert::same('Diubah Owner', $linkRow('milik-staf-b')['title'], 'B title updated by owner');
 
-$r = $post(Migrator::USER_PLATFORM_OWNER, '/buka/admin/links/toggle-visibility', ['link_id' => $a['id'], 'visibility' => 'unlisted']);
+$r = $post(Migrator::USER_PLATFORM_OWNER, (Branding::basePath() . '/admin/links/toggle-visibility'), ['link_id' => $a['id'], 'visibility' => 'unlisted']);
 TestAssert::contains('msg=hidden', (string) ($r['headers']['Location'] ?? ''), 'Protected owner hides link A');
-$post(Migrator::USER_PLATFORM_OWNER, '/buka/admin/links/toggle-visibility', ['link_id' => $a['id'], 'visibility' => 'public']);
+$post(Migrator::USER_PLATFORM_OWNER, (Branding::basePath() . '/admin/links/toggle-visibility'), ['link_id' => $a['id'], 'visibility' => 'public']);
 
 // ---------------------------------------------------------------------------------------------------------
 // 5. ACL-OWN-003 QR (admin screen + download + REST API)
 // ---------------------------------------------------------------------------------------------------------
-$qrPath = '/buka/admin/links/' . $a['id'] . '/qr';
+$qrPath = (Branding::basePath() . '/admin/links/') . $a['id'] . '/qr';
 TestAssert::same(404, Kernel::handle('GET', $qrPath, $html($userB))['status'], 'B cannot open QR of A');
 TestAssert::same(404, Kernel::handle('GET', $qrPath, $html($userB), ['download' => 'svg'])['status'], 'B cannot download QR of A');
 TestAssert::same(200, Kernel::handle('GET', $qrPath, $html($userA))['status'], 'A opens own QR');
 TestAssert::same(200, Kernel::handle('GET', $qrPath, $html($roleOwner))['status'], 'Owner opens QR of A');
-$apiQr = Kernel::handle('GET', '/buka/api/v1/links/' . $a['id'] . '/qr.svg', ['X-Actor-Id' => $userB]);
+$apiQr = Kernel::handle('GET', (Branding::basePath() . '/api/v1/links/') . $a['id'] . '/qr.svg', ['X-Actor-Id' => $userB]);
 TestAssert::same(404, $apiQr['status'], 'API QR of A refused for B as not found');
-$apiQrOwn = Kernel::handle('GET', '/buka/api/v1/links/' . $a['id'] . '/qr.svg', ['X-Actor-Id' => $userA]);
+$apiQrOwn = Kernel::handle('GET', (Branding::basePath() . '/api/v1/links/') . $a['id'] . '/qr.svg', ['X-Actor-Id' => $userA]);
 TestAssert::same(200, $apiQrOwn['status'], 'API QR of A allowed for A');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -233,16 +234,16 @@ $insStat = $mig->prepare(
 $insStat->execute([':lid' => $a['id'], ':unit' => $root, ':v' => 40]);
 $insStat->execute([':lid' => $b['id'], ':unit' => $root, ':v' => 70]);
 
-$anPath = '/buka/admin/links/' . $a['id'] . '/analytics';
+$anPath = (Branding::basePath() . '/admin/links/') . $a['id'] . '/analytics';
 TestAssert::same(404, Kernel::handle('GET', $anPath, $html($userB))['status'], 'B cannot open analytics of A');
 TestAssert::same(404, Kernel::handle('GET', $anPath, $html($userB), ['export' => 'csv'])['status'], 'B cannot export analytics CSV of A');
 TestAssert::same(200, Kernel::handle('GET', $anPath, $html($userA))['status'], 'A opens own analytics');
 TestAssert::same(200, Kernel::handle('GET', $anPath, $html(Migrator::USER_PLATFORM_OWNER))['status'], 'Owner opens analytics of A');
 
-$aggA = (string) Kernel::handle('GET', '/buka/admin/analytics', $html($userA))['body'];
+$aggA = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/analytics'), $html($userA))['body'];
 TestAssert::contains('milik-staf-a', $aggA, 'Aggregate analytics lists own link for A');
 TestAssert::true(!str_contains($aggA, 'milik-staf-b'), 'Aggregate analytics hides link B from A');
-$aggO = (string) Kernel::handle('GET', '/buka/admin/analytics', $html($roleOwner))['body'];
+$aggO = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/analytics'), $html($roleOwner))['body'];
 TestAssert::contains('milik-staf-b', $aggO, 'Aggregate analytics lists link B for owner');
 
 $apiB = AnalyticsService::queryDailyStats(actorId: $userA, linkId: (string) $b['id']);
@@ -271,7 +272,7 @@ TestAssert::throws(
     LinkOwnership::DENY_CODE,
     'Service: B cannot archive A'
 );
-$patch = Kernel::handle('PATCH', '/buka/api/v1/links/' . $a['id'], ['X-Actor-Id' => $userB, 'If-Match' => '"v' . $cur['version'] . '"'], [], ['title' => 'X']);
+$patch = Kernel::handle('PATCH', (Branding::basePath() . '/api/v1/links/') . $a['id'], ['X-Actor-Id' => $userB, 'If-Match' => '"v' . $cur['version'] . '"'], [], ['title' => 'X']);
 TestAssert::same(404, $patch['status'], 'API PATCH of A by B answers 404');
 $ok = LinkLifecycleService::updateLinkMetadata($userA, (string) $a['id'], (int) $cur['version'], ['title' => 'Via Layanan'], 'tst');
 TestAssert::same('Via Layanan', $ok['title'], 'Service: creator updates own metadata');
@@ -285,7 +286,7 @@ TestAssert::true(str_contains($csvO, 'milik-staf-a') && str_contains($csvO, 'mil
 // ---------------------------------------------------------------------------------------------------------
 // 8. ACL-OWN-006 approval queue: reviewers keep it, others see only their own items
 // ---------------------------------------------------------------------------------------------------------
-$queue = static fn (string $actor, string $tab): string => (string) Kernel::handle('GET', '/buka/admin/approvals', $html($actor), ['tab' => $tab])['body'];
+$queue = static fn (string $actor, string $tab): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/approvals'), $html($actor), ['tab' => $tab])['body'];
 $revActive = $queue($reviewer, 'active');
 TestAssert::true(str_contains($revActive, 'milik-staf-a') && str_contains($revActive, 'milik-staf-b'), 'Reviewer sees every active link in the queue');
 TestAssert::contains('draf-staf-a', $queue($reviewer, 'pending'), 'Reviewer sees draft A pending');
@@ -299,7 +300,7 @@ TestAssert::true(str_contains($revList, 'milik-staf-a') && str_contains($revList
 TestAssert::same(200, Kernel::handle('GET', $qrPath, $html($reviewer))['status'], 'Reviewer (approver) can open QR of A (ADR-0010)');
 
 // Approval goes through approveAndPublish only (no direct-write fallback); a non-reviewer cannot publish someone else's draft.
-$r = $post($userB, '/buka/admin/approvals/approve', ['link_id' => $draftA['id']]);
+$r = $post($userB, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $draftA['id']]);
 TestAssert::contains('msg=err_forbidden', (string) ($r['headers']['Location'] ?? ''), 'Non-reviewer approve is refused');
 TestAssert::same('draft', $linkRow('draf-staf-a')['status'], 'Draft A not published by non-reviewer');
 

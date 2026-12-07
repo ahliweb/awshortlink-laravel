@@ -77,8 +77,8 @@ const manifest = bacaJson(join(TANGKAP, "manifest.json"));
 const tangkapan = Object.fromEntries(manifest.tangkapan.map((t) => [t.id, t]));
 const skrip = bacaJson(join(VID, "skrip.json"));
 const NAMA = `video-panduan-operasional-v${versi}`;
-// Public URL base of the MP4 and VTT, relative to the player page /buka/docs/video-operasional.html. The video is a
-// STATIC file under /buka/assets/video/ served directly by the web server (native Content-Length and HTTP Range),
+// Public URL base of the MP4 and VTT, relative to the player page <base>/docs/video-operasional.html. The video is a
+// STATIC file under <base>/assets/video/ served directly by the web server (native Content-Length and HTTP Range),
 // because responses streamed through PHP on this host carry no Content-Length and the CDN in front cannot then
 // answer Range requests from its cache (Safari requires Range for video). See docs/deployment-no-ssh.md.
 const URL_VIDEO = "../assets/video/";

@@ -9,7 +9,7 @@ This folder holds the UI/UX and system-design outputs of workflow steps 1, 4, 5�
 | [system-design.md](system-design.md) | Detailed system design: C4 L1–L3, modules, request flows, state machines, PostgreSQL DDL/RLS sketch, ABAC rule DSL, API mapping and contract gaps, security controls, issue #1–#43 mapping, open decisions DES-001..015 | 1, 5–8 | #1–#43 |
 | [ui-ux-design-system.md](ui-ux-design-system.md) | Design tokens with measured contrast, component inventory, screen ↔ API ↔ permission map for UI-001..018, interaction patterns, microcopy guide, WCAG 2.2 AA checklist, Filament 5 mapping | 4 | #4 |
 | [visual/](visual/README.md) | PNG screenshots of all 54 prototype screens at 1440 px and 360 px (regenerate with `visual/capture-screens.js`) | 4 | #4 |
-| [prototype/](prototype/README.md) | Offline clickable HTML prototype of UI-001..018 and public `/buka/` pages (fictitious data, no backend) | 4 | #4, #20 |
+| [prototype/](prototype/README.md) | Offline clickable HTML prototype of UI-001..018 and public `/` pages (fictitious data, no backend) | 4 | #4, #20 |
 | [mock-server/](mock-server/README.md) | Contract-driven OpenAPI 3.1 mock server (`server.mjs`) and Gate 9 contract verifier (`verify-contract.mjs`) | 8, 9 | #8, #9 |
 
 ## Open the prototype

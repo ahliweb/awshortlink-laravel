@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Ops\OpsAndSecurityService;
@@ -16,7 +17,7 @@ use Tests\TestAssert;
  * TST-APIKEY-002 (issue #109, PERM-053 api_keys.manage_own, PERM-054 api_keys.manage_scoped, UI-017 Pengaturan > Kunci API):
  *   1. The key list is read in the actor's own RLS context: a global account sees every key, any other holder of
  *      ops.health.view only their own (it used to be read as the system context, so everybody saw every key).
- *   2. POST /buka/admin/settings/api-keys/revoke revokes a key (reason required, audited, PRG, only owner or
+ *   2. POST <base>/admin/settings/api-keys/revoke revokes a key (reason required, audited, PRG, only owner or
  *      api_keys.manage_scoped); a revoked key no longer authenticates. revokeApiCredential() used to run in a global
  *      RLS context for every caller.
  *   3. The per-key rate limit is counted in the database, so it holds across PDO connections and PHP processes
@@ -95,8 +96,8 @@ foreach ([
 }
 
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
-$revoke = static fn (string $actor, array $body): array => Kernel::handle('POST', '/buka/admin/settings/api-keys/revoke', $html($actor), [], $body);
-$page = static fn (string $actor, string $msg = ''): string => (string) Kernel::handle('GET', '/buka/admin/settings', $html($actor), ['tab' => 'api'] + ($msg !== '' ? ['msg' => $msg] : []))['body'];
+$revoke = static fn (string $actor, array $body): array => Kernel::handle('POST', (Branding::basePath() . '/admin/settings/api-keys/revoke'), $html($actor), [], $body);
+$page = static fn (string $actor, string $msg = ''): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/settings'), $html($actor), ['tab' => 'api'] + ($msg !== '' ? ['msg' => $msg] : []))['body'];
 $loc = static fn (array $r): string => (string) ($r['headers']['Location'] ?? '');
 $one = static function (string $sql, array $p = []) use ($mig): mixed {
     $st = $mig->prepare($sql);
@@ -128,7 +129,7 @@ TestAssert::contains('1 Kunci Terdaftar', $asCombo, 'Non-global holder: the coun
 TestAssert::true(!str_contains($asCombo, 'confirm(') && !str_contains($asCombo, 'alert('), 'The key list has no JS confirm/alert');
 TestAssert::contains('name="reason"', $asCombo, 'Revoke form has a mandatory reason field');
 TestAssert::true(preg_match('/<label for="(revoke-reason-[^"]+)"[^>]*>[^<]+<\/label><input[^>]*id="\1"/', $asCombo) === 1, 'The reason field has a label bound to it (WCAG 2.2 AA)');
-TestAssert::contains('/buka/admin/settings/api-keys/revoke', $asCombo, 'Revoke form posts to the revoke route');
+TestAssert::contains((Branding::basePath() . '/admin/settings/api-keys/revoke'), $asCombo, 'Revoke form posts to the revoke route');
 // Direct RLS (the same policies, outside the UI)
 $rlsCount = static fn (RlsContext $c): int => $c->run(static fn (PDO $d): int => (int) $d->query('SELECT count(*) FROM shortlink.api_credentials')->fetchColumn());
 TestAssert::same(1, $rlsCount(RlsContext::forActor($combo, [$unitA], false)), 'RLS: a non-global actor context selects only its own key');
@@ -168,7 +169,7 @@ TestAssert::same(null, $revokedAt($kAdmin['credential_id']), 'Key untouched afte
 // no ops.health.view: the Pengaturan screen is closed
 $r = $revoke($unitAdmin, ['credential_id' => $kAdmin['credential_id'], 'reason' => 'Admin unit tanpa akses Pengaturan']);
 TestAssert::true(str_contains($loc($r), 'msg=err_revoke_forbidden'), 'unit_admin (no ops.health.view) is refused');
-$r = Kernel::handle('POST', '/buka/admin/settings/api-keys/revoke', ['Accept' => 'text/html'], [], ['credential_id' => $kAdmin['credential_id'], 'reason' => 'Anonim mencoba']);
+$r = Kernel::handle('POST', (Branding::basePath() . '/admin/settings/api-keys/revoke'), ['Accept' => 'text/html'], [], ['credential_id' => $kAdmin['credential_id'], 'reason' => 'Anonim mencoba']);
 TestAssert::true($r['status'] === 302 || $r['status'] === 401 || $r['status'] === 403, 'Anonymous request is refused');
 TestAssert::same(null, $revokedAt($kAdmin['credential_id']), 'Key untouched after anonymous/unauthorized attempts');
 TestAssert::same($auditBefore, (int) $one("SELECT count(*) FROM shortlink.link_audit_events WHERE action = 'api_keys.revoked'"), 'No api_keys.revoked audit for refused requests');
@@ -182,7 +183,7 @@ $tokenCombo = $kCombo['plaintext_token'];
 TestAssert::true(OpsAndSecurityService::authenticateApiToken($tokenCombo, 'links.list_internal', T33_NOW)['authenticated'], 'Before revoking, the key authenticates');
 $r = $revoke($combo, ['credential_id' => $kCombo['credential_id'], 'reason' => 'Kunci bocor pada uji 33']);
 TestAssert::same(302, $r['status'], 'Revoke answers with a redirect (PRG)');
-TestAssert::same('/buka/admin/settings?tab=api&msg=key_revoked', $loc($r), 'PRG goes back to the key tab with the success banner');
+TestAssert::same((Branding::basePath() . '/admin/settings?tab=api&msg=key_revoked'), $loc($r), 'PRG goes back to the key tab with the success banner');
 TestAssert::true($revokedAt($kCombo['credential_id']) !== null, 'The owner revoked their own key');
 TestAssert::contains('berhasil dicabut', $page($combo, 'key_revoked'), 'The success banner is shown in Indonesian');
 TestAssert::true(!str_contains($page($combo), 'Kunci Milik Gabungan 33'), 'A revoked key leaves the active list');
@@ -202,7 +203,7 @@ TestAssert::same(1, (int) $one("SELECT count(*) FROM shortlink.link_audit_events
 // a global account with api_keys.manage_scoped revokes someone elses key
 $kCombo2 = OpsAndSecurityService::createApiCredential($combo, 'Kunci Gabungan Kedua 33', ['links.list_internal']);
 $r = $revoke($admin, ['credential_id' => $kCombo2['credential_id'], 'reason' => 'Pencabutan oleh admin utama']);
-TestAssert::same('/buka/admin/settings?tab=api&msg=key_revoked', $loc($r), 'A global account with api_keys.manage_scoped revokes another owners key');
+TestAssert::same((Branding::basePath() . '/admin/settings?tab=api&msg=key_revoked'), $loc($r), 'A global account with api_keys.manage_scoped revokes another owners key');
 TestAssert::true($revokedAt($kCombo2['credential_id']) !== null, 'The other owners key is revoked');
 TestAssert::same(1, (int) $one("SELECT count(*) FROM shortlink.link_audit_events WHERE action = 'api_keys.revoked' AND subject_id = :s AND actor_id = :a", [':s' => $kCombo2['credential_id'], ':a' => $admin]), 'Audit names the revoking admin');
 TestAssert::same(401, OpsAndSecurityService::authenticateApiToken($kCombo2['plaintext_token'], 'links.list_internal', T33_NOW + 2)['http_status'], 'The admin-revoked key is refused');

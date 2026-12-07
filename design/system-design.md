@@ -27,11 +27,11 @@
 ---
 
 ## 1. Summary
-AW Shortlink is a **single Laravel 13 modular monolith** (PHP ≥ 8.3, Filament 5, Livewire, Blade, Tailwind) served under `/buka/*` beside the existing parent website, backed exclusively by **PostgreSQL with mandatory RLS**. It has three entry points sharing one codebase but separated by route group, middleware stack, DB role and policy:
+AW Shortlink is a **single Laravel 13 modular monolith** (PHP ≥ 8.3, Filament 5, Livewire, Blade, Tailwind) served under its base path (`/` at root by default; e.g. `/buka` when installed beside an existing parent website), backed exclusively by **PostgreSQL with mandatory RLS**. It has three entry points sharing one codebase but separated by route group, middleware stack, DB role and policy:
 
-1. **Public resolver** — `GET|HEAD /buka/{slug}` → 302 to an approved destination, or a safe 404/410/503. Reads only a sanitized view through a dedicated read-only DB role. No outbound network I/O.
-2. **Admin panel** — Filament at `/buka/admin` for link, QR, analytics, audit and **managed IAM** (users, roles, permission matrix, scoped grants, ABAC policies, Effective Access Inspector).
-3. **REST API** — `/buka/api/v1` (P1 for external clients; the same application services back Filament in P0).
+1. **Public resolver** — `GET|HEAD /{slug}` → 302 to an approved destination, or a safe 404/410/503. Reads only a sanitized view through a dedicated read-only DB role. No outbound network I/O.
+2. **Admin panel** — Filament at `/admin` for link, QR, analytics, audit and **managed IAM** (users, roles, permission matrix, scoped grants, ABAC policies, Effective Access Inspector).
+3. **REST API** — `/api/v1` (P1 for external clients; the same application services back Filament in P0).
 
 Every protected decision = **active identity ∧ RBAC permission ∧ ABAC predicate ∧ Laravel Policy ∧ PostgreSQL RLS**, with deny-by-default at each layer and transactional audit.
 
@@ -57,8 +57,8 @@ Every protected decision = **active identity ∧ RBAC permission ∧ ABAC predic
 - **C-02** Shared/PHP hosting, no mandatory Redis, Supervisor, Docker, Node server or persistent worker in production.
 - **C-03** PostgreSQL **only** in every environment; `pdo_pgsql` required; no SQLite/MySQL/MariaDB even in tests (ADR-0005).
 - **C-04** Mandatory RLS (ENABLE + FORCE) on scoped private and IAM tables; runtime DB role non-owner, no BYPASSRLS, no DDL.
-- **C-05** Public namespace `/buka/{slug}` only after proving the parent web server can delegate `/buka/*` safely; never overwrite parent `.htaccess` (#22).
-- **C-06** Livewire asset/update endpoints must live under the tested `/buka` prefix (e.g. `/buka/livewire/*`).
+- **C-05** Public namespace `/{slug}` under the base path; for a subdirectory install (e.g. `/buka/*`) only after proving the parent web server can delegate that path safely; never overwrite parent `.htaccess` (#22).
+- **C-06** Livewire asset/update endpoints must live under the tested base path (e.g. `/livewire/*` at root, `/buka/livewire/*` in a subdirectory install).
 - **C-07** No web-exposed installer, artisan route or migration endpoint.
 - **C-08** Redirects are 302 (never 301/308) with `Cache-Control: no-store` (ADR-0002, DEC-009).
 - **C-09** No raw IP/UA/fingerprint storage by default (ADR-0003).
@@ -68,7 +68,7 @@ Every protected decision = **active identity ∧ RBAC permission ∧ ABAC predic
 | Risk | Impact | Mitigation in design | Owner issue |
 | --- | --- | --- | --- |
 | Host lacks PostgreSQL / RLS DDL rights | Project NO-GO | Hard host gate, topology C (separate host) | #1, #43 |
-| Parent site cannot delegate `/buka/*` | Public URL unavailable | Topology B (reverse proxy to subdomain) keeps external URL | #22 |
+| Parent site cannot delegate the base path (subdirectory install) | Public URL unavailable | Topology B (reverse proxy to subdomain) keeps external URL | #22 |
 | RLS context leak via pooled connections | Cross-unit disclosure | `set_config(..., true)` inside explicit transaction only; pool tests | #38, TST-018 |
 | ABAC misconfiguration locks everyone out or over-grants | Outage or escalation | Restricted DSL, simulation, independent approval, rollback, protected break-glass role | #41 |
 | No cron on host | Retention/expiry jobs absent | Expiry enforced at request time; retention purge manual fallback with evidence | #32, #33 |
@@ -89,11 +89,11 @@ flowchart LR
     parent["Existing parent website / web server"]
     dest["Approved destinations (go.id + reviewed external sites)"]
     mail["Institutional SMTP (invites, alerts) — to verify"]
-    citizen -->|"GET /buka/slug"| parent
-    parent -->|"delegates /buka/*"| sys
+    citizen -->|"GET /buka/slug (subdirectory example)"| parent
+    parent -->|"delegates /buka/* (subdirectory example)"| sys
     sys -->|"302 Location"| citizen
     citizen -.->|"follows redirect"| dest
-    staff -->|"HTTPS /buka/admin"| sys
+    staff -->|"HTTPS /admin"| sys
     secadm -->|"IAM, policies, emergency suspend"| sys
     operator -->|"SFTP/panel artifact, DB console"| sys
     sys -.->|"optional"| mail
@@ -104,12 +104,12 @@ The system never fetches `dest` during a redirect. The optional P1 health checke
 ~~~mermaid
 flowchart TB
     subgraph host["PHP host (no SSH)"]
-      fc["public/index.php front controller under /buka"]
+      fc["public/index.php front controller under the base path"]
       subgraph app["Laravel modular monolith"]
         res["Public resolver route group (stateless, no session)"]
         pub["Public pages: landing, 404/410/503, misuse report"]
-        adm["Filament panel /buka/admin (session, CSRF, MFA)"]
-        api["REST API /buka/api/v1 (token, P1)"]
+        adm["Filament panel /admin (session, CSRF, MFA)"]
+        api["REST API /api/v1 (token, P1)"]
         cli["Artisan CLI (operator-run only, via panel cron or PHP CLI)"]
       end
       store["storage/ outside webroot (logs, QR cache)"]
@@ -131,7 +131,7 @@ flowchart TB
 | --- | --- | --- | --- | --- |
 | Public resolver | Laravel route, minimal middleware (no session, no cookies, no CSRF) | none | `awshortlink_resolver` | SELECT on `public_resolvable_links`, EXECUTE on `record_click()` only |
 | Public pages | Blade, static-cacheable | none | `awshortlink_resolver` | Landing/directory only if approved (#20) |
-| Filament admin | Filament 5 + Livewire, `/buka/admin`, Livewire `/buka/livewire/*` | session + MFA | `awshortlink_app` | All writes via domain Actions |
+| Filament admin | Filament 5 + Livewire, `/admin`, Livewire `/livewire/*` | session + MFA | `awshortlink_app` | All writes via domain Actions |
 | REST API | Laravel controllers, Sanctum-style hashed tokens (P1) | bearer token, scopes ⊆ user rights | `awshortlink_app` | Same Actions as Filament |
 | Artisan CLI | PHP CLI via panel cron or operator | operator | `awshortlink_migrator` (migrations) / `awshortlink_app` (jobs) | Never exposed over HTTP |
 | PostgreSQL | 17 or 18 | DB roles | — | Runtime ≠ owner, no BYPASSRLS |
@@ -151,17 +151,17 @@ Each module exposes **Actions** (write use cases), **Queries** (read models) and
 
 | Module | Responsibility | Key classes (proposed) | Owned tables | Routes / Filament | Permissions | Issues | REQ / UI / TST |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Resolver** | Slug canonicalization, single lookup, decision table, headers, best-effort counter | `Domain\Resolver\SlugCanonicalizer`, `ResolveSlug`, `ResolutionDecision`, `Http\Controllers\Public\ResolveSlugController`, `Middleware\PublicResolverStack` | none (reads view) | `GET|HEAD /buka/{slug}` | public | #14 | REQ-001/007 · UI-009 · TST-001 |
+| **Resolver** | Slug canonicalization, single lookup, decision table, headers, best-effort counter | `Domain\Resolver\SlugCanonicalizer`, `ResolveSlug`, `ResolutionDecision`, `Http\Controllers\Public\ResolveSlugController`, `Middleware\PublicResolverStack` | none (reads view) | `GET|HEAD /{slug}` | public | #14 | REQ-001/007 · UI-009 · TST-001 |
 | **Links (Catalog)** | Link aggregate, slug reservation, destination versions, lifecycle | `Domain\Links\Actions\CreateLinkDraft`, `UpdateLinkDraft`, `ProposeDestination`, `SubmitLink`, `PublishLink`, `ArchiveLink`, `SuspendLink`, `Models\Link`, `LinkDestination`, `ReservedSlug` | links, link_destinations, reserved_slugs | `Filament\Resources\LinkResource` (+ `DestinationsRelationManager`, `AuditRelationManager`) | links.* | #12, #15 | REQ-002/003/005/007 · UI-002/003/004 · TST-002/004 |
 | **DestinationPolicy** | URL parse/canonicalize, risk classification, allowlist | `Domain\DestinationPolicy\UrlCanonicalizer`, `DestinationRiskClassifier`, `DomainAllowlist`, `PolicyVerdict` | destination_domain_rules | `DomainRuleResource` (settings) | settings.domain_rules.manage | #13 | REQ-004 · UI-003/007 · TST-003 |
 | **Approval** (P1; P0 uses publish-by-authorized-role) | Review queue, separation of duties, emergency suspend | `Domain\Approval\Actions\ApproveDestination`, `RejectDestination`, `EmergencySuspend`, `ReviewQueueQuery` | link_approvals | `Filament\Pages\ReviewQueue` | links.approve, links.suspend | #27 | REQ-013 · UI-007 · TST-010 |
-| **QR** | Deterministic SVG/PNG of the canonical short URL, branding template | `Domain\Qr\RenderQr`, `QrTemplate`, `QrAssetStore` | link_qr_assets | `GET /buka/admin/links/{id}/qr.{svg|png}` (authenticated) | qr.generate_public | #16 | REQ-008 · UI-005 · TST-005 |
+| **QR** | Deterministic SVG/PNG of the canonical short URL, branding template | `Domain\Qr\RenderQr`, `QrTemplate`, `QrAssetStore` | link_qr_assets | `GET /admin/links/{id}/qr.{svg|png}` (authenticated) | qr.generate_public | #16 | REQ-008 · UI-005 · TST-005 |
 | **Analytics** | Bounded daily counters, bot class, cohort suppression, reports | `Domain\Analytics\RecordClick`, `BotClassifier`, `DailyStatsQuery`, `CohortSuppressor` | link_daily_stats, (link_click_events optional) | `Filament\Pages\Analytics`, widgets | analytics.view, analytics.export | #17, #33 | REQ-009/018 · UI-001/006 · TST-006/014 |
 | **Audit** | Append-only hash-chained events, verification | `Domain\Audit\AuditWriter`, `AuditChainVerifier`, `AuditQuery` | link_audit_events, access_decision_audit | `AuditEventResource` (read-only) | audit.view | #18 | REQ-010 · UI-004 · TST-007 |
 | **Identity** | Users, invites, MFA, sessions, units, memberships | `Domain\Identity\Actions\InviteUser`, `ActivateUser`, `SuspendUser`, `DisableUser`, `RevokeSessions`, `AddMembership`, `Models\User`, `Unit` | users, units, unit_closure, user_unit_memberships, sessions | `UserResource`, `UnitResource`, `Pages\MyWorkspace` | users.*, units.* | #11, #39 | REQ-022 · UI-008/011/017/018 · TST-015/019 |
 | **AccessControl** | Permission catalog, roles, scoped grants, ABAC engine, change requests, inspector, DB context | `Domain\AccessControl\PermissionCatalog`, `Actions\CreateRole`, `ReplaceRolePermissions`, `AssignRole`, `RevokeRole`, `Abac\PolicyEvaluator`, `Abac\RuleSchemaValidator`, `Abac\Simulator`, `EffectiveAccessInspector`, `Database\RlsContext`, `Gate\AuthorizationPipeline` | roles, permissions, role_permissions, user_role_assignments, abac_policy_definitions, abac_policy_versions, abac_policy_approvals, access_change_requests | `RoleResource`, `Pages\PermissionMatrix`, `AbacPolicyResource`, `Pages\AccessInspector`, `AccessChangeRequestResource` | roles.*, user_roles.*, policies.*, access.inspect | #19, #38, #40, #41, #42 | REQ-006/023/024/025 · UI-012..016 · TST-015..018 |
 | **Campaigns** (P1) | Grouping, channel variants, campaign report | `Domain\Campaigns\Actions\CreateCampaign`, `CampaignReportQuery` | campaigns | `CampaignResource` | campaigns.* | #28 | REQ-014 |
-| **Public** | Landing, directory (if approved), error pages, misuse report form | `Http\Controllers\Public\LandingController`, `ErrorPageRenderer`, `MisuseReportController` (P1) | abuse_reports (P1) | `/buka/`, error views | public | #20, #34 | REQ-012 · UI-009 · TST-009 |
+| **Public** | Landing, directory (if approved), error pages, misuse report form | `Http\Controllers\Public\LandingController`, `ErrorPageRenderer`, `MisuseReportController` (P1) | abuse_reports (P1) | `/`, error views | public | #20, #34 | REQ-012 · UI-009 · TST-009 |
 | **Ops / Health** | Build info, DB/RLS self-check, scheduler heartbeat, synthetic check | `Domain\Ops\HealthReport`, `RlsIntrospection`, `SchedulerHeartbeat` | app_settings, ops_heartbeats | `Filament\Pages\SystemStatus` (admin-only) | settings.security, ops.health.view | #21, #32, #43 | REQ-011/021 · UI-010 · TST-008 |
 
 ---
@@ -196,7 +196,7 @@ database/
   seeders/ (catalog + protected roles only; no real personal data)
 tests/
   Unit/ Feature/ Contract/ Rls/  # Rls/ runs as awshortlink_app against real PostgreSQL
-  Browser/                       # E2E on staging under /buka
+  Browser/                       # E2E on staging at the base path
 resources/views/public/          # 404/410/503/landing Blade
 ~~~
 
@@ -204,7 +204,7 @@ resources/views/public/          # 404/410/503/landing Blade
 
 ## 5. Request flows
 
-### 5.1 Public resolver `GET /buka/{slug}`
+### 5.1 Public resolver `GET /{slug}`
 ~~~mermaid
 sequenceDiagram
     autonumber
@@ -213,8 +213,8 @@ sequenceDiagram
     participant R as ResolveSlugController
     participant C as SlugCanonicalizer
     participant DB as PostgreSQL (awshortlink_resolver)
-    V->>W: GET /buka/HKN62?x=1
-    W->>R: delegate /buka/* (trusted host, HTTPS)
+    V->>W: GET /HKN62?x=1
+    W->>R: delegate base path, e.g. /buka/* (trusted host, HTTPS)
     R->>R: method in {GET, HEAD}? else 405
     R->>C: canonicalize("HKN62")
     C-->>R: "promo62" or REJECT (reserved / malformed)
@@ -297,10 +297,10 @@ sequenceDiagram
     E->>S: SubmitLink(expected_version)
     AP->>S: ApproveDestination(v1) — approver ≠ creator if risk ≥ medium
     S->>S: PublishLink — current_destination_id = v1, published_at = now, slug reservation becomes permanent
-    CZ->>S: GET /buka/promo62 → 302 v1
+    CZ->>S: GET /promo62 → 302 v1
     E->>S: ProposeDestination(url v2) — v1 stays live while v2 pending
     AP->>S: ApproveDestination(v2) — atomic pointer swap v1 → v2, audit
-    CZ->>S: GET /buka/promo62 → 302 v2 (no cache, immediate)
+    CZ->>S: GET /promo62 → 302 v2 (no cache, immediate)
     AP->>S: SuspendLink(reason) on abuse report — next request 404/410, audit, alert
 ~~~
 In P0 (before #27 approval workflow) "approve" is performed by a holder of `links.approve`, and the self-approval prohibition for medium/high risk already applies through ABAC policy `POL-LINK-SOD` (§8.3).
@@ -350,7 +350,7 @@ flowchart LR
     uat --> g15{"Gate 15 human Go/No-Go"}
     g15 -->|"Go"| bk["Backup + restore point"]
     bk --> prod["Upload new release dir, switch pointer (release dir swap)"]
-    prod --> smoke["Smoke: /buka/health-probe slug, admin login, resolver 302"]
+    prod --> smoke["Smoke: /health-probe slug, admin login, resolver 302"]
     smoke -->|"fail"| rb["Rollback: previous release dir, restore DB if contract changed"]
 ~~~
 
@@ -837,7 +837,7 @@ Default role grants (summary; authoritative matrix is [access-control.md](../doc
 ## 10. API design
 
 ### 10.1 Conventions (proposed, pending SPEC-08 #8)
-- Base path **`/buka/api/v1`** (behind the same `/buka` delegation); JSON only; UTF-8; `Accept: application/json`.
+- Base path **`/api/v1`** (relative to the app's base path; `/buka/api/v1` in a subdirectory install, behind the same delegation); JSON only; UTF-8; `Accept: application/json`.
 - Errors: **RFC 9457** `application/problem+json` with `type`, `title`, `status`, `detail`, `instance`, plus `code` (stable machine code) and `errors[]` for field validation. Unauthorized cross-unit access returns **404** (not 403) to avoid existence leakage, per access-control.md.
 - Concurrency: responses carry `ETag: "v{version}"`; mutations require `If-Match`; mismatch ⇒ **409** (`code: STALE_VERSION`); missing ⇒ **428**.
 - Idempotency: `POST` that creates or transitions accepts `Idempotency-Key` (UUID, 24 h window, stored hashed per actor).
@@ -888,7 +888,7 @@ Default role grants (summary; authoritative matrix is [access-control.md](../doc
 | Destination pre-validation | UI-003, #13 | `validateDestination` (server-authoritative verdict + problem codes; no network fetch) |
 | Review queue (P1) | UI-007, #27 | `listPendingReviews`, `requestLinkChanges` (reject covered by `rejectLink`) |
 | Aggregate export (P1) | UI-006, #33 | `exportAnalyticsAggregate` (CSV-injection-safe, suppression applied) |
-| Misuse report (P1) | UI-009, #34 | public `POST /buka/laporan` form route (rate-limited, CSRF) — non-API |
+| Misuse report (P1) | UI-009, #34 | public `POST /laporan` form route (rate-limited, CSRF) — non-API |
 | Common components | all | Problem schema (RFC 9457), `ETag`/`If-Match`, `Idempotency-Key`, 401/403/404/409/412/422/428/429 examples |
 
 ---
@@ -914,7 +914,7 @@ Default role grants (summary; authoritative matrix is [access-control.md](../doc
 10. **No DNS/HTTP fetch** during canonicalization; the optional checker (#31) runs separately with SSRF controls (public-IP-only resolution, per-hop re-validation, egress allowlist, timeouts).
 
 ### 11.2 Web/session controls
-- Admin: HTTPS only; `Secure; HttpOnly; SameSite=Lax` cookies under path `/buka`; session lifetime 30 min idle / 8 h absolute (proposed); session ID rotation at login and privilege change; **MFA** required for all staff (TOTP baseline, WebAuthn optional — DES-006); re-authentication (step-up) for privileged actions.
+- Admin: HTTPS only; `Secure; HttpOnly; SameSite=Lax` cookies under the base path (`/` at root, `/buka` in a subdirectory install); session lifetime 30 min idle / 8 h absolute (proposed); session ID rotation at login and privilege change; **MFA** required for all staff (TOTP baseline, WebAuthn optional — DES-006); re-authentication (step-up) for privileged actions.
 - Login throttling, generic error messages, account lockout with unlock by admin, password policy aligned with NIST SP 800-63B (length ≥ 12, breach-list check offline where feasible).
 - CSP for admin: `default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self' 'unsafe-inline'` (Livewire/Alpine compatibility to verify), `frame-ancestors 'none'`, `form-action 'self'`; public pages: strict CSP, no third-party scripts.
 - Output escaping by Blade; titles stripped of control characters; QR SVG produced by generator, never from user SVG input.
@@ -971,15 +971,15 @@ Default role grants (summary; authoritative matrix is [access-control.md](../doc
 ### 13.1 Topology options (from master-blueprint.md; selection at #1/#22)
 | Option | Description | When | Key verification |
 | --- | --- | --- | --- |
-| A (preferred) | Laravel app outside webroot; `/buka/` directory in parent webroot contains only Laravel `public/` contents (index.php adjusted to app path); web server delegates `/buka/*` to it | Host supports per-directory front controller and rewrite | Parent `.htaccess` untouched; `/buka/livewire/*`, `/buka/build/*` reachable; other paths unchanged |
-| B | Reverse proxy maps `/buka/*` to a dedicated subdomain/app host, external URL unchanged | Parent server is nginx/proxy-capable | `X-Forwarded-*` trusted only from proxy; Host header canonical |
-| C | Separate approved host (VM/managed) serving `/buka` via B | Shared host lacks PHP 8.3/pgsql/rights | Institutional approval, cost |
+| A (preferred) | Laravel app outside webroot; the base-path directory (e.g. `/buka/` in the parent webroot) contains only Laravel `public/` contents (index.php adjusted to app path); web server delegates the base path to it | Host supports per-directory front controller and rewrite | Parent `.htaccess` untouched; `/buka/livewire/*`, `/buka/build/*` reachable (subdirectory example); other paths unchanged |
+| B | Reverse proxy maps the base path (e.g. `/buka/*`) to a dedicated subdomain/app host, external URL unchanged | Parent server is nginx/proxy-capable | `X-Forwarded-*` trusted only from proxy; Host header canonical |
+| C | Separate approved host (VM/managed) serving the base path via B | Shared host lacks PHP 8.3/pgsql/rights | Institutional approval, cost |
 
 ### 13.2 Artifact structure
 ~~~text
 awshortlink-<semver>-<sha>.zip
   app/ bootstrap/ config/ database/ resources/ routes/ vendor/ (no dev deps)
-  public/            -> deployed to webroot /buka/ (index.php, build/, robots.txt, favicon)
+  public/            -> deployed to the base-path directory (document root at root install; `buka/` in a subdirectory install) (index.php, build/, robots.txt, favicon)
   storage/ skeleton  -> outside webroot, writable
   RELEASE.json       version, git sha, build time, PHP/PG versions tested, migration list, checksum list
   SBOM.cdx.json      CycloneDX
@@ -1023,7 +1023,7 @@ Assumptions: ≤ 2 000 links, ≤ 200 staff accounts, campaign peak 50 redirects
 | [#8](https://github.com/ahliweb/awshortlink-laravel/issues/8) | SPEC-08 OpenAPI/AsyncAPI | 10 | Gaps closed, mock server |
 | [#9](https://github.com/ahliweb/awshortlink-laravel/issues/9) | SPEC-09 Gate 9 | 15 | Human decision record |
 | [#10](https://github.com/ahliweb/awshortlink-laravel/issues/10) | P0-01 Scaffold Laravel 13 + Filament 5 | 4 | Skeleton, CI on PostgreSQL |
-| [#11](https://github.com/ahliweb/awshortlink-laravel/issues/11) | P0-02 Filament /buka/admin auth/MFA | 3.2, 11.2 | Panel, MFA, sessions |
+| [#11](https://github.com/ahliweb/awshortlink-laravel/issues/11) | P0-02 Filament /admin auth/MFA | 3.2, 11.2 | Panel, MFA, sessions |
 | [#12](https://github.com/ahliweb/awshortlink-laravel/issues/12) | P0-03 Migrations users/roles/ABAC/RLS/slug | 7.3 | Migrations + SQL |
 | [#13](https://github.com/ahliweb/awshortlink-laravel/issues/13) | P0-04 URL canonicalization policy | 11.1 | `UrlCanonicalizer`, test corpus |
 | [#14](https://github.com/ahliweb/awshortlink-laravel/issues/14) | P0-05 Resolver 302 fail-closed | 5.1, 6.1 | Resolver + view |
@@ -1034,7 +1034,7 @@ Assumptions: ≤ 2 000 links, ≤ 200 staff accounts, campaign peak 50 redirects
 | [#19](https://github.com/ahliweb/awshortlink-laravel/issues/19) | P0-10 RBAC/ABAC enforcement | 5.2, 8.4 | AuthorizationPipeline |
 | [#20](https://github.com/ahliweb/awshortlink-laravel/issues/20) | P0-11 Public landing/errors | 6.1, 3.3 Public | Error pages |
 | [#21](https://github.com/ahliweb/awshortlink-laravel/issues/21) | P0-12 Immutable artifact | 5.6, 13.2 | Build script, SBOM |
-| [#22](https://github.com/ahliweb/awshortlink-laravel/issues/22) | P0-13 /buka routing + Livewire prefix | 2.2 C-05/06, 13.1 | Routing proof |
+| [#22](https://github.com/ahliweb/awshortlink-laravel/issues/22) | P0-13 base path routing + Livewire prefix | 2.2 C-05/06, 13.1 | Routing proof |
 | [#23](https://github.com/ahliweb/awshortlink-laravel/issues/23) | P0-14 Security CI/E2E/a11y | 7.4 CI, 11 | Pipelines |
 | [#24](https://github.com/ahliweb/awshortlink-laravel/issues/24) | P0-15 Staging + UAT | 13 | Staging evidence |
 | [#25](https://github.com/ahliweb/awshortlink-laravel/issues/25) | P0-16 Gate 15 | 5.6 | Signed Go/No-Go |

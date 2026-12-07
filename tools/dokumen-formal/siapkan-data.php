@@ -9,7 +9,7 @@ declare(strict_types=1);
  * - Tautan berslug promosi layanan generik, dibuat lewat Kernel (jalur aplikasi sungguhan), bukan SQL langsung,
  *   supaya audit, versi, dan antrean persetujuan terbentuk seperti di aplikasi.
  * - Kunjungan: baris statistik harian dan log akses dengan alamat IP rentang dokumentasi (TEST-NET, RFC 5737).
- * - Laporan penyalahgunaan: dikirim lewat rute publik /buka/laporan.
+ * - Laporan penyalahgunaan: dikirim lewat rute publik /laporan.
  * Menolak jalan bila APP_ENV=production atau database bukan *_capture. Tidak mencetak kata sandi atau rahasia.
  */
 require dirname(__DIR__, 2) . '/bootstrap/autoload.php';
@@ -96,7 +96,7 @@ $post = static fn (string $actor, string $path, array $body): array => Kernel::h
 $loc = static fn (array $r): string => (string) ($r['headers']['Location'] ?? '');
 $wib = static fn (int $days): string => (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))->modify("+{$days} days")->format('Y-m-d');
 $create = static function (string $actor, string $slug, string $title, string $url, bool $publish = true, string $expires = '') use ($post, $loc): void {
-    $r = $post($actor, '/buka/admin/links/create', [
+    $r = $post($actor, '/admin/links/create', [
         'title' => $title, 'destination_url' => $url, 'slug_mode' => 'manual', 'manual_slug' => $slug,
         'publish_now' => $publish ? '1' : '', 'visibility' => 'public', 'expires_on' => $expires,
     ]);
@@ -131,7 +131,7 @@ $create($ids['petugas'], 'registrasi-webinar', 'Registrasi Webinar Layanan Pelan
 $st = $mig->prepare("SELECT id FROM shortlink.links WHERE slug_normalized = 'registrasi-webinar'");
 $st->execute();
 $webinarId = (string) $st->fetchColumn();
-$r = $post(Migrator::USER_SECURITY_APPROVER, '/buka/admin/approvals/approve', ['link_id' => $webinarId]);
+$r = $post(Migrator::USER_SECURITY_APPROVER, '/admin/approvals/approve', ['link_id' => $webinarId]);
 if (!str_contains($loc($r), 'msg=approved')) {
     fwrite(STDERR, 'Persetujuan contoh gagal: ' . $loc($r) . "\n");
     exit(1);
@@ -195,7 +195,7 @@ $laporan = [
     ['tautan-tidak-dikenal', 'phishing', 'Pesan berantai membawa tautan mencurigakan dengan nama organisasi (contoh laporan sintetis).', 'pelapor.contoh@example.org'],
 ];
 foreach ($laporan as [$slug, $cat, $desc, $contact]) {
-    $r = Kernel::handle('POST', '/buka/laporan', [], [], [
+    $r = Kernel::handle('POST', '/laporan', [], [], [
         'slug_reported' => $slug, 'category' => $cat, 'description' => $desc, 'reporter_contact' => $contact ?? '',
     ]);
     if ($r['status'] !== 201) {
@@ -210,11 +210,11 @@ echo "    laporan penyalahgunaan: " . count($laporan) . "\n";
 // ---------------------------------------------------------------------------------------------------------
 // Pemilik platform meminta peran sensitif (org_admin) untuk analis; peran sensitif tidak langsung berlaku, jadi
 // terbentuk satu permintaan "menunggu" yang diputuskan pihak kedua (antrean di layar Peran).
-$r = $post(Migrator::USER_PLATFORM_OWNER, '/buka/admin/users/edit', [
+$r = $post(Migrator::USER_PLATFORM_OWNER, '/admin/users/edit', [
     'user_id' => $ids['analis'], 'name' => 'Analis Statistik (contoh)', 'status' => 'active', 'role_key' => 'org_admin',
 ]);
 echo "    permintaan peran sensitif tertunda: " . $r['status'] . ' ' . $loc($r) . "\n";
 // Satu kunci API milik admin utama agar kolom Pemilik pada daftar tampak berbeda dari kunci milik pemilik platform.
-$r = $post($ids['admin'], '/buka/admin/settings/api-keys/create', ['name' => 'Integrasi Sistem CRM (contoh)', 'valid_days' => '90']);
+$r = $post($ids['admin'], '/admin/settings/api-keys/create', ['name' => 'Integrasi Sistem CRM (contoh)', 'valid_days' => '90']);
 echo "    kunci API milik admin: " . $r['status'] . ' ' . ($loc($r) !== '' ? $loc($r) : 'tampil sekali') . "\n";
 echo "==> Data sintetis siap.\n";

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Ops\OpsAndSecurityService;
 use App\Http\Kernel;
@@ -13,7 +14,7 @@ use Tests\TestAssert;
 
 /*
  * TST-APIKEY-UI-001 (issue #94, PERM-053 api_keys.manage_own, PERM-054 api_keys.manage_scoped, UI-017 Pengaturan > Kunci API):
- * POST /buka/admin/settings/api-keys/create used to call createApiCredential() with a `validDays` argument that does not
+ * POST <base>/admin/settings/api-keys/create used to call createApiCredential() with a `validDays` argument that does not
  * exist, so every call failed and the screen showed an error: a platform API key could not be created from the UI.
  * This suite drives the real handler through the Kernel. Passwords/keys are never literals; the secret returned by the
  * handler is only compared in memory, never printed.
@@ -67,7 +68,7 @@ foreach ([
 }
 
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
-$post = static fn (string $actor, array $body): array => Kernel::handle('POST', '/buka/admin/settings/api-keys/create', $html($actor), [], $body);
+$post = static fn (string $actor, array $body): array => Kernel::handle('POST', (Branding::basePath() . '/admin/settings/api-keys/create'), $html($actor), [], $body);
 $loc = static fn (array $r): string => (string) ($r['headers']['Location'] ?? '');
 $one = static function (string $sql, array $p = []) use ($mig): mixed {
     $st = $mig->prepare($sql);
@@ -98,7 +99,7 @@ TestAssert::same(1, (int) $one("SELECT count(*) FROM shortlink.link_audit_events
 $auditDump = (string) $one("SELECT coalesce(string_agg(reason, ' '), '') FROM shortlink.link_audit_events WHERE action = 'api_keys.created'");
 TestAssert::true(!str_contains($auditDump, $secret), 'The secret is not in the audit trail');
 
-$list = (string) Kernel::handle('GET', '/buka/admin/settings', $html($admin), ['tab' => 'api'])['body'];
+$list = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/settings'), $html($admin), ['tab' => 'api'])['body'];
 TestAssert::contains('Integrasi Uji 29', $list, 'The key list shows the new key');
 TestAssert::true(!str_contains($list, $secret), 'A later view of the settings page does not show the secret again');
 TestAssert::contains('name="valid_days"', $list, 'The form has the validity (days) field');
@@ -133,7 +134,7 @@ foreach (['', ' ', 'x', str_repeat('n', 101)] as $badName) {
     TestAssert::true(str_contains($loc($r), 'msg=err_key_name'), 'Invalid name is refused');
 }
 TestAssert::same($before, $countKeys(), 'No row for any refused name');
-$errPage = (string) Kernel::handle('GET', '/buka/admin/settings', $html($admin), ['tab' => 'api', 'msg' => 'err_key_days'])['body'];
+$errPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/settings'), $html($admin), ['tab' => 'api', 'msg' => 'err_key_days'])['body'];
 TestAssert::contains('1 sampai 365', $errPage, 'The refusal is explained on the screen');
 
 // 4. Actors without the permission are refused, nothing written
@@ -146,7 +147,7 @@ foreach ([['editor', $editor], ['unit_admin', $unitAdmin]] as [$label, $actor]) 
 }
 TestAssert::same($before, $countKeys(), 'No row for refused actors');
 TestAssert::same($auditBefore, (int) $one("SELECT count(*) FROM shortlink.link_audit_events WHERE action = 'api_keys.created'"), 'No api_keys.created audit for refused actors');
-$r = Kernel::handle('POST', '/buka/admin/settings/api-keys/create', ['Accept' => 'text/html'], [], ['name' => 'Anonim', 'valid_days' => '30']);
+$r = Kernel::handle('POST', (Branding::basePath() . '/admin/settings/api-keys/create'), ['Accept' => 'text/html'], [], ['name' => 'Anonim', 'valid_days' => '30']);
 TestAssert::same($before, $countKeys(), 'Anonymous request writes nothing');
 TestAssert::true($r['status'] === 302 || $r['status'] === 401 || $r['status'] === 403, 'Anonymous request is refused (status ' . $r['status'] . ')');
 

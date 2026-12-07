@@ -33,7 +33,7 @@ $rls->run(static function (PDO $tx) use ($targetSlugs): void {
         echo "    Ditemukan " . count($links) . " tautan uji coba:\n";
         $linkIds = [];
         foreach ($links as $l) {
-            echo "    - /buka/{$l['slug_normalized']} ({$l['title']}) [ID: {$l['id']}]\n";
+            echo "    - /{$l['slug_normalized']} ({$l['title']}) [ID: {$l['id']}]\n";
             $linkIds[] = (string) $l['id'];
         }
 

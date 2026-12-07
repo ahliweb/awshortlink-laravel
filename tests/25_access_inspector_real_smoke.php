@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\EffectiveAccessInspector;
 use App\Http\Kernel;
@@ -118,9 +119,9 @@ $insRule->execute([':id' => UuidV7::generate(), ':h' => 'ramah.example.org', ':t
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 $json = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'application/json', 'Content-Type' => 'application/json'];
 $get = static fn (string $actor, string $path): array => Kernel::handle('GET', $path, $html($actor), []);
-$inspect = static fn (string $actor, array $form): array => Kernel::handle('POST', '/buka/admin/access-inspector', $html($actor), [], $form);
-$api = static fn (string $actor, array $body): array => Kernel::handle('POST', '/buka/api/v1/access-inspector/evaluate', $json($actor), [], $body);
-$simulate = static fn (string $actor, string $url): array => Kernel::handle('POST', '/buka/admin/policies', $html($actor), [], ['sim_url' => $url]);
+$inspect = static fn (string $actor, array $form): array => Kernel::handle('POST', (Branding::basePath() . '/admin/access-inspector'), $html($actor), [], $form);
+$api = static fn (string $actor, array $body): array => Kernel::handle('POST', (Branding::basePath() . '/api/v1/access-inspector/evaluate'), $json($actor), [], $body);
+$simulate = static fn (string $actor, string $url): array => Kernel::handle('POST', (Branding::basePath() . '/admin/policies'), $html($actor), [], ['sim_url' => $url]);
 $auditCount = static function () use ($mig): int {
     return (int) $mig->query("SELECT count(*) FROM shortlink.link_audit_events WHERE action = 'access.inspect'")->fetchColumn();
 };
@@ -146,8 +147,8 @@ $noSecrets = static function (string $text, string $label) use ($MFA_MARK, $HASH
 // ---------------------------------------------------------------------------------------------------------
 // (a) UI-016 shows the real verdict for the chosen subject and permission
 // ---------------------------------------------------------------------------------------------------------
-$form = (string) $get($owner, '/buka/admin/access-inspector')['body'];
-TestAssert::contains('<form method="post" action="/buka/admin/access-inspector"', $form, 'UI-016 is a server-side POST form');
+$form = (string) $get($owner, (Branding::basePath() . '/admin/access-inspector'))['body'];
+TestAssert::contains(('<form method="post" action="' . Branding::basePath() . '/admin/access-inspector"'), $form, 'UI-016 is a server-side POST form');
 TestAssert::contains('for="insp-subject"', $form, 'UI-016 subject select has an explicit label');
 TestAssert::contains('for="insp-perm"', $form, 'UI-016 permission select has an explicit label');
 TestAssert::contains('links.approve — ', $form, 'UI-016 lists catalog permissions with their description');
@@ -204,7 +205,7 @@ TestAssert::same(200, $inspect($owner, ['subject_user_id' => $plain, 'permission
 // ---------------------------------------------------------------------------------------------------------
 // (b) Scope: unit admin of A
 // ---------------------------------------------------------------------------------------------------------
-$formA = (string) $get($uAdminA, '/buka/admin/access-inspector')['body'];
+$formA = (string) $get($uAdminA, (Branding::basePath() . '/admin/access-inspector'))['body'];
 $subjA = $subjectSelect($formA);
 TestAssert::contains($uAdminA, $subjA, 'Unit admin A may pick themselves');
 TestAssert::contains($staffA, $subjA, 'Unit admin A may pick staff of A (assignment)');
@@ -268,7 +269,7 @@ TestAssert::same(200, $uiOk['status'], 'UI: unit admin A inspects staff A inside
 TestAssert::contains('Staf Alfa Satu', (string) $uiOk['body'], 'UI: in-scope inspection shows the subject');
 
 // Plain authenticated_user: only themselves
-$formP = (string) $get($plain, '/buka/admin/access-inspector')['body'];
+$formP = (string) $get($plain, (Branding::basePath() . '/admin/access-inspector'))['body'];
 $subjP = $subjectSelect($formP);
 TestAssert::contains($plain, $subjP, 'Plain user may pick themselves');
 foreach ([$staffA, $staffB, $uAdminA, $owner, $memberA] as $id) {
@@ -303,7 +304,7 @@ foreach ($selfOnlyChecks as $label => [$inspector, $subject]) {
     TestAssert::true(!str_contains((string) $a['body'], 'matched_roles'), "{$label}: API leaks no subject data");
 }
 foreach ([[$colleagueA, 'authenticated_user in unit A'], [$globalPlain, 'authenticated_user global'], [$mixed, 'editor B + authenticated_user A']] as [$who, $label]) {
-    $formS = (string) $get($who, '/buka/admin/access-inspector')['body'];
+    $formS = (string) $get($who, (Branding::basePath() . '/admin/access-inspector'))['body'];
     $subjS = $subjectSelect($formS);
     TestAssert::same(1, substr_count($subjS, '<option '), "{$label}: subject list is only themselves");
     TestAssert::contains($who, $subjS, "{$label}: subject list contains themselves");
@@ -311,7 +312,7 @@ foreach ([[$colleagueA, 'authenticated_user in unit A'], [$globalPlain, 'authent
     TestAssert::same(200, $api($who, ['subject_user_id' => $who, 'permission_key' => 'users.read'])['status'], "{$label}: may inspect themselves (API)");
 }
 // Resource unit for others must lie in the peer scope; for oneself in the units of access.inspect roles
-$mixedForm = (string) $get($mixed, '/buka/admin/access-inspector')['body'];
+$mixedForm = (string) $get($mixed, (Branding::basePath() . '/admin/access-inspector'))['body'];
 TestAssert::true(!str_contains($unitSelect($mixedForm), $unitB), 'editor B + authenticated_user A: unit B (editor role) is not offered');
 TestAssert::contains($unitA, $unitSelect($mixedForm), 'editor B + authenticated_user A: unit A is offered');
 TestAssert::same(403, $api($mixed, ['subject_user_id' => $mixed, 'permission_key' => 'links.create_draft', 'resource_attributes' => ['unit_id' => $unitB]])['status'], 'Unit B (from the editor role) is not usable as resource unit');
@@ -323,7 +324,7 @@ TestAssert::same(200, $api($owner, ['subject_user_id' => $globalPlain, 'permissi
 TestAssert::same(200, $api($owner, ['subject_user_id' => $mixed, 'permission_key' => 'users.read'])['status'], 'Owner still inspects the mixed user');
 
 // org_admin with scope 'unit' @ root is still a global mandate (PERM-052 AD = G, ADR-0010)
-$formDA = (string) $get($dAdminUnit, '/buka/admin/access-inspector')['body'];
+$formDA = (string) $get($dAdminUnit, (Branding::basePath() . '/admin/access-inspector'))['body'];
 $subjDA = $subjectSelect($formDA);
 foreach ([$staffA, $staffB, $uAdminA, $plain, $owner, $mixed] as $id) {
     TestAssert::contains($id, $subjDA, 'org_admin unit@root lists user ' . $id);
@@ -362,10 +363,10 @@ $noSecrets(json_encode(EffectiveAccessInspector::inspect($owner, $staffA, 'links
 // ---------------------------------------------------------------------------------------------------------
 // (e) UI-015 policy simulator
 // ---------------------------------------------------------------------------------------------------------
-$polPage = $get($owner, '/buka/admin/policies');
+$polPage = $get($owner, (Branding::basePath() . '/admin/policies'));
 $polBody = (string) $polPage['body'];
 TestAssert::same(200, $polPage['status'], 'UI-015 renders');
-TestAssert::contains('<form method="post" action="/buka/admin/policies#sim-heading"', $polBody, 'UI-015 simulator is a server-side POST form');
+TestAssert::contains(('<form method="post" action="' . Branding::basePath() . '/admin/policies#sim-heading"'), $polBody, 'UI-015 simulator is a server-side POST form');
 TestAssert::contains('for="sim-url"', $polBody, 'Simulator input has an explicit label');
 TestAssert::true(!str_contains($polBody, 'alert('), 'UI-015 has no alert() call');
 TestAssert::true(!str_contains($polBody, 'Status Izin: PERMITTED'), 'UI-015 no longer carries the static simulator text');
@@ -407,7 +408,7 @@ TestAssert::true(!str_contains($xss, '<script>q</script>'), 'Simulator output is
 TestAssert::same(422, $simulate($owner, '   ')['status'], 'Empty URL is a 422');
 
 // policies.read without policies.simulate
-$readerGet = $get($reader, '/buka/admin/policies');
+$readerGet = $get($reader, (Branding::basePath() . '/admin/policies'));
 TestAssert::same(200, $readerGet['status'], 'policies.read alone opens UI-015');
 TestAssert::contains('Simulasi tidak tersedia', (string) $readerGet['body'], 'Without policies.simulate the simulator is replaced by a notice');
 TestAssert::true(!str_contains((string) $readerGet['body'], 'id="sim-url"'), 'Without policies.simulate there is no simulator input');

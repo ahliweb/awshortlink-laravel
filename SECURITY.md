@@ -8,7 +8,7 @@ reproduction steps and impact. We aim to acknowledge within 5 working days.
 
 ## Supported versions
 
-Only the latest release of the default branch (currently `v1.5.8`) receives security fixes.
+Only the latest release of the default branch (currently `v1.5.9`) receives security fixes.
 
 ## Security model in one page
 

@@ -18,20 +18,28 @@ $envList = static function (string $key, string $default = ''): array {
 };
 
 return [
-    'app_version' => '1.5.8',
+    'app_version' => '1.5.9',
+    // Internal database namespace id of the slug space (not a URL); do not change on an existing install.
     'namespace' => 'buka',
-    'base_path' => '/buka',
-    'admin_path' => '/buka/admin',
-    'api_base_path' => '/buka/api/v1',
-    'livewire_update_path' => '/buka/livewire/update',
-    'livewire_asset_url' => '/buka/livewire/livewire.js',
+    // Base path of the install, derived from the path of APP_URL by Branding::basePath() ('' at the domain root,
+    // e.g. '/buka' for https://example.org/buka). One source of truth: there is no separate environment variable.
+    'base_path' => \App\Support\Branding::basePath(),
+    'admin_path' => \App\Support\Branding::basePath() . '/admin',
+    'api_base_path' => \App\Support\Branding::basePath() . '/api/v1',
+    'livewire_update_path' => \App\Support\Branding::basePath() . '/livewire/update',
+    'livewire_asset_url' => \App\Support\Branding::basePath() . '/livewire/livewire.js',
 
     // Slug policy (ALG-001, DES-013)
     'slug_min_length' => 3,
     'slug_max_length' => 64,
+    // At the domain root slugs share the namespace with the application routes, so EVERY top-level route segment
+    // must be listed here (admin, api, livewire, assets, docs, laporan; tests/34 checks the router against this
+    // list) together with the top-level directories of the release package, which the web server denies.
     'reserved_slugs' => [
         'admin', 'api', 'login', 'logout', 'livewire', 'qr', 'preview',
         'build', 'storage', 'assets', 'health', '.env', 'artisan', 'laporan',
+        'docs', 'problems', 'favicon', 'index',
+        'app', 'bootstrap', 'config', 'database', 'vendor', 'public', 'tests', 'tools', 'scripts', 'design',
     ],
 
     // Destination policy defaults (ALG-002, DES-008, DES-014)

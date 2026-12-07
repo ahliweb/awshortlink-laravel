@@ -2,7 +2,8 @@
 # Menjalankan alur tangkap layar secara lokal dan berulang, dari nol sampai berkas PNG + manifest.json:
 #   1. menyiapkan database uji PostgreSQL TERISOLASI (default awshortlink_test_capture) di kontainer postgres-test;
 #   2. memigrasikan skema dan mengisi data SINTETIS (tools/dokumen-formal/siapkan-data.php);
-#   3. menyalakan aplikasi dengan `php -S` di dalam kontainer ${PHP_IMAGE:-awshortlink-php:local} (hanya 127.0.0.1);
+#   3. menyalakan aplikasi sebagai instalasi di AKAR domain (APP_URL tidak diatur: bawaan https://s.ahliweb.com, base path kosong,
+#      sehingga tangkapan memakai URL akar seperti /admin dan /laporan) dengan `php -S` di dalam kontainer ${PHP_IMAGE:-awshortlink-php:local} (hanya 127.0.0.1);
 #   4. menjalankan tools/dokumen-formal/tangkap-layar.mjs (Playwright memakai Chrome sistem);
 #   5. menghentikan kontainer server milik run ini (nama kontainer unik; tidak mengirim sinyal ke proses lain).
 #
@@ -77,10 +78,10 @@ trap cleanup EXIT
 echo "==> [3/5] Menyalakan aplikasi di 127.0.0.1:$PORT (kontainer $NAME)"
 CID="$(php_docker -d --rm --name "$NAME" ${PHP_IMAGE:-awshortlink-php:local} php -S "127.0.0.1:$PORT" tools/dokumen-formal/router.php)"
 for _ in $(seq 1 40); do
-  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/buka/" 2>/dev/null && break
+  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null && break
   sleep 0.5
 done
-curl -fsS -o /dev/null "http://127.0.0.1:$PORT/buka/" || { echo "Server tidak merespons." >&2; exit 1; }
+curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" || { echo "Server tidak merespons." >&2; exit 1; }
 
 # --- 4. Tangkap layar -----------------------------------------------------------------------------------
 echo "==> [4/5] Tangkap layar (Playwright + Chrome sistem)"

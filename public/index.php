@@ -11,7 +11,7 @@ require $autoload;
 use App\Http\Kernel;
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$uri = $_SERVER['REQUEST_URI'] ?? '/buka/';
+$uri = $_SERVER['REQUEST_URI'] ?? '/';
 $headers = function_exists('getallheaders') ? (array) getallheaders() : [];
 $rawBody = (string) file_get_contents('php://input');
 $contentType = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));

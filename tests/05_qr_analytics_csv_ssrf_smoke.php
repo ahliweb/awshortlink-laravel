@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Analytics\AnalyticsService;
 use App\Domain\Analytics\RecordClick;
@@ -31,7 +32,7 @@ $linkId = (string) $draftLink['id'];
 $draftQrSvg = RenderQr::generate(Migrator::USER_PLATFORM_OWNER, $linkId, 'svg');
 TestAssert::true($draftQrSvg['is_draft_watermarked'], 'Draft link QR SVG must have draft watermark');
 TestAssert::contains('DRAFT PREVIEW', $draftQrSvg['content'], 'Draft SVG contains DRAFT PREVIEW watermark');
-TestAssert::same('https://s.ahliweb.com/buka/qr-layanan', $draftQrSvg['encoded_url'], 'QR encodes canonical shortlink URL, not mutable destination');
+TestAssert::same(('https://s.ahliweb.com' . Branding::basePath() . '/qr-layanan'), $draftQrSvg['encoded_url'], 'QR encodes canonical shortlink URL, not mutable destination');
 TestAssert::same(false, str_contains($draftQrSvg['content'], 'katalog/layanan-2026'), 'QR SVG must never embed mutable destination URL');
 
 // Approve link -> QR SVG & PNG generated without draft watermark and deterministic checksum
@@ -48,7 +49,7 @@ TestAssert::same("\x89PNG\r\n\x1a\n", substr($pubQrPng['content'], 0, 8), 'PNG o
 
 // Verify QR code scanner readability with centered logo
 $scannedUrl = (string) (new \chillerlan\QRCode\QRCode)->readFromBlob($pubQrPng['content']);
-TestAssert::same('https://s.ahliweb.com/buka/qr-layanan', $scannedUrl, 'QR PNG with centered logo is 100% readable by QR scanners');
+TestAssert::same(('https://s.ahliweb.com' . Branding::basePath() . '/qr-layanan'), $scannedUrl, 'QR PNG with centered logo is 100% readable by QR scanners');
 
 // 2. Analytics k=10 Small-Cohort Suppression & Campaigns (#17, #28, #33, TST-006)
 $camp = AnalyticsService::createCampaign(

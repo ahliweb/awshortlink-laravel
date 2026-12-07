@@ -8,11 +8,12 @@ info:
     In P0 (DES-015), these contracts back Filament 5 Actions, contract tests,
     and the contract-driven mock server (`design/mock-server/server.mjs`).
     External scoped API tokens ship in P1 (#30).
-    Public redirect `GET|HEAD /buka/{slug}`, public landing `/buka/`, and
-    rate-limited misuse report `POST /buka/laporan` are web gateway routes
-    documented in `x-non-api-routes`.
+    Public redirect `GET|HEAD /{slug}`, public landing `/`, and
+    rate-limited misuse report `POST /laporan` are web gateway routes
+    documented in `x-non-api-routes`. All paths are shown for the default install at the domain root; a
+    subdirectory install prefixes every path with the path of APP_URL (e.g. `/buka`).
 x-non-api-routes:
-  - path: /buka/{slug}
+  - path: /{slug}
     methods: [GET, HEAD]
     ui: UI-009
     algorithm: ALG-003
@@ -21,7 +22,7 @@ x-non-api-routes:
       telemetry is enabled (ANALYTICS_CLIENT_SCREEN_ENABLED / ANALYTICS_CLIENT_LOCATION_ENABLED) AND the request is a
       human top-level HTML navigation (not a bot, crawler, prefetch or Accept */* client), it answers 200 with a short
       interstitial that reports the visit beacon and then redirects (no-JS fallback: immediate meta refresh).
-  - path: /buka/api/v1/telemetry/beacon
+  - path: /api/v1/telemetry/beacon
     methods: [POST]
     ui: UI-009
     description: >-
@@ -29,7 +30,7 @@ x-non-api-routes:
       Body {t, sw, sh, dpr?, lat?, lon?}. Stores screen resolution ('WxH' [+ ' @Nx']) once and a consented device
       location rounded to 2 decimals (~1 km) once, overriding IP/proxy-derived coordinates. 204 stored/ignored, 400
       invalid payload, 403 bad token, 503 database error. Never returns data.
-  - path: /buka/api/v1/access-inspector/evaluate
+  - path: /api/v1/access-inspector/evaluate
     methods: [POST]
     ui: UI-016
     description: >-
@@ -40,7 +41,7 @@ x-non-api-routes:
       global scope may inspect only themselves or a subject with an active membership/unit assignment inside the
       caller's peer scope (computed only from assignments of roles holding access.inspect; authenticated_user is self-only), and resource_attributes.unit_id must be in scope; no subject data is returned).
       Every inspection is audited. Never returns password hashes, MFA secrets, session tokens or API credential hashes.
-  - path: /buka/api/v1/destinations/evaluate
+  - path: /api/v1/destinations/evaluate
     methods: [POST]
     description: >-
       Implementation route, not one of the contract operations (the contract operation for destination checks is
@@ -48,28 +49,28 @@ x-non-api-routes:
       rules in the database without fetching it (DestinationRiskClassifier); 200 allowed verdict, 422 rejected verdict.
       Requires an admin session and permission destinations.propose (PERM-012, as API-004): 401 UNAUTHENTICATED_ADMIN_ACCESS
       without a session, 403 without the permission (no verdict and no rule reasons are returned).
-  - path: /buka/api/v1/analytics/daily
+  - path: /api/v1/analytics/daily
     methods: [GET]
     description: >-
       Implementation route, not one of the contract operations. Query link_id?, unit_id?. Requires analytics.view;
       limited to the actor's own links unless owner (ACL-OWN-004). 200 daily aggregates.
-  - path: /buka/api/v1/csv/import
+  - path: /api/v1/csv/import
     methods: [POST]
     description: >-
       Implementation route, not one of the contract operations. Body {unit_id, rows, dry_run (default true)}. Requires
       csv.import (BulkCsvProcessor). 200 valid import or dry-run report, 422 validation errors.
-  - path: /buka/
+  - path: /
     methods: [GET]
     ui: UI-009
     description: Public institutional landing page and verified public directory
-  - path: /buka/laporan
+  - path: /laporan
     methods: [POST]
     ui: UI-009
     description: Rate-limited CSRF-protected public misuse report form (P1 #34)
 servers:
-  - url: https://s.ahliweb.com/buka/api/v1
+  - url: https://s.ahliweb.com/api/v1
     description: Production target path (pending HOST-01..17 verification)
-  - url: http://127.0.0.1:4010/buka/api/v1
+  - url: http://127.0.0.1:4010/api/v1
     description: Local contract-driven mock server (design/mock-server/server.mjs)
 security:
   - bearerAuth: []
@@ -689,7 +690,7 @@ paths:
       tags: [QR]
       x-api-id: API-017
       operationId: downloadLinkQr
-      summary: Generate deterministic SVG/PNG QR encoding only the canonical /buka/{slug} URL
+      summary: Generate deterministic SVG/PNG QR encoding only the canonical /{slug} URL
       x-permission: qr.generate_public
       x-ui-screens: [UI-004, UI-005]
       parameters:
@@ -705,7 +706,7 @@ paths:
           content:
             image/svg+xml:
               schema: { type: string }
-              example: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><title>QR /buka/promo62</title></svg>"
+              example: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 256 256\"><title>QR /promo62</title></svg>"
             image/png:
               schema: { type: string, format: binary }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2494,7 +2495,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/unauthorized"
+            type: "https://s.ahliweb.com/problems/unauthorized"
             title: "Autentikasi Diperlukan"
             status: 401
             code: "UNAUTHENTICATED"
@@ -2506,7 +2507,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/forbidden"
+            type: "https://s.ahliweb.com/problems/forbidden"
             title: "Akses Ditolak"
             status: 403
             code: "ACCESS_DENIED"
@@ -2518,7 +2519,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/not-found"
+            type: "https://s.ahliweb.com/problems/not-found"
             title: "Sumber Daya Tidak Ditemukan"
             status: 404
             code: "RESOURCE_NOT_FOUND"
@@ -2530,7 +2531,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/conflict"
+            type: "https://s.ahliweb.com/problems/conflict"
             title: "Konflik Versi atau Status"
             status: 409
             code: "STALE_VERSION"
@@ -2542,7 +2543,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/validation"
+            type: "https://s.ahliweb.com/problems/validation"
             title: "Input Tidak Valid"
             status: 422
             code: "DESTINATION_POLICY_VIOLATION"
@@ -2554,7 +2555,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/ProblemDetails' }
           example:
-            type: "https://s.ahliweb.com/buka/problems/precondition-required"
+            type: "https://s.ahliweb.com/problems/precondition-required"
             title: "Header If-Match Diperlukan"
             status: 428
             code: "PRECONDITION_REQUIRED"

@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Build ZIP Package for Manual Deployment
-# Target extraction path: s.ahliweb.com/buka/
+# Target: document root of the install (domain root by default) or a subdirectory of it.
+# BASE_URL (optional, default https://s.ahliweb.com): public URL of the install. Its path is the base path and sets
+# RewriteBase in the root .htaccess ('/' at the domain root, '/buka/' for https://example.org/buka).
 # ==============================================================================
 
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="${ROOT_DIR}/build"
-STAGING_DIR="${BUILD_DIR}/staging_buka"
+STAGING_DIR="${BUILD_DIR}/staging_release"
 ZIP_FILE="${BUILD_DIR}/awshortlink_release.zip"
+BASE_URL="${BASE_URL:-https://s.ahliweb.com}"; BASE_URL="${BASE_URL%/}"
+# Base path = path component of BASE_URL ('' di akar domain, '/buka' untuk subfolder); satu sumber dengan APP_URL aplikasi.
+BASE_PATH="${BASE_URL#*://}"; if [[ "${BASE_PATH}" == */* ]]; then BASE_PATH="/${BASE_PATH#*/}"; BASE_PATH="${BASE_PATH%/}"; else BASE_PATH=""; fi
+BASE_PATH_RE="${BASE_PATH//./\\.}"
+[[ -z "${BASE_PATH}" || "${BASE_PATH}" =~ ^(/[A-Za-z0-9][A-Za-z0-9._-]*)+$ ]] || { echo "BASE_URL punya path tidak valid: '${BASE_PATH}'." >&2; exit 2; }
+REWRITE_BASE="${BASE_PATH}/"
 
 # WITH_IMPORT_SQL=1 (default, first install via deploy-ssh.sh): include database_import.sql, dumped from the
 # local CI test database. WITH_IMPORT_SQL=0 (upgrade package, used by upgrade-ssh.sh): no import SQL in the zip, so
@@ -46,7 +54,7 @@ if [[ -f "${ROOT_DIR}/.env.example" ]]; then
     cp "${ROOT_DIR}/.env.example" "${STAGING_DIR}/"
 fi
 
-# Copy index.php from public/ directly into root of buka/
+# Copy index.php from public/ directly into the root of the install
 cp "${ROOT_DIR}/public/index.php" "${STAGING_DIR}/index.php"
 
 # Also copy public/ directory if any assets exist
@@ -54,7 +62,7 @@ if [[ -d "${ROOT_DIR}/public" ]]; then
     mkdir -p "${STAGING_DIR}/public"
     cp -r "${ROOT_DIR}/public"/* "${STAGING_DIR}/public/" 2>/dev/null || true
 fi
-# Public static assets are served from /buka/assets/ (favicon, QR logo); ship them at that path so production does not
+# Public static assets are served from <base>/assets/ (favicon, QR logo); ship them at that path so production does not
 # depend on a hand-uploaded copy.
 if [[ -d "${ROOT_DIR}/public/assets" ]]; then
     cp -r "${ROOT_DIR}/public/assets" "${STAGING_DIR}/assets"
@@ -68,15 +76,15 @@ if [[ "${WITH_IMPORT_SQL}" == "1" ]]; then
 fi
 
 echo "==> 4. Placing Apache & LiteSpeed .htaccess security guards..."
-# Root .htaccess inside /buka/
+# Root .htaccess of the install (@@REWRITE_BASE@@ is replaced below with the base path derived from BASE_URL)
 cat << 'EOF' > "${STAGING_DIR}/.htaccess"
 # ==============================================================================
-# AW Shortlink — Apache / LiteSpeed Directives for /buka/ Namespace
+# AW Shortlink — Apache / LiteSpeed Directives for the install root (domain root or subdirectory)
 # ==============================================================================
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /buka/
+    RewriteBase @@REWRITE_BASE@@
 
     # Security: Deny direct HTTP access to configuration, secrets, metadata and internal source files
     RewriteRule ^(\.env.*|artisan|VERSION|composer\.(json|lock)|.*\.(sql|sh|md|log|json|lock|txt|ini|bak|old|orig|swp|dist|zip|gz|tgz|tar|dump))$ - [F,L,NC]
@@ -97,7 +105,7 @@ cat << 'EOF' > "${STAGING_DIR}/.htaccess"
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # Route all requests inside /buka/ to index.php
+    # Route all requests inside the install to index.php
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
@@ -128,6 +136,8 @@ cat << 'EOF' > "${STAGING_DIR}/.htaccess"
 # Prevent directory indexing
 Options -Indexes
 EOF
+
+sed -i "s#@@REWRITE_BASE@@#${REWRITE_BASE}#" "${STAGING_DIR}/.htaccess"
 
 # Subfolder guard .htaccess (Fail-closed)
 GUARD_CONTENT='<IfModule mod_authz_core.c>
@@ -172,7 +182,7 @@ echo "=================================================================="
 echo "File        : ${ZIP_FILE}"
 echo "Ukuran      : ${SIZE}"
 echo "SHA-256     : ${SHA256}"
-echo "Target Path : s.ahliweb.com/buka/"
+echo "Base URL    : ${BASE_URL} (RewriteBase ${REWRITE_BASE})"
 echo "=================================================================="
 
 rm -rf "${STAGING_DIR}"

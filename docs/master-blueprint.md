@@ -1,6 +1,6 @@
 # Master Blueprint v1.0.0-draft — AW Shortlink
 
-**Vision:** accountable, trustworthy, fast official short-link and dynamic QR distribution platform. Reference deployment: AhliWeb with public path https://s.ahliweb.com/buka/. Operable without SSH if host supports PHP/DB/files/routing. **Status:** discovery; deployment routing not yet validated.
+**Vision:** accountable, trustworthy, fast official short-link and dynamic QR distribution platform. Reference deployment: AhliWeb with public path https://s.ahliweb.com/. Operable without SSH if host supports PHP/DB/files/routing. **Status:** discovery; deployment routing not yet validated.
 
 ## Success outcomes (not vanity metrics)
 1. Public official links remain stable when document destinations change; no slug reuse after publication.
@@ -13,7 +13,7 @@
 - Citizen or customer: follow a trusted public link or QR, understand when link is invalid or external.
 - Editor and unit administrator: author and maintain approved links scoped by unit.
 - Approver, analyst, auditor, central admin: review, report, monitor and manage safe policies.
-- Existing parent website / hosting panel: delegating /buka/* without changing other web paths.
+- Existing parent website / hosting panel: delegating the base path (e.g. /buka/*) without changing other web paths.
 - External destinations: the organisation's own websites and institutionally approved sites, treated as untrusted content.
 
 ## C4 context
@@ -54,7 +54,7 @@ No anonymous link creation; no arbitrary external open-redirect platform; no tra
 Phase 1 specs/host audit -> Gate 9 -> atomic issues -> frontend mock-first/backend/integration -> local CI & staging -> UAT -> Gate 15 human Go/No-Go -> production route cutover -> monitoring and rollback rehearsal.
 
 ## Open blockers
-HOST-01 PHP versions/ext, DB and minimum privileges; HOST-02 front-controller /buka route rewrite & parent-site coexistence; HOST-03 storage outside webroot; HOST-04 cron/PHP CLI; HOST-05 secure panel transport; HOST-06 institutional domain/control approvals. See deployment-no-ssh.md and decision-log.md.
+HOST-01 PHP versions/ext, DB and minimum privileges; HOST-02 front-controller / route rewrite & parent-site coexistence; HOST-03 storage outside webroot; HOST-04 cron/PHP CLI; HOST-05 secure panel transport; HOST-06 institutional domain/control approvals. See deployment-no-ssh.md and decision-log.md.
 
 
 ## Binding change 2026-10-31
