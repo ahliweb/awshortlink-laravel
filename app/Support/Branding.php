@@ -8,7 +8,7 @@ namespace App\Support;
  * Deployment identity (organisation name, public URL, logo) read from the environment so one codebase can
  * serve any organisation. Nothing about a specific deployment is embedded in the source.
  *
- * Templates carry @@PLACEHOLDER@@ tokens that {@see self::apply()} resolves, HTML-escaped, at the response
+ * Templates carry @@PLACEHOLDER@@ tokens (@@BASE_PATH@@ is the install's base path, '' at the domain root) that {@see self::apply()} resolves, HTML-escaped, at the response
  * boundary (text/html and image/svg+xml only).
  */
 final class Branding
@@ -31,21 +31,69 @@ final class Branding
     }
 
     /**
-     * Absolute public base URL including the path prefix, no trailing slash (e.g. https://s.ahliweb.com/buka).
-     * In production it must be an https URL; otherwise QR codes and canonical links would be wrong, so fail closed.
+     * Absolute public base URL including the base path, no trailing slash (e.g. https://s.ahliweb.com at the domain
+     * root, https://example.org/buka for a subdirectory install). In production it must be an https URL; otherwise
+     * QR codes and canonical links would be wrong, so fail closed.
      */
     public static function publicBaseUrl(): string
     {
-        $url = rtrim(self::env('APP_URL', 'https://s.ahliweb.com/buka'), '/');
+        $url = rtrim(self::env('APP_URL', 'https://s.ahliweb.com'), '/');
         $parts = parse_url($url);
         $isProd = (getenv('APP_ENV') ?: '') === 'production';
         if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])
             || !in_array($parts['scheme'], ['http', 'https'], true)
             || ($isProd && $parts['scheme'] !== 'https')) {
-            throw new \RuntimeException('APP_URL must be an absolute https URL in production (e.g. https://s.ahliweb.com/buka).');
+            throw new \RuntimeException('APP_URL must be an absolute https URL in production (e.g. https://s.ahliweb.com).');
         }
+        self::basePathOf($parts);
 
         return $url;
+    }
+
+    /**
+     * Base path of the install: the path component of APP_URL, the ONE source of truth for every generated URL,
+     * link, form action, redirect, cookie path, API base path and the routing boundary. '' at the domain root
+     * (APP_URL=https://s.ahliweb.com, with or without a trailing slash); '/segment(/segment)*' for a subdirectory
+     * install (APP_URL=https://example.org/buka gives '/buka'); never a trailing slash. Anything else (query,
+     * fragment, credentials, dot segments, percent-encoding, unsafe characters) throws, so a mistyped APP_URL fails
+     * closed instead of producing wrong links.
+     */
+    public static function basePath(): string
+    {
+        $url = rtrim(self::env('APP_URL', 'https://s.ahliweb.com'), '/');
+        if (self::$basePathCache !== null && self::$basePathCache[0] === $url) {
+            return self::$basePathCache[1];
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || !in_array($parts['scheme'], ['http', 'https'], true)) {
+            throw new \RuntimeException('APP_URL must be an absolute http(s) URL (e.g. https://s.ahliweb.com).');
+        }
+        $path = self::basePathOf($parts);
+        self::$basePathCache = [$url, $path];
+
+        return $path;
+    }
+
+    /** @var array{0:string,1:string}|null */
+    private static ?array $basePathCache = null;
+
+    /**
+     * @param array<string, mixed> $parts parse_url() result of APP_URL
+     */
+    private static function basePathOf(array $parts): string
+    {
+        if (isset($parts['query']) || isset($parts['fragment']) || isset($parts['user']) || isset($parts['pass'])) {
+            throw new \RuntimeException('APP_URL must not contain credentials, a query string or a fragment.');
+        }
+        $path = rtrim((string) ($parts['path'] ?? ''), '/');
+        if ($path === '') {
+            return '';
+        }
+        if (preg_match('~^(?:/[A-Za-z0-9][A-Za-z0-9._-]*)+$~', $path) !== 1 || preg_match('~(?:^|/)\.\.?(?:/|$)~', $path) === 1) {
+            throw new \RuntimeException('APP_URL path must be empty (domain root) or /segment(/segment)* with letters, digits, dot, hyphen or underscore.');
+        }
+
+        return $path;
     }
 
     /**
@@ -107,6 +155,7 @@ final class Branding
             '@@ORG_SHORT@@' => $esc(self::orgShort()),
             '@@PUBLIC_HOST@@' => $esc(self::publicHost()),
             '@@PUBLIC_BASE_URL@@' => $esc(self::publicBaseUrl()),
+            '@@BASE_PATH@@' => $esc(self::basePath()),
             '@@LOGO_URL@@' => $esc(self::logoUrl()),
         ]);
     }

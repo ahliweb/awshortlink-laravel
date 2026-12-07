@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Http\Kernel;
 use App\Support\PostgreSql;
@@ -11,7 +12,7 @@ use App\Support\UuidV7;
 use Tests\TestAssert;
 
 /*
- * TST-AUD-001 — API-032 `POST /buka/api/v1/audit/verify-chain` requires authentication and `audit.verify_chain`
+ * TST-AUD-001 — API-032 `POST <base>/api/v1/audit/verify-chain` requires authentication and `audit.verify_chain`
  * (issue #93, PERM-024: SA and AU global). Before the fix the handler ran a full-chain verification for anyone,
  * including anonymous callers. The Log Audit screen (UI-011) also showed "VALID", a green box and a "Terverifikasi"
  * badge on every row whatever the verdict, and "VALID" when the verification failed to run.
@@ -76,7 +77,7 @@ $verify = static function (?string $actor): array {
     if ($actor !== null) {
         $headers['X-Actor-Id'] = $actor;
     }
-    $r = Kernel::handle('POST', '/buka/api/v1/audit/verify-chain', $headers);
+    $r = Kernel::handle('POST', (Branding::basePath() . '/api/v1/audit/verify-chain'), $headers);
     $decoded = json_decode((string) $r['body'], true);
 
     return ['status' => (int) $r['status'], 'body' => is_array($decoded) ? $decoded : []];
@@ -105,7 +106,7 @@ foreach ([[$auditor, 'auditor (global)'], [Migrator::USER_PLATFORM_OWNER, 'platf
 // 4. Log Audit screen (UI-011): the integrity box and the row badges follow the verdict computed on the request
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 foreach (['audit-rantai-satu', 'audit-rantai-dua'] as $slug) {
-    $r = Kernel::handle('POST', '/buka/admin/links/create', $html(Migrator::USER_PLATFORM_OWNER), [], [
+    $r = Kernel::handle('POST', (Branding::basePath() . '/admin/links/create'), $html(Migrator::USER_PLATFORM_OWNER), [], [
         'title' => 'Judul ' . $slug,
         'destination_url' => 'https://ahliweb.com/' . $slug,
         'slug_mode' => 'manual',
@@ -114,7 +115,7 @@ foreach (['audit-rantai-satu', 'audit-rantai-dua'] as $slug) {
     ]);
     TestAssert::same(302, $r['status'], "Fixture link {$slug} created");
 }
-$auditPage = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin/audit', $html($actor))['body'];
+$auditPage = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/audit'), $html($actor))['body'];
 
 $intact = $auditPage(Migrator::USER_PLATFORM_OWNER);
 TestAssert::contains('data-chain-status="VALID"', $intact, 'UI-011: intact chain is shown as VALID');

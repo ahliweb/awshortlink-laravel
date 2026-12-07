@@ -1,5 +1,5 @@
 {
-  "versi_aplikasi": "1.5.8",
+  "versi_aplikasi": "1.5.9",
   "dibuat_oleh": "tools/dokumen-formal/tangkap-layar.mjs",
   "data": "sintetis (pengguna fiktif, surel example.org, alamat IP rentang dokumentasi 203.0.113.0/24)",
   "viewport_default": {
@@ -12,7 +12,7 @@
     {
       "id": "UI-001-login-gagal",
       "berkas": "UI-001-login-gagal.png",
-      "rute": "/buka/admin/login",
+      "rute": "/admin/login",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -47,7 +47,7 @@
     {
       "id": "UI-001-login-terisi",
       "berkas": "UI-001-login-terisi.png",
-      "rute": "/buka/admin/login",
+      "rute": "/admin/login",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -79,9 +79,9 @@
         },
         {
           "label": "Jawaban soal anti-spam",
-          "x": 1056,
+          "x": 1046,
           "y": 803,
-          "w": 77,
+          "w": 86,
           "h": 42
         },
         {
@@ -97,7 +97,7 @@
     {
       "id": "UI-001-login",
       "berkas": "UI-001-login.png",
-      "rute": "/buka/admin/login",
+      "rute": "/admin/login",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -129,9 +129,9 @@
         },
         {
           "label": "Soal anti-spam",
-          "x": 1056,
+          "x": 1046,
           "y": 803,
-          "w": 77,
+          "w": 86,
           "h": 42
         },
         {
@@ -146,7 +146,7 @@
     {
       "id": "UI-002-dasbor-petugas",
       "berkas": "UI-002-dasbor-petugas.png",
-      "rute": "/buka/admin",
+      "rute": "/admin",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -196,7 +196,7 @@
     {
       "id": "UI-002-dashboard",
       "berkas": "UI-002-dashboard.png",
-      "rute": "/buka/admin",
+      "rute": "/admin",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -246,7 +246,7 @@
     {
       "id": "UI-003-edit-link",
       "berkas": "UI-003-edit-link.png",
-      "rute": "/buka/admin/links",
+      "rute": "/admin/links",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -257,9 +257,9 @@
       "kotak": [
         {
           "label": "Slug",
-          "x": 541,
+          "x": 504,
           "y": 181,
-          "w": 201,
+          "w": 238,
           "h": 42
         },
         {
@@ -296,7 +296,7 @@
     {
       "id": "UI-003-links-petugas",
       "berkas": "UI-003-links-petugas.png",
-      "rute": "/buka/admin/links",
+      "rute": "/admin/links",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -338,7 +338,7 @@
     {
       "id": "UI-003-links",
       "berkas": "UI-003-links.png",
-      "rute": "/buka/admin/links",
+      "rute": "/admin/links",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -363,7 +363,7 @@
         },
         {
           "label": "Kolom status",
-          "x": 1259,
+          "x": 1254,
           "y": 428,
           "w": 96,
           "h": 62
@@ -380,7 +380,7 @@
     {
       "id": "UI-004-create-link-berhasil",
       "berkas": "UI-004-create-link-berhasil.png",
-      "rute": "/buka/admin/links?msg=...",
+      "rute": "/admin/links?msg=...",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -415,7 +415,7 @@
     {
       "id": "UI-004-create-link-kirim",
       "berkas": "UI-004-create-link-kirim.png",
-      "rute": "/buka/admin/links/create",
+      "rute": "/admin/links/create",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -458,7 +458,7 @@
     {
       "id": "UI-004-create-link-kosong",
       "berkas": "UI-004-create-link-kosong.png",
-      "rute": "/buka/admin/links/create",
+      "rute": "/admin/links/create",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -500,7 +500,7 @@
     {
       "id": "UI-004-create-link",
       "berkas": "UI-004-create-link.png",
-      "rute": "/buka/admin/links/create",
+      "rute": "/admin/links/create",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -542,7 +542,7 @@
     {
       "id": "UI-006-approvals-admin-sendiri",
       "berkas": "UI-006-approvals-admin-sendiri.png",
-      "rute": "/buka/admin/approvals",
+      "rute": "/admin/approvals",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -567,7 +567,7 @@
         },
         {
           "label": "Klasifikasi risiko",
-          "x": 1385,
+          "x": 1375,
           "y": 854,
           "w": 84,
           "h": 29
@@ -584,7 +584,7 @@
     {
       "id": "UI-006-approvals-aktif",
       "berkas": "UI-006-approvals-aktif.png",
-      "rute": "/buka/admin/approvals?tab=active",
+      "rute": "/admin/approvals?tab=active",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -619,7 +619,7 @@
     {
       "id": "UI-006-approvals-disetujui",
       "berkas": "UI-006-approvals-disetujui.png",
-      "rute": "/buka/admin/approvals?msg=approved",
+      "rute": "/admin/approvals?msg=approved",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -654,7 +654,7 @@
     {
       "id": "UI-006-approvals-ditangguhkan",
       "berkas": "UI-006-approvals-ditangguhkan.png",
-      "rute": "/buka/admin/approvals?tab=suspended",
+      "rute": "/admin/approvals?tab=suspended",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -689,7 +689,7 @@
     {
       "id": "UI-006-approvals-petugas",
       "berkas": "UI-006-approvals-petugas.png",
-      "rute": "/buka/admin/approvals",
+      "rute": "/admin/approvals",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -724,7 +724,7 @@
     {
       "id": "UI-006-approvals-tinggi",
       "berkas": "UI-006-approvals-tinggi.png",
-      "rute": "/buka/admin/approvals",
+      "rute": "/admin/approvals",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -735,14 +735,14 @@
       "kotak": [
         {
           "label": "Label risiko tinggi",
-          "x": 1342,
+          "x": 1330,
           "y": 629,
           "w": 61,
           "h": 29
         },
         {
           "label": "Kolom tanggal kedaluwarsa",
-          "x": 1488,
+          "x": 1479,
           "y": 610,
           "w": 133,
           "h": 31
@@ -758,7 +758,7 @@
           "label": "Slug dan judul",
           "x": 458,
           "y": 556,
-          "w": 190,
+          "w": 158,
           "h": 175
         }
       ],
@@ -767,7 +767,7 @@
     {
       "id": "UI-006-approvals",
       "berkas": "UI-006-approvals.png",
-      "rute": "/buka/admin/approvals",
+      "rute": "/admin/approvals",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -792,9 +792,9 @@
         },
         {
           "label": "Kolom klasifikasi risiko",
-          "x": 1326,
+          "x": 1314,
           "y": 668,
-          "w": 147,
+          "w": 149,
           "h": 62
         },
         {
@@ -816,14 +816,14 @@
     {
       "id": "UI-007-qr-code",
       "berkas": "UI-007-qr-code.png",
-      "rute": "/buka/admin/links/{id}/qr",
+      "rute": "/admin/links/{id}/qr",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
         "skala_piksel": 1
       },
       "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
-      "deskripsi": "Pratinjau kode QR resmi bertanda logo merek untuk tautan /buka/promo-layanan, rincian tautan, serta tombol Unduh Gambar PNG dan Unduh Vektor SVG.",
+      "deskripsi": "Pratinjau kode QR resmi bertanda logo merek untuk tautan /promo-layanan, rincian tautan, serta tombol Unduh Gambar PNG dan Unduh Vektor SVG.",
       "kotak": [
         {
           "label": "Kode QR",
@@ -858,7 +858,7 @@
     {
       "id": "UI-008-public-home",
       "berkas": "UI-008-public-home.png",
-      "rute": "/buka/",
+      "rute": "/",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -907,7 +907,7 @@
     {
       "id": "UI-008-public-mobile",
       "berkas": "UI-008-public-mobile.png",
-      "rute": "/buka/",
+      "rute": "/",
       "viewport": {
         "lebar": 390,
         "tinggi": 844,
@@ -919,21 +919,21 @@
         {
           "label": "Kotak pencarian",
           "x": 25,
-          "y": 594,
+          "y": 592,
           "w": 340,
           "h": 42
         },
         {
           "label": "Tombol Cari Tautan",
           "x": 25,
-          "y": 644,
+          "y": 642,
           "w": 340,
           "h": 42
         },
         {
           "label": "Judul beranda",
           "x": 27,
-          "y": 276,
+          "y": 274,
           "w": 335,
           "h": 48
         }
@@ -942,7 +942,7 @@
     {
       "id": "UI-008-public-search",
       "berkas": "UI-008-public-search.png",
-      "rute": "/buka/?q=...",
+      "rute": "/?q=...",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -977,7 +977,7 @@
     {
       "id": "UI-009-halaman-pengalihan",
       "berkas": "UI-009-halaman-pengalihan.png",
-      "rute": "/buka/{slug}",
+      "rute": "/{slug}",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1020,7 +1020,7 @@
     {
       "id": "UI-009-status-page",
       "berkas": "UI-009-status-page.png",
-      "rute": "/buka/{slug}",
+      "rute": "/{slug}",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1056,7 +1056,7 @@
     {
       "id": "UI-010-analytics",
       "berkas": "UI-010-analytics.png",
-      "rute": "/buka/admin/analytics",
+      "rute": "/admin/analytics",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1098,7 +1098,7 @@
     {
       "id": "UI-010-detail-analytics",
       "berkas": "UI-010-detail-analytics.png",
-      "rute": "/buka/admin/links/{id}/analytics",
+      "rute": "/admin/links/{id}/analytics",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1130,7 +1130,7 @@
         },
         {
           "label": "Tombol Salin URL",
-          "x": 1445,
+          "x": 1404,
           "y": 436,
           "w": 63,
           "h": 26
@@ -1140,7 +1140,7 @@
     {
       "id": "UI-011-audit-trail",
       "berkas": "UI-011-audit-trail.png",
-      "rute": "/buka/admin/audit",
+      "rute": "/admin/audit",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1182,7 +1182,7 @@
     {
       "id": "UI-012-user-add",
       "berkas": "UI-012-user-add.png",
-      "rute": "/buka/admin/users",
+      "rute": "/admin/users",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1232,7 +1232,7 @@
     {
       "id": "UI-012-user-management",
       "berkas": "UI-012-user-management.png",
-      "rute": "/buka/admin/users",
+      "rute": "/admin/users",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1281,7 +1281,7 @@
     {
       "id": "UI-013-unit-hierarchy",
       "berkas": "UI-013-unit-hierarchy.png",
-      "rute": "/buka/admin/units",
+      "rute": "/admin/units",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1316,7 +1316,7 @@
     {
       "id": "UI-014-rbac-roles-antrean",
       "berkas": "UI-014-rbac-roles-antrean.png",
-      "rute": "/buka/admin/roles",
+      "rute": "/admin/roles",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1366,7 +1366,7 @@
     {
       "id": "UI-014-rbac-roles",
       "berkas": "UI-014-rbac-roles.png",
-      "rute": "/buka/admin/roles",
+      "rute": "/admin/roles",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1401,7 +1401,7 @@
     {
       "id": "UI-015-abac-policies",
       "berkas": "UI-015-abac-policies.png",
-      "rute": "/buka/admin/policies",
+      "rute": "/admin/policies",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1436,7 +1436,7 @@
     {
       "id": "UI-015-abac-simulator",
       "berkas": "UI-015-abac-simulator.png",
-      "rute": "/buka/admin/policies#sim-heading",
+      "rute": "/admin/policies#sim-heading",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1479,7 +1479,7 @@
     {
       "id": "UI-016-access-inspector",
       "berkas": "UI-016-access-inspector.png",
-      "rute": "/buka/admin/access-inspector",
+      "rute": "/admin/access-inspector",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1521,7 +1521,7 @@
     {
       "id": "UI-017-akses-dibatasi",
       "berkas": "UI-017-akses-dibatasi.png",
-      "rute": "/buka/admin/settings",
+      "rute": "/admin/settings",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1556,7 +1556,7 @@
     {
       "id": "UI-017-api-buat-formulir",
       "berkas": "UI-017-api-buat-formulir.png",
-      "rute": "/buka/admin/settings?tab=api",
+      "rute": "/admin/settings?tab=api",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1592,7 +1592,7 @@
     {
       "id": "UI-017-api-cabut",
       "berkas": "UI-017-api-cabut.png",
-      "rute": "/buka/admin/settings?tab=api",
+      "rute": "/admin/settings?tab=api",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1612,12 +1612,12 @@
           "label": "Kolom alasan pencabutan",
           "x": 1399,
           "y": 647,
-          "w": 241,
+          "w": 239,
           "h": 42
         },
         {
           "label": "Tombol Cabut",
-          "x": 1646,
+          "x": 1644,
           "y": 657,
           "w": 59,
           "h": 32
@@ -1627,7 +1627,7 @@
     {
       "id": "UI-017-api-dicabut",
       "berkas": "UI-017-api-dicabut.png",
-      "rute": "/buka/admin/settings?tab=api&msg=revoked",
+      "rute": "/admin/settings?tab=api&msg=revoked",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1662,7 +1662,7 @@
     {
       "id": "UI-017-api-kunci-baru",
       "berkas": "UI-017-api-kunci-baru.png",
-      "rute": "/buka/admin/settings/api-keys/create",
+      "rute": "/admin/settings/api-keys/create",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1705,7 +1705,7 @@
     {
       "id": "UI-017-settings-api",
       "berkas": "UI-017-settings-api.png",
-      "rute": "/buka/admin/settings?tab=api",
+      "rute": "/admin/settings?tab=api",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1723,14 +1723,14 @@
         },
         {
           "label": "Kolom Pemilik",
-          "x": 710,
+          "x": 709,
           "y": 564,
           "w": 187,
           "h": 43
         },
         {
           "label": "Prefix kunci",
-          "x": 913,
+          "x": 912,
           "y": 649,
           "w": 115,
           "h": 14
@@ -1744,7 +1744,7 @@
         },
         {
           "label": "Tombol Cabut",
-          "x": 1646,
+          "x": 1644,
           "y": 657,
           "w": 59,
           "h": 32
@@ -1754,7 +1754,7 @@
     {
       "id": "UI-017-settings-csv",
       "berkas": "UI-017-settings-csv.png",
-      "rute": "/buka/admin/settings?tab=csv",
+      "rute": "/admin/settings?tab=csv",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1789,7 +1789,7 @@
     {
       "id": "UI-017-settings-health-rincian",
       "berkas": "UI-017-settings-health-rincian.png",
-      "rute": "/buka/admin/settings?tab=health",
+      "rute": "/admin/settings?tab=health",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1818,7 +1818,7 @@
     {
       "id": "UI-017-settings-health",
       "berkas": "UI-017-settings-health.png",
-      "rute": "/buka/admin/settings?tab=health",
+      "rute": "/admin/settings?tab=health",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1853,7 +1853,7 @@
     {
       "id": "UI-017-settings-ops",
       "berkas": "UI-017-settings-ops.png",
-      "rute": "/buka/admin/settings?tab=domains",
+      "rute": "/admin/settings?tab=domains",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1888,7 +1888,7 @@
     {
       "id": "UI-018-abuse-report-form",
       "berkas": "UI-018-abuse-report-form.png",
-      "rute": "/buka/laporan",
+      "rute": "/laporan",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1899,9 +1899,9 @@
       "kotak": [
         {
           "label": "Slug yang dilaporkan",
-          "x": 596,
+          "x": 554,
           "y": 70,
-          "w": 917,
+          "w": 959,
           "h": 42
         },
         {
@@ -1938,7 +1938,7 @@
     {
       "id": "UI-018-abuse-report-terkirim",
       "berkas": "UI-018-abuse-report-terkirim.png",
-      "rute": "/buka/laporan?msg=reported",
+      "rute": "/laporan?msg=reported",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -1973,7 +1973,7 @@
     {
       "id": "UI-018-abuse-report",
       "berkas": "UI-018-abuse-report.png",
-      "rute": "/buka/laporan",
+      "rute": "/laporan",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,
@@ -2008,7 +2008,7 @@
     {
       "id": "UI-018-admin-reports",
       "berkas": "UI-018-admin-reports.png",
-      "rute": "/buka/admin/reports",
+      "rute": "/admin/reports",
       "viewport": {
         "lebar": 1920,
         "tinggi": 1080,

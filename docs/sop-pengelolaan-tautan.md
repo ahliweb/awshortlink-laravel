@@ -1,6 +1,6 @@
 # Standar Operasional Prosedur (SOP) Pengelolaan Layanan Tautan Pendek Resmi (AW Shortlink)
 
-> **Status: DRAF (belum disahkan).** Versi aplikasi 1.5.8. Versi dokumen 1.1.0. Sumber kanonik; PDF dan HTML dibangun oleh `scripts/generate-sop.py`.
+> **Status: DRAF (belum disahkan).** Versi aplikasi 1.5.9. Versi dokumen 1.1.0. Sumber kanonik; PDF dan HTML dibangun oleh `scripts/generate-sop.py`.
 
 ## Identitas SOP (13 unsur kerangka SOP)
 
@@ -12,12 +12,12 @@
 | 4. Tanggal revisi | 7 Desember 2027 (jadwal tinjau ulang, siklus 12 bulan) |
 | 5. Tanggal efektif | [ ...... ] |
 | 6. Disahkan oleh | [Jabatan pimpinan penetap] ; Nama: [Nama pimpinan penetap]; [Nomor identitas pegawai]; Tanda tangan dan stempel: [ ...... ] (lihat Lembar Pengesahan) |
-| 7. Nama SOP | Standar Operasional Prosedur (SOP) Pengelolaan Layanan Tautan Pendek Resmi (AW Shortlink); Versi aplikasi yang diatur: 1.5.8. Versi dokumen: 1.1.0. Status: DRAF (belum disahkan) . |
+| 7. Nama SOP | Standar Operasional Prosedur (SOP) Pengelolaan Layanan Tautan Pendek Resmi (AW Shortlink); Versi aplikasi yang diatur: 1.5.9. Versi dokumen: 1.1.0. Status: DRAF (belum disahkan) . |
 | 8. Dasar hukum | Lihat daftar pada halaman berikutnya (4 butir). |
-| 9. Keterkaitan | Panduan Pengguna AW Shortlink v1.5.8 (berkas panduan-sistem-lengkap-v1.5.8.pdf ); Runbook Operasi dan Model Ancaman dan Privasi aplikasi; ADR-0010 (pengecualian pemisahan tugas bagi admin); ADR-0006 (kontrol ganda pemberian peran sensitif); prosedur P-01 sampai P-05 dalam dokumen ini saling terkait. SOP lain organisasi: [ ...... ] (belum ditetapkan). |
+| 9. Keterkaitan | Panduan Pengguna AW Shortlink v1.5.9 (berkas panduan-sistem-lengkap-v1.5.9.pdf ); Runbook Operasi dan Model Ancaman dan Privasi aplikasi; ADR-0010 (pengecualian pemisahan tugas bagi admin); ADR-0006 (kontrol ganda pemberian peran sensitif); prosedur P-01 sampai P-05 dalam dokumen ini saling terkait. SOP lain organisasi: [ ...... ] (belum ditetapkan). |
 | 10. Peringatan | Bila SOP tidak dilaksanakan, tautan resmi dapat disalahgunakan (pengalihan ke situs berbahaya atau penipuan), data pribadi dapat terbuka, kepercayaan publik menurun, dan temuan audit muncul. Pelanggaran ditindaklanjuti sesuai ketentuan internal organisasi yang berlaku. |
 | 11. Kualifikasi pelaksana | Pegawai atau tenaga yang ditugaskan di unit organisasi; memiliki akun kerja pribadi; mampu memakai komputer dan peramban; telah membaca Panduan Pengguna; penyetuju adalah pejabat yang ditunjuk dan bukan pengaju usulan; akun penyetuju risiko tinggi memakai MFA. |
-| 12. Peralatan dan perlengkapan | Komputer atau laptop, peramban mutakhir, sambungan internet, surel kerja, ponsel dengan aplikasi autentikator (bila MFA), alamat portal https://s.ahliweb.com/buka/, printer (untuk cetak kode QR). |
+| 12. Peralatan dan perlengkapan | Komputer atau laptop, peramban mutakhir, sambungan internet, surel kerja, ponsel dengan aplikasi autentikator (bila MFA), alamat portal https://s.ahliweb.com/, printer (untuk cetak kode QR). |
 | 13. Pencatatan dan pendataan | Log audit berantai SHA-256 (setiap perubahan); tabel persetujuan; tabel laporan penyalahgunaan; permintaan peran beserta keputusannya; statistik klik harian disimpan 13 bulan; catatan per kunjungan (bila telemetri dinyalakan) dihapus setelah 90 hari; permohonan akun diarsipkan admin; catatan pemantauan berkala. |
 
 ## Dasar hukum

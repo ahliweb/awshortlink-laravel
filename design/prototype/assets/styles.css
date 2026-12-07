@@ -473,7 +473,7 @@ dialog::backdrop { background: rgba(17,24,39,.5); }
 .watermark { position: relative; }
 .watermark::after { content: "DRAF — JANGAN DICETAK"; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(185,28,28,.85); font-weight: 900; font-size: 18px; transform: rotate(-24deg); text-shadow: 0 0 6px #fff, 0 0 12px #fff; pointer-events: none; }
 
-/* ---------- 21. Public pages (/buka/) ---------- */
+/* ---------- 21. Public pages (/) ---------- */
 .public { min-height: 100vh; background: linear-gradient(180deg, var(--brand-50), #fff 320px); display: flex; flex-direction: column; }
 .public-head { background: #fff; border-bottom: 1px solid var(--gray-200); }
 .public-head .inner, .public-foot .inner, .public-main { max-width: 1040px; margin: 0 auto; padding: 0 var(--sp-5); }

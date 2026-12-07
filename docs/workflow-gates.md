@@ -38,15 +38,15 @@
 - [x] Automated syntax lint, OpenAPI 3.1 (`58` operations) + AsyncAPI 3.0 (`6` events) contract tests, immutable release artifact (`build/awshortlink-release.tar.gz`), CycloneDX 1.5 SBOM (`build/sbom.cdx.json`), and `build/SHA256SUMS` pass (`bash scripts/ci.sh`).
 - [x] Security & negative test suite verified: open redirect/scheme/credentials/IP-literal/NIK/shortener-chain block (`TV-006..014`), OWASP SSRF private/loopback/link-local/CGNAT/metadata IP block (`TST-013`), cross-unit IDOR & no-context RLS default-deny (`TST-017`, `TST-018`), optimistic locking `If-Match` `409`/`428` (`TV-023`), scoped API token rate limit `429` & revocation `401` (`TST-011`).
 - [x] Accessibility WCAG 2.2 AA markup verified on public & admin templates (`lang="id"`, `#main-content` skip link, landmarks, explicit `<label for>`, `aria-live="polite"`).
-- [x] Coexistence routing verified strictly under `/buka/*` and `/buka/livewire/*` without intercepting parent website paths (`#22`).
+- [x] Coexistence routing verified strictly under the base path (e.g. `/buka/*` and `/buka/livewire/*` in a subdirectory install) without intercepting parent website paths (`#22`).
 - [x] PostgreSQL backup (`awshortlink_backup` `pg_dump`) and restore (`pg_restore` into clean DB + RLS policy/row-count verification: `permissions=62`, `rls_policies=105`, `unprotected_tables=0`) rehearsed automatically via `scripts/rehearse-backup-restore.sh` (`#43`).
-- [x] Emergency suspend (`POL-EMERGENCY`), SHA-256 hash-chained audit verification & tamper detection (`AuditChainVerifier`), and public abuse reporting/triage (`/buka/laporan`) tested (`#18`, `#27`, `#34`).
+- [x] Emergency suspend (`POL-EMERGENCY`), SHA-256 hash-chained audit verification & tamper detection (`AuditChainVerifier`), and public abuse reporting/triage (`/laporan`) tested (`#18`, `#27`, `#34`).
 - [ ] **Human Gate 15 sign-off & post-deploy synthetic verification:** the authorised human decides GO/NO-GO; the post-deploy verification script checks the initial slugs, QR generation, scheduler heartbeat and audit chain integrity.
 
 **Gate 15 signatures:** Approver: ______ / Date: ______ / Release version: ______ / Evidence: `scripts/ci.sh`, `scripts/post-deploy-verify.sh`. **Decision: ______ (filled by a human).**
 
 ## Production upgrade record (template)
-Record, per upgrade: the decision and who took it; the verified database backup (location outside the webroot, permissions, row counts); each SQL patch with its SHA256, applied in order, one transaction each; the code package SHA256; the post-upgrade checks (`/buka/` 200, `.env`, `VERSION` and PHP probes 403, admin routes redirect to login without a session); and the operator's smoke test with real accounts. See [operations-runbook.md](operations-runbook.md) and [deployment-no-ssh.md](deployment-no-ssh.md).
+Record, per upgrade: the decision and who took it; the verified database backup (location outside the webroot, permissions, row counts); each SQL patch with its SHA256, applied in order, one transaction each; the code package SHA256; the post-upgrade checks (`/` 200, `.env`, `VERSION` and PHP probes 403, admin routes redirect to login without a session); and the operator's smoke test with real accounts. See [operations-runbook.md](operations-runbook.md) and [deployment-no-ssh.md](deployment-no-ssh.md).
 
 ## Issue conventions
 Prefixes: `[SPEC]`, `[HOST]`, `[P0]`, `[P1]`, `[P2]`, `[SEC]`, `[OPS]`, `[QA]`. Each issue must say workflow step, dependency, scope, acceptance tests, docs touched, done artifacts. Parent epics reference subordinate issues; do not mark a feature done without evidence. Planning issues may exist in GitHub even though official Step 10 begins **after** Gate 9—clearly tag them *provisional / blocked*.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Audit\AuditChainVerifier;
@@ -144,7 +145,7 @@ $snapshot = static function (string $slug) use ($link, $count): array {
     ];
 };
 $create = static function (string $actor, string $slug, string $host, bool $publish, string $expiresOn = '') use ($post, $loc): void {
-    $r = $post($actor, '/buka/admin/links/create', [
+    $r = $post($actor, (Branding::basePath() . '/admin/links/create'), [
         'title' => 'Judul ' . $slug,
         'destination_url' => $host . $slug,
         'slug_mode' => 'manual',
@@ -168,15 +169,15 @@ $edit = static function (string $actor, string $slug, ?string $expiresOn, array 
     if ($expiresOn !== null) {
         $body['expires_on'] = $expiresOn;
     }
-    return $post($actor, '/buka/admin/links/edit', $body);
+    return $post($actor, (Branding::basePath() . '/admin/links/edit'), $body);
 };
 $listRow = static function (string $actor, string $slug) use ($html, $link): string {
-    $page = (string) Kernel::handle('GET', '/buka/admin/links', $html($actor), ['q' => $slug])['body'];
+    $page = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($actor), ['q' => $slug])['body'];
     $pos = strpos($page, '<tr id="edit-row-' . $link($slug)['id'] . '"');
     return $pos === false ? '' : substr($page, $pos, (int) strpos($page, '</tr>', $pos) - $pos);
 };
 $refused = static function (string $key, array $r, string $slug, array $before, string $msg) use ($loc, $snapshot): void {
-    TestAssert::same('/buka/admin/links?msg=' . $key, $loc($r), $msg . ' -> ' . $key);
+    TestAssert::same((Branding::basePath() . '/admin/links?msg=') . $key, $loc($r), $msg . ' -> ' . $key);
     TestAssert::same($before, $snapshot($slug), $msg . ': nothing changed');
 };
 
@@ -233,11 +234,11 @@ foreach (['x-draft', 'x-high', 'x-low'] as $slug) {
         $refused('err_expiry', $r, $slug, $before, "{$slug}: invalid date '{$bad}'");
     }
 }
-$errPage = (string) Kernel::handle('GET', '/buka/admin/links', $html($creator), ['msg' => 'err_expiry'])['body'];
+$errPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($creator), ['msg' => 'err_expiry'])['body'];
 TestAssert::contains('Tanggal kedaluwarsa tidak valid', $errPage, 'err_expiry banner');
-$errPage = (string) Kernel::handle('GET', '/buka/admin/links', $html($creator), ['msg' => 'err_expiry_extend'])['body'];
+$errPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($creator), ['msg' => 'err_expiry_extend'])['body'];
 TestAssert::contains('Perpanjangan kedaluwarsa tautan risiko tinggi yang aktif harus dilakukan peninjau', $errPage, 'err_expiry_extend banner');
-$errPage = (string) Kernel::handle('GET', '/buka/admin/links', $html($creator), ['msg' => 'err_expiry_clear'])['body'];
+$errPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($creator), ['msg' => 'err_expiry_clear'])['body'];
 TestAssert::contains('tidak dapat dihapus', $errPage, 'err_expiry_clear banner');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -320,7 +321,7 @@ $before = $snapshot('x-high-own');
 $r = $edit($both, 'x-high-own', '');
 $refused('err_expiry_clear', $r, 'x-high-own', $before, 'Creator+approver clears an active high-risk expiry');
 $r = $edit($owner, 'x-high-clear', '');
-TestAssert::same('/buka/admin/links?msg=err_expiry_clear', $loc($r), 'Owner account cannot clear an active high-risk expiry either');
+TestAssert::same((Branding::basePath() . '/admin/links?msg=err_expiry_clear'), $loc($r), 'Owner account cannot clear an active high-risk expiry either');
 TestAssert::same($F30 . ' 23:59:59', $link('x-high-clear')['expires_wib'], 'Owner clear refused: expiry intact');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -394,7 +395,7 @@ $before = $snapshot('x-medium');
 $r = $edit($stranger, 'x-medium', $F30);
 TestAssert::contains('msg=err_update', $loc($r), 'A unit_admin who is neither creator nor full-scope cannot set an expiry via the edit form');
 TestAssert::same($before, $snapshot('x-medium'), 'Foreign edit changed nothing');
-$r = $post('', '/buka/admin/links/edit', ['link_id' => $before['id'], 'expires_on' => $F30]);
+$r = $post('', (Branding::basePath() . '/admin/links/edit'), ['link_id' => $before['id'], 'expires_on' => $F30]);
 TestAssert::true($r['status'] === 302 || $r['status'] === 401 || $r['status'] === 403, 'Unauthenticated edit is not processed');
 TestAssert::same($before, $snapshot('x-medium'), 'Unauthenticated edit changed nothing');
 

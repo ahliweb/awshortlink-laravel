@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Links\LinkLifecycleService;
 use App\Http\Kernel;
@@ -93,7 +94,7 @@ $scalar = static function (string $sql, array $params = []) use ($mig): int {
     return (int) $st->fetchColumn();
 };
 $create = static function (string $actor, string $slug, bool $publish, string $dest = 'https://ahliweb.com/') use ($post): void {
-    $r = $post($actor, '/buka/admin/links/create', [
+    $r = $post($actor, (Branding::basePath() . '/admin/links/create'), [
         'title' => 'Judul ' . $slug,
         'destination_url' => $dest . $slug,
         'slug_mode' => 'manual',
@@ -107,7 +108,7 @@ $setStatus = static function (string $slug, string $status) use ($mig): void {
     $st = $mig->prepare('UPDATE shortlink.links SET status = :st WHERE slug_normalized = :s');
     $st->execute([':st' => $status, ':s' => $slug]);
 };
-$edit = static fn (string $actor, array $link, array $over = []): array => $post($actor, '/buka/admin/links/edit', array_merge([
+$edit = static fn (string $actor, array $link, array $over = []): array => $post($actor, (Branding::basePath() . '/admin/links/edit'), array_merge([
     'link_id' => $link['id'],
     'title' => $link['title'],
     'destination_url' => '',
@@ -208,7 +209,7 @@ $r = $edit($owner, $od, ['status' => 'suspended']);
 TestAssert::contains('msg=err_update', (string) ($r['headers']['Location'] ?? ''), 'A draft cannot be suspended via edit');
 TestAssert::same('draft', $linkRow('owner-draf')['status'], 'Draft unchanged after refused suspend');
 $odBefore = $linkRow('owner-draf');
-$r = $post($owner, '/buka/admin/links/delete', ['link_id' => $od['id']]);
+$r = $post($owner, (Branding::basePath() . '/admin/links/delete'), ['link_id' => $od['id']]);
 TestAssert::contains('msg=err_delete', (string) ($r['headers']['Location'] ?? ''), 'Archiving a never-published draft via delete is refused');
 TestAssert::contains('Draf yang belum pernah terbit tidak dapat diarsipkan.', $loc($r), 'Friendly refusal instead of a raw check-constraint error');
 TestAssert::true(!str_contains($loc($r), 'check constraint') && !str_contains($loc($r), 'SQLSTATE'), 'No raw database error in the banner');
@@ -272,12 +273,12 @@ foreach (['medium' => 'https://layanan.contoh.go.id/halaman-uji', 'high' => 'htt
     TestAssert::same(2, (int) $dests[1]['version'], "{$risk}: proposal version = max + 1");
     TestAssert::same(1, $scalar("SELECT count(*) FROM shortlink.link_approvals WHERE link_id = :l AND destination_id = :d AND action = 'submit' AND actor_id = :a", [':l' => $l['id'], ':d' => $dests[1]['id'], ':a' => $editor]), "{$risk}: link_approvals submit row");
     TestAssert::same(1, $scalar("SELECT count(*) FROM shortlink.link_audit_events WHERE link_id = :l AND action = 'destinations.proposed'", [':l' => $l['id']]), "{$risk}: destinations.proposed audited");
-    $pub = Kernel::handle('GET', '/buka/' . $slug, ['Accept' => 'text/html']);
+    $pub = Kernel::handle('GET', (Branding::basePath() . '/') . $slug, ['Accept' => 'text/html']);
     TestAssert::contains('ahliweb.com', (string) ($pub['headers']['Location'] ?? ''), "{$risk}: public redirect still goes to the old destination");
-    $banner = (string) Kernel::handle('GET', '/buka/admin/links', $html($editor), ['msg' => 'updated_pending'])['body'];
+    $banner = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($editor), ['msg' => 'updated_pending'])['body'];
     TestAssert::contains('menunggu peninjauan independen', $banner, "{$risk}: list shows the awaiting-review banner");
-    $queue = (string) Kernel::handle('GET', '/buka/admin/approvals', $html($reviewer), ['tab' => 'pending'])['body'];
-    TestAssert::contains('/buka/' . $slug, $queue, "{$risk}: proposal appears in the approval queue (pending tab)");
+    $queue = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/approvals'), $html($reviewer), ['tab' => 'pending'])['body'];
+    TestAssert::contains((Branding::basePath() . '/') . $slug, $queue, "{$risk}: proposal appears in the approval queue (pending tab)");
 }
 
 // Medium-risk proposal can be approved by an independent reviewer and then goes live
@@ -327,10 +328,10 @@ $editSelect = static function (string $body, string $linkId): string {
     }
     return $m[1];
 };
-$all = (string) Kernel::handle('GET', '/buka/admin/links', $html($owner), ['status' => 'all'])['body'];
+$all = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($owner), ['status' => 'all'])['body'];
 $pages = [$all];
 for ($pg = 2; $pg <= 6; $pg++) {
-    $pages[] = (string) Kernel::handle('GET', '/buka/admin/links', $html($owner), ['status' => 'all', 'page' => $pg])['body'];
+    $pages[] = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($owner), ['status' => 'all', 'page' => $pg])['body'];
 }
 $allHtml = implode("\n", $pages);
 $draftSel = $editSelect($allHtml, $linkRow('draf-edit')['id']);
@@ -356,30 +357,30 @@ $rowOf = static function (string $body, string $linkId): string {
 $arRow = $rowOf($allHtml, $linkRow('arsip-edit')['id']);
 TestAssert::true($arRow !== '', 'Archived row located');
 TestAssert::contains('Diarsipkan permanen', $arRow, 'Archived row shows the permanent badge');
-TestAssert::true(!str_contains($arRow, '/buka/admin/links/restore'), 'Archived row has no restore form');
-TestAssert::true(!str_contains($arRow, '/buka/admin/links/delete'), 'Archived row has no archive form either');
+TestAssert::true(!str_contains($arRow, (Branding::basePath() . '/admin/links/restore')), 'Archived row has no restore form');
+TestAssert::true(!str_contains($arRow, (Branding::basePath() . '/admin/links/delete')), 'Archived row has no archive form either');
 TestAssert::true(!str_contains($arRow, 'toggleEditRow('), 'Archived row offers no Edit button');
-TestAssert::true(!str_contains($arRow, '/buka/admin/links/toggle-visibility'), 'Archived row offers no visibility toggle');
+TestAssert::true(!str_contains($arRow, (Branding::basePath() . '/admin/links/toggle-visibility')), 'Archived row offers no visibility toggle');
 TestAssert::contains('toggleEditRow(', $suRow ?? $rowOf($allHtml, $linkRow('susp-edit')['id']), 'Non-archived row keeps the Edit button');
 $suRow = $rowOf($allHtml, $linkRow('susp-edit')['id']);
-TestAssert::contains('/buka/admin/links/restore', $suRow, 'Suspended row offers Pulihkan to an actor with links.reinstate (owner)');
+TestAssert::contains((Branding::basePath() . '/admin/links/restore'), $suRow, 'Suspended row offers Pulihkan to an actor with links.reinstate (owner)');
 $editorList = '';
 for ($pg = 1; $pg <= 6; $pg++) {
-    $editorList .= (string) Kernel::handle('GET', '/buka/admin/links', $html($editor), ['status' => 'all', 'page' => $pg])['body'];
+    $editorList .= (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($editor), ['status' => 'all', 'page' => $pg])['body'];
 }
 $suRowEditor = $rowOf($editorList, $linkRow('susp-edit')['id']);
 TestAssert::true($suRowEditor !== '', 'Suspended row visible to its creator');
-TestAssert::true(!str_contains($suRowEditor, '/buka/admin/links/restore'), 'Suspended row hides Pulihkan from an actor without links.reinstate');
+TestAssert::true(!str_contains($suRowEditor, (Branding::basePath() . '/admin/links/restore')), 'Suspended row hides Pulihkan from an actor without links.reinstate');
 $acRow = $rowOf($allHtml, $linkRow('aktif-edit')['id']);
-TestAssert::true(!str_contains($acRow, '/buka/admin/links/restore'), 'Active row has no restore form');
-TestAssert::contains('/buka/admin/links/delete', $acRow, 'Active row keeps the archive button');
+TestAssert::true(!str_contains($acRow, (Branding::basePath() . '/admin/links/restore')), 'Active row has no restore form');
+TestAssert::contains((Branding::basePath() . '/admin/links/delete'), $acRow, 'Active row keeps the archive button');
 
 // submitted is not labelled "Aktif"
 $create($editor, 'diajukan-edit', false);
 $setStatus('diajukan-edit', 'submitted');
 $subHtml = '';
 for ($pg = 1; $pg <= 6; $pg++) {
-    $subHtml .= (string) Kernel::handle('GET', '/buka/admin/links', $html($owner), ['status' => 'all', 'page' => $pg])['body'];
+    $subHtml .= (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links'), $html($owner), ['status' => 'all', 'page' => $pg])['body'];
 }
 $subRow = $rowOf($subHtml, $linkRow('diajukan-edit')['id']);
 TestAssert::contains('Menunggu Persetujuan', $subRow, 'Submitted row labelled "Menunggu Persetujuan"');

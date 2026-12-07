@@ -26,7 +26,7 @@
   const unitCode = (id) => (M.units.find((u) => u.id === id) || {}).code || id;
   const userName = (id) => (M.users.find((u) => u.id === id) || {}).name || id;
   const roleLabel = (key) => (M.roles.find((r) => r.key === key) || {}).label || key;
-  const shortUrl = (slug) => M.ORIGIN + "/buka/" + slug;
+  const shortUrl = (slug) => M.ORIGIN + "/" + slug;
   const splitUrl = (url) => { try { const u = new URL(url); return { host: u.hostname, path: u.pathname + u.search + u.hash }; } catch (e) { return { host: url, path: "" }; } };
 
   /* ------------------------------------------------------------------ */
@@ -225,7 +225,7 @@
     { group: "Prototipe", items: [
       { href: "#/", label: "Peta Layar", icon: "map", perm: null, match: /^\/$/ },
       { href: "#/states", label: "Katalog State", icon: "layers", perm: null, match: /^\/states/ },
-      { href: "#/p/landing", label: "Halaman Publik /buka/", icon: "globe", perm: null, match: /^\/p\// }
+      { href: "#/p/landing", label: "Halaman Publik /", icon: "globe", perm: null, match: /^\/p\// }
     ] }
   ];
 
@@ -394,7 +394,7 @@
       html: pageHead({ title: "Selamat datang, " + persona().name.split(" ")[0], ui: "UI-001", issues: [15, 17],
         desc: `Ringkasan untuk lingkup <strong>${esc(scopeLabel())}</strong> · data per ${fmtDT(M.analytics.asOf)}.`,
         actions: (can("links.create_draft") ? `<a class="btn btn-primary" href="#/links/new">${icon("plus")}Buat tautan</a>` : "") + (can("analytics.view") ? `<a class="btn" href="#/analytics">${icon("chart")}Analitik</a>` : "") }) + `
-      ${susp.length ? `<div class="alert alert-danger" role="alert" style="margin-bottom:20px">${icon("alert")}<div><span class="title">${susp.length} tautan ditangguhkan karena dugaan penyalahgunaan</span><p>${susp.map((l) => `<a href="#/links/${l.id}"><span class="slug">/buka/${esc(l.slug)}</span></a>`).join(" ")} — tidak mengalihkan pengunjung. Tinjau insiden sebelum memulihkan.</p></div></div>` : ""}
+      ${susp.length ? `<div class="alert alert-danger" role="alert" style="margin-bottom:20px">${icon("alert")}<div><span class="title">${susp.length} tautan ditangguhkan karena dugaan penyalahgunaan</span><p>${susp.map((l) => `<a href="#/links/${l.id}"><span class="slug">/${esc(l.slug)}</span></a>`).join(" ")} — tidak mengalihkan pengunjung. Tinjau insiden sebelum memulihkan.</p></div></div>` : ""}
       <div class="grid grid-4">
         ${tile("link", "var(--brand-50)", "var(--brand-700)", "Tautan aktif", fmtN(active), `${fmtN(visible.length)} total dalam lingkup`)}
         ${tile("inbox", "var(--warning-50)", "var(--warning-700)", "Menunggu tinjauan", fmtN(Math.max(pending, 0)), "Termasuk perubahan destinasi")}
@@ -409,16 +409,16 @@
         <section class="card" aria-labelledby="todoT">
           <div class="card-head"><h2 id="todoT">Perlu tindakan</h2></div>
           <div class="card-body stack-sm">
-            ${M.reviews.filter(() => can("links.approve")).map((r) => { const l = M.links.find((x) => x.id === r.linkId); return `<a class="dir-item" href="#/review/${r.id}" style="padding:12px"><div style="flex:1"><div class="row-between"><span class="slug">/buka/${esc(l.slug)}</span>${badge(RISK, r.risk)}</div><div class="cell-sub mt-2">${r.kind === "new" ? "Tautan baru" : "Perubahan destinasi v" + r.version} · ${esc(userName(r.submittedBy))}</div></div></a>`; }).join("") || ""}
-            ${visible.filter((l) => l.status === "draft" || l.status === "rejected").map((l) => `<a class="dir-item" href="#/links/${l.id}" style="padding:12px"><div style="flex:1"><div class="row-between"><span class="slug">/buka/${esc(l.slug)}</span>${badge(STATUS, l.status)}</div><div class="cell-sub mt-2">${esc(l.title)}</div></div></a>`).join("")}
-            ${visible.filter((l) => l.expiresAt && l.status === "active" && new Date(l.expiresAt) - new Date("2026-10-31") < 1000 * 86400 * 60).map((l) => `<div class="alert alert-neutral">${icon("clock")}<div><strong>/buka/${esc(l.slug)}</strong> berakhir ${fmtD(l.expiresAt)}. Perpanjang atau siapkan halaman pengganti.</div></div>`).join("")}
+            ${M.reviews.filter(() => can("links.approve")).map((r) => { const l = M.links.find((x) => x.id === r.linkId); return `<a class="dir-item" href="#/review/${r.id}" style="padding:12px"><div style="flex:1"><div class="row-between"><span class="slug">/${esc(l.slug)}</span>${badge(RISK, r.risk)}</div><div class="cell-sub mt-2">${r.kind === "new" ? "Tautan baru" : "Perubahan destinasi v" + r.version} · ${esc(userName(r.submittedBy))}</div></div></a>`; }).join("") || ""}
+            ${visible.filter((l) => l.status === "draft" || l.status === "rejected").map((l) => `<a class="dir-item" href="#/links/${l.id}" style="padding:12px"><div style="flex:1"><div class="row-between"><span class="slug">/${esc(l.slug)}</span>${badge(STATUS, l.status)}</div><div class="cell-sub mt-2">${esc(l.title)}</div></div></a>`).join("")}
+            ${visible.filter((l) => l.expiresAt && l.status === "active" && new Date(l.expiresAt) - new Date("2026-10-31") < 1000 * 86400 * 60).map((l) => `<div class="alert alert-neutral">${icon("clock")}<div><strong>/${esc(l.slug)}</strong> berakhir ${fmtD(l.expiresAt)}. Perpanjang atau siapkan halaman pengganti.</div></div>`).join("")}
           </div>
         </section>
       </div>
       <section class="card mt-6" aria-labelledby="topT">
         <div class="card-head"><div><h2 id="topT">Tautan teratas</h2><p>Berdasarkan klik valid 30 hari</p></div><a class="btn btn-sm" href="#/links">Lihat semua</a></div>
         <div class="card-body" style="padding:0"><div class="table-wrap"><table class="stack-sm-table"><thead><tr><th>Tautan</th><th>Unit</th><th>Destinasi</th><th class="num">Klik valid</th></tr></thead><tbody>
-        ${top.map((l) => `<tr><td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div><span class="slug">/buka/${esc(l.slug)}</span></div></td><td data-label="Unit">${esc(unitCode(l.unitId))}</td><td data-label="Destinasi"><strong>${esc(splitUrl(l.destination).host)}</strong></td><td class="num" data-label="Klik valid">${fmtN(l.clicks30)}</td></tr>`).join("") || `<tr><td colspan="4">${stateBlock("empty", "Belum ada tautan aktif", "Tautan yang sudah dipublikasikan akan muncul di sini.")}</td></tr>`}
+        ${top.map((l) => `<tr><td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div><span class="slug">/${esc(l.slug)}</span></div></td><td data-label="Unit">${esc(unitCode(l.unitId))}</td><td data-label="Destinasi"><strong>${esc(splitUrl(l.destination).host)}</strong></td><td class="num" data-label="Klik valid">${fmtN(l.clicks30)}</td></tr>`).join("") || `<tr><td colspan="4">${stateBlock("empty", "Belum ada tautan aktif", "Tautan yang sudah dipublikasikan akan muncul di sini.")}</td></tr>`}
         </tbody></table></div></div>
       </section>`
     };
@@ -448,7 +448,7 @@
     else body = rows.map((l) => {
       const d = splitUrl(l.destination);
       return `<tr>
-        <td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div class="row" style="gap:6px;margin-top:2px"><span class="slug">/buka/${esc(l.slug)}</span>${l.campaign ? `<span class="badge b-brand no-dot">${esc(l.campaign)}</span>` : ""}</div></td>
+        <td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div class="row" style="gap:6px;margin-top:2px"><span class="slug">/${esc(l.slug)}</span>${l.campaign ? `<span class="badge b-brand no-dot">${esc(l.campaign)}</span>` : ""}</div></td>
         <td data-label="Destinasi"><strong>${esc(d.host)}</strong><div class="cell-sub" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.path)}</div></td>
         <td data-label="Status">${badge(STATUS, l.status)}<div class="cell-sub">Risiko ${esc(RISK[l.risk].label.toLowerCase())}</div></td>
         <td data-label="Unit"><span title="${esc(unitName(l.unitId))}">${esc(unitCode(l.unitId))}</span></td>
@@ -514,7 +514,7 @@
     return {
       title,
       html: pageHead({ title, ui: "UI-003", issues: [13, 15],
-        crumbs: [["Tautan", "#/links"], editing ? ["/buka/" + editing.slug, "#/links/" + editing.id] : null, [editing ? "Ubah" : "Baru"]].filter(Boolean),
+        crumbs: [["Tautan", "#/links"], editing ? ["/" + editing.slug, "#/links/" + editing.id] : null, [editing ? "Ubah" : "Baru"]].filter(Boolean),
         desc: editing ? `Perubahan destinasi membuat <strong>versi v${editing.version + 1}</strong>. Versi v${editing.version} tetap melayani pengunjung sampai v${editing.version + 1} disetujui — QR tercetak tidak perlu diganti.` : "Tautan publik hanya dapat dibuat oleh staf terautentikasi. Slug yang sudah dipublikasikan dicadangkan permanen dan tidak bisa dipakai ulang." }) + `
       <div id="errSummary" tabindex="-1"></div>
       <form class="card" id="linkForm" novalidate>
@@ -534,7 +534,7 @@
             <div class="stack">
               <div class="field">
                 <label for="f-slug">Slug publik<span class="req">*</span></label>
-                <div class="input-group"><span class="prefix">…/buka/</span><input id="f-slug" type="text" value="${esc(v.slug)}" ${editing && editing.publishedAt ? "readonly aria-readonly=\"true\"" : ""} autocomplete="off" spellcheck="false" aria-describedby="f-slug-msg"><button type="button" class="btn" id="btnSlug" ${editing && editing.publishedAt ? "disabled" : ""}>Cek</button></div>
+                <div class="input-group"><span class="prefix">…/</span><input id="f-slug" type="text" value="${esc(v.slug)}" ${editing && editing.publishedAt ? "readonly aria-readonly=\"true\"" : ""} autocomplete="off" spellcheck="false" aria-describedby="f-slug-msg"><button type="button" class="btn" id="btnSlug" ${editing && editing.publishedAt ? "disabled" : ""}>Cek</button></div>
                 <div id="f-slug-msg" class="hint" aria-live="polite">${editing && editing.publishedAt ? icon("lock", 'width="12" height="12"') + " Slug terkunci: sudah dipublikasikan " + fmtD(editing.publishedAt) + "." : "Contoh: <code>kampanye-layanan</code>. Coba juga <code>skm</code> (konflik) atau <code>admin</code> (dicadangkan)."}</div>
               </div>
               <div class="alert alert-neutral">${icon("link")}<div>Pratinjau URL pendek: <strong class="mono" id="slugPreview">${esc(shortUrl(v.slug || "…"))}</strong></div></div>
@@ -622,7 +622,7 @@
             M.links.unshift({ id, slug, title: t.value.trim(), unitId: $("#f-unit").value, creatorId: me().id, campaign: $("#f-camp").value || null, status, version: 1, risk: d.risk, destination: d.canonical, publishedAt: null, expiresAt: $("#f-exp").value ? $("#f-exp").value + ":00+07:00" : null, updatedAt: new Date().toISOString(), clicks30: 0 });
             if (intent === "submit") M.reviews.unshift({ id: "rev-" + Date.now(), linkId: id, kind: "new", submittedBy: me().id, submittedAt: new Date().toISOString(), version: 1, risk: d.risk, before: null, after: d.canonical, reason: d.notes[0] || "" });
             pushAudit(intent === "submit" ? "link.submitted" : "link.draft_created", slug + " v1", "—");
-            toast(intent === "submit" ? `<strong>/buka/${esc(slug)}</strong> diajukan untuk ditinjau.` : `Draf <strong>/buka/${esc(slug)}</strong> disimpan.`);
+            toast(intent === "submit" ? `<strong>/${esc(slug)}</strong> diajukan untuk ditinjau.` : `Draf <strong>/${esc(slug)}</strong> disimpan.`);
             location.hash = "#/links/" + id;
           }
         });
@@ -689,8 +689,8 @@
     if (["active", "expired", "suspended"].includes(l.status)) acts.push(actionBtn("links.archive", icon("archive") + "Arsipkan", `data-action="archive" data-id="${l.id}"`));
     return {
       title: l.title,
-      html: pageHead({ title: l.title, ui: "UI-004", issues: [15, 18], crumbs: [["Tautan", "#/links"], ["/buka/" + l.slug]],
-        desc: `<span class="slug">/buka/${esc(l.slug)}</span> &nbsp;${badge(STATUS, l.status)} &nbsp;<span class="muted">v${l.version} · diperbarui ${fmtDT(l.updatedAt)}</span>`, actions: acts.join("") }) + `
+      html: pageHead({ title: l.title, ui: "UI-004", issues: [15, 18], crumbs: [["Tautan", "#/links"], ["/" + l.slug]],
+        desc: `<span class="slug">/${esc(l.slug)}</span> &nbsp;${badge(STATUS, l.status)} &nbsp;<span class="muted">v${l.version} · diperbarui ${fmtDT(l.updatedAt)}</span>`, actions: acts.join("") }) + `
       <div class="tabs" role="tablist" aria-label="Bagian detail tautan">${tabs.map(([k, lab]) => `<a role="tab" href="#/links/${l.id}?tab=${k}" aria-selected="${tab === k}" ${tab === k ? 'aria-current="page"' : ""}>${esc(lab)}</a>`).join("")}</div>
       <div role="tabpanel">${panel}</div>`
     };
@@ -741,11 +741,11 @@
     return {
       title: "Kode QR",
       html: pageHead({ title: "Kode QR dinamis", ui: "UI-005", issues: [16], desc: "QR mengodekan URL pendek yang stabil. Saat destinasi berganti, QR tercetak tetap berlaku." }) + `
-        <div class="field" style="max-width:520px;margin-bottom:20px"><label for="qrPick">Tautan</label><select id="qrPick">${visible.map((x) => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>/buka/${esc(x.slug)} — ${esc(x.title)}</option>`).join("")}</select></div>
+        <div class="field" style="max-width:520px;margin-bottom:20px"><label for="qrPick">Tautan</label><select id="qrPick">${visible.map((x) => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>/${esc(x.slug)} — ${esc(x.title)}</option>`).join("")}</select></div>
         ${qrPanel(l)}`,
       mount() {
         $("#qrPick").addEventListener("change", (e) => { location.hash = "#/qr/" + e.target.value; });
-        const f = $("#qrForm"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const fmt = f.querySelector("input[name=fmt]:checked").value.toUpperCase(); pushAudit("qr.exported", l.slug + " " + fmt, "—"); toast(`QR ${fmt} untuk <strong>/buka/${esc(l.slug)}</strong> diunduh (simulasi). Checksum dicatat.`); });
+        const f = $("#qrForm"); if (f) f.addEventListener("submit", (e) => { e.preventDefault(); const fmt = f.querySelector("input[name=fmt]:checked").value.toUpperCase(); pushAudit("qr.exported", l.slug + " " + fmt, "—"); toast(`QR ${fmt} untuk <strong>/${esc(l.slug)}</strong> diunduh (simulasi). Checksum dicatat.`); });
         const logo = $("#qlogo"); if (logo) logo.addEventListener("change", () => { if (logo.checked) { $("#qec").value = "H (30%) — wajib bila memakai logo"; announce("Koreksi galat diubah ke H karena logo aktif"); toast("Koreksi galat otomatis diubah ke H karena logo.", "warning"); } });
       }
     };
@@ -764,9 +764,9 @@
     const visible = M.links.filter((x) => inScope(x.unitId) && x.clicks30 > 0).sort((a, b) => b.clicks30 - a.clicks30);
     return {
       title: "Analitik",
-      html: pageHead({ title: l ? "Analitik — /buka/" + l.slug : "Analitik agregat", ui: "UI-006", issues: [17, 33],
+      html: pageHead({ title: l ? "Analitik — /" + l.slug : "Analitik agregat", ui: "UI-006", issues: [17, 33],
         desc: `Hanya hitungan agregat harian. Tidak ada IP, sidik jari peramban, atau data pribadi yang disimpan (ADR-0003). Data per <strong>${fmtDT(M.analytics.asOf)}</strong>.`,
-        actions: `<div class="field" style="min-width:220px"><label class="sr-only" for="anLink">Tautan</label><select id="anLink"><option value="">Semua tautan dalam lingkup</option>${visible.map((x) => `<option value="${x.id}" ${l && l.id === x.id ? "selected" : ""}>/buka/${esc(x.slug)}</option>`).join("")}</select></div><select aria-label="Rentang waktu" style="width:auto"><option>30 hari terakhir</option><option>7 hari</option><option>90 hari</option></select>` + (can("analytics.export") ? `<button class="btn" data-action="export-analytics">${icon("download")}Ekspor agregat</button>` : `<button class="btn" disabled title="Perlu izin analytics.export">${icon("lock")}Ekspor</button>`) }) + `
+        actions: `<div class="field" style="min-width:220px"><label class="sr-only" for="anLink">Tautan</label><select id="anLink"><option value="">Semua tautan dalam lingkup</option>${visible.map((x) => `<option value="${x.id}" ${l && l.id === x.id ? "selected" : ""}>/${esc(x.slug)}</option>`).join("")}</select></div><select aria-label="Rentang waktu" style="width:auto"><option>30 hari terakhir</option><option>7 hari</option><option>90 hari</option></select>` + (can("analytics.export") ? `<button class="btn" data-action="export-analytics">${icon("download")}Ekspor agregat</button>` : `<button class="btn" disabled title="Perlu izin analytics.export">${icon("lock")}Ekspor</button>`) }) + `
       <div class="grid grid-4">
         <div class="card stat"><div class="label">Klik valid</div><div class="value">${fmtN(valid)}</div><div class="meta">Permintaan GET yang lolos kebijakan & bukan bot</div></div>
         <div class="card stat"><div class="label">Dugaan bot</div><div class="value">${fmtN(bots)}</div><div class="meta">Klasifikasi heuristik — perkiraan</div></div>
@@ -782,7 +782,7 @@
         </div></section>
       </div>
       <section class="card mt-6"><div class="card-head"><h2>Per tautan</h2></div><div class="card-body" style="padding:0"><div class="table-wrap"><table class="stack-sm-table"><thead><tr><th>Tautan</th><th>Unit</th><th class="num">Klik valid</th><th class="num">Porsi</th></tr></thead><tbody>
-        ${visible.map((x) => `<tr><td data-label="Tautan"><a href="#/analytics?link=${x.id}" class="cell-title">${esc(x.title)}</a><div><span class="slug">/buka/${esc(x.slug)}</span></div></td><td data-label="Unit">${esc(unitCode(x.unitId))}</td><td class="num" data-label="Klik valid">${fmtN(x.clicks30)}</td><td class="num" data-label="Porsi">${Math.round((x.clicks30 / visible.reduce((a, y) => a + y.clicks30, 0)) * 100)}%</td></tr>`).join("") || `<tr><td colspan="4">${stateBlock("empty", "Belum ada data", "Statistik muncul setelah tautan aktif menerima kunjungan.")}</td></tr>`}
+        ${visible.map((x) => `<tr><td data-label="Tautan"><a href="#/analytics?link=${x.id}" class="cell-title">${esc(x.title)}</a><div><span class="slug">/${esc(x.slug)}</span></div></td><td data-label="Unit">${esc(unitCode(x.unitId))}</td><td class="num" data-label="Klik valid">${fmtN(x.clicks30)}</td><td class="num" data-label="Porsi">${Math.round((x.clicks30 / visible.reduce((a, y) => a + y.clicks30, 0)) * 100)}%</td></tr>`).join("") || `<tr><td colspan="4">${stateBlock("empty", "Belum ada data", "Statistik muncul setelah tautan aktif menerima kunjungan.")}</td></tr>`}
       </tbody></table></div></div></section>`,
       mount() { $("#anLink").addEventListener("change", (e) => { location.hash = "#/analytics" + (e.target.value ? "?link=" + e.target.value : ""); }); }
     };
@@ -802,7 +802,7 @@
     return {
       title: "Antrean tinjauan",
       html: head + `<div class="grid" style="grid-template-columns:minmax(260px,340px) minmax(0,1fr)">
-        <div class="card card-flush"><div class="card-head"><h2>${list.length} menunggu</h2></div><div class="card-body"><ul style="list-style:none;margin:0;padding:0">${list.map((r) => { const x = M.links.find((y) => y.id === r.linkId); return `<li><a href="#/review/${r.id}" style="display:block;padding:14px 18px;border-bottom:1px solid var(--gray-100);text-decoration:none;color:inherit;${r.id === cur.id ? "background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand-600)" : ""}" ${r.id === cur.id ? 'aria-current="true"' : ""}><div class="row-between"><span class="slug">/buka/${esc(x.slug)}</span>${badge(RISK, r.risk)}</div><div class="cell-sub mt-2">${r.kind === "new" ? "Tautan baru" : "Perubahan → v" + r.version} · ${esc(userName(r.submittedBy))} · ${fmtD(r.submittedAt)}</div></a></li>`; }).join("")}</ul></div></div>
+        <div class="card card-flush"><div class="card-head"><h2>${list.length} menunggu</h2></div><div class="card-body"><ul style="list-style:none;margin:0;padding:0">${list.map((r) => { const x = M.links.find((y) => y.id === r.linkId); return `<li><a href="#/review/${r.id}" style="display:block;padding:14px 18px;border-bottom:1px solid var(--gray-100);text-decoration:none;color:inherit;${r.id === cur.id ? "background:var(--brand-50);box-shadow:inset 3px 0 0 var(--brand-600)" : ""}" ${r.id === cur.id ? 'aria-current="true"' : ""}><div class="row-between"><span class="slug">/${esc(x.slug)}</span>${badge(RISK, r.risk)}</div><div class="cell-sub mt-2">${r.kind === "new" ? "Tautan baru" : "Perubahan → v" + r.version} · ${esc(userName(r.submittedBy))} · ${fmtD(r.submittedAt)}</div></a></li>`; }).join("")}</ul></div></div>
         <div class="stack">
           <div class="card"><div class="card-head"><div><h2>${esc(l.title)}</h2><p>${cur.kind === "new" ? "Pengajuan tautan baru" : "Perubahan destinasi v" + (cur.version - 1) + " → v" + cur.version} · diajukan ${esc(userName(cur.submittedBy))}, ${fmtDT(cur.submittedAt)}</p></div>${badge(RISK, cur.risk)}</div>
             <div class="card-body stack">
@@ -890,7 +890,7 @@
           ${M.system.checks.map((c) => `<tr><td data-label="Komponen" class="cell-title">${esc(c.label)}</td><td data-label="Status"><span class="badge ${st[c.status][0]}">${st[c.status][1]}</span></td><td data-label="Catatan" class="text-xs">${esc(c.note)}</td></tr>`).join("")}
         </tbody></table></div></div></div>
         <div class="card"><div class="card-head"><h2>Build</h2></div><div class="card-body"><dl class="kv" style="grid-template-columns:110px 1fr">${Object.entries({ Versi: M.system.build.version, Commit: M.system.build.sha, Dibangun: M.system.build.builtAt, "SHA-256": M.system.build.artifactSha256 }).map(([k, v]) => `<dt>${k}</dt><dd class="mono text-xs">${esc(v)}</dd>`).join("")}</dl>
-          <hr><h3 style="margin-bottom:8px">Sintetis</h3><p class="text-xs muted">Probe GET /buka/health-probe (slug sintetis) dari jaringan Indonesia — p95 target ≤ 300 ms (usulan, belum diukur).</p></div></div>
+          <hr><h3 style="margin-bottom:8px">Sintetis</h3><p class="text-xs muted">Probe GET /health-probe (slug sintetis) dari jaringan Indonesia — p95 target ≤ 300 ms (usulan, belum diukur).</p></div></div>
       </div>`
     };
   }
@@ -1148,7 +1148,7 @@
           <form class="card" id="inspForm"><div class="card-head"><h2>Pertanyaan</h2></div><div class="card-body grid grid-3">
             <div class="field"><label for="i-user">Aktor</label><select id="i-user">${M.users.filter((x) => inScope(x.unitId)).map((x) => `<option ${x.id === sc.user ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
             <div class="field"><label for="i-act">Aksi</label><select id="i-act">${Object.keys(M.grantTable).map((p) => `<option ${p === sc.action ? "selected" : ""}>${p}</option>`).join("")}</select></div>
-            <div class="field"><label for="i-res">Sumber</label><select id="i-res"><option>${l ? "/buka/" + esc(l.slug) + " (" + esc(unitCode(l.unitId)) + ")" : "Jejak audit"}</option></select></div>
+            <div class="field"><label for="i-res">Sumber</label><select id="i-res"><option>${l ? "/" + esc(l.slug) + " (" + esc(unitCode(l.unitId)) + ")" : "Jejak audit"}</option></select></div>
           </div><div class="card-foot row" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">${icon("eye")}Periksa</button></div></form>
           <div class="verdict ${sc.verdict}" role="status"><div class="big">${sc.verdict === "allow" ? "DIIZINKAN" : "DITOLAK"}</div><div><div><strong>${esc(u.name)}</strong> → <code>${esc(sc.action)}</code></div><div class="text-xs">Kode alasan: <code>${esc(sc.reason)}</code> · kebijakan aktif ${sc.action.startsWith("links.approve") ? "links.approve v4" : "links.write.unit_scope v2"} · ${reqId()}</div></div></div>
           <div class="card"><div class="card-head"><div><h2>Jejak keputusan</h2><p>Semua lapisan harus mengizinkan (deny-by-default)</p></div></div><div class="card-body"><ol class="trace">
@@ -1187,7 +1187,7 @@
           <a class="btn btn-sm" href="#/inspector">Mengapa saya tidak bisa…?</a>
         </div></div>
       </div>
-      <section class="card mt-6"><div class="card-head"><h2>Tautan yang saya buat</h2>${can("links.create_draft") ? `<a class="btn btn-sm btn-primary" href="#/links/new">${icon("plus")}Buat</a>` : ""}</div><div class="card-body" style="padding:0">${myLinks.length ? `<div class="table-wrap"><table class="stack-sm-table"><thead><tr><th>Tautan</th><th>Status</th><th>Diperbarui</th></tr></thead><tbody>${myLinks.map((l) => `<tr><td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div><span class="slug">/buka/${esc(l.slug)}</span></div></td><td data-label="Status">${badge(STATUS, l.status)}</td><td data-label="Diperbarui" class="text-xs">${fmtDT(l.updatedAt)}</td></tr>`).join("")}</tbody></table></div>` : stateBlock("empty", "Belum ada tautan", "Tautan yang Anda buat akan muncul di sini.")}</div></section>`
+      <section class="card mt-6"><div class="card-head"><h2>Tautan yang saya buat</h2>${can("links.create_draft") ? `<a class="btn btn-sm btn-primary" href="#/links/new">${icon("plus")}Buat</a>` : ""}</div><div class="card-body" style="padding:0">${myLinks.length ? `<div class="table-wrap"><table class="stack-sm-table"><thead><tr><th>Tautan</th><th>Status</th><th>Diperbarui</th></tr></thead><tbody>${myLinks.map((l) => `<tr><td data-label="Tautan"><a href="#/links/${l.id}" class="cell-title">${esc(l.title)}</a><div><span class="slug">/${esc(l.slug)}</span></div></td><td data-label="Status">${badge(STATUS, l.status)}</td><td data-label="Diperbarui" class="text-xs">${fmtDT(l.updatedAt)}</td></tr>`).join("")}</tbody></table></div>` : stateBlock("empty", "Belum ada tautan", "Tautan yang Anda buat akan muncul di sini.")}</div></section>`
     };
   }
 
@@ -1224,15 +1224,15 @@
   function viewPublic(kind) {
     const pubDir = M.links.filter((l) => l.status === "active" && ["promo62", "survei", "cabang", "materi-pelatihan", "kampanye-layanan"].includes(l.slug));
     if (kind === "landing") return { title: "Tautan resmi AhliWeb", html: publicLayout(`
-      <section class="public-hero"><span class="badge b-brand no-dot" style="margin-bottom:12px">${icon("shield", 'width="12" height="12"')} s.ahliweb.com/buka/</span><h1>Tautan pendek resmi AhliWeb</h1><p>Alamat <strong>/buka/…</strong> hanya diterbitkan oleh AhliWeb. Sebelum membuka tautan dari pesan berantai, pastikan alamatnya diawali <strong>s.ahliweb.com/buka/</strong>.</p></section>
+      <section class="public-hero"><span class="badge b-brand no-dot" style="margin-bottom:12px">${icon("shield", 'width="12" height="12"')} s.ahliweb.com/</span><h1>Tautan pendek resmi AhliWeb</h1><p>Alamat <strong>/…</strong> hanya diterbitkan oleh AhliWeb. Sebelum membuka tautan dari pesan berantai, pastikan alamatnya diawali <strong>s.ahliweb.com/</strong>.</p></section>
       <form class="public-card mt-6" role="search" id="pubSearch"><label class="label" for="pq">Cari layanan atau program</label><div class="input-group mt-2"><input id="pq" type="search" placeholder="Contoh: cabang, kampanye, survei"><button class="btn btn-primary" type="submit">${icon("search")}Cari</button></div><p class="hint mt-2">Hanya menampilkan tautan publik yang telah disetujui. Direktori ini opsional dan menunggu persetujuan institusi (#20).</p></form>
       <h2 class="mt-6" style="margin-bottom:12px">Tautan populer</h2>
-      <div class="grid grid-2">${pubDir.map((l) => `<a class="dir-item" href="#/p/redirect/${l.slug}"><span class="stat"><span class="icon" style="background:var(--brand-50);color:var(--brand-700);width:40px;height:40px">${icon("link")}</span></span><div style="flex:1"><div class="cell-title">${esc(l.title)}</div><div class="slug" style="display:inline-block;margin-top:4px">/buka/${esc(l.slug)}</div><div class="cell-sub mt-2">Menuju: <strong>${esc(splitUrl(l.destination).host)}</strong>${l.risk !== "low" ? ' <span class="badge b-warning no-dot">situs di luar AhliWeb</span>' : ""}</div></div></a>`).join("")}</div>
+      <div class="grid grid-2">${pubDir.map((l) => `<a class="dir-item" href="#/p/redirect/${l.slug}"><span class="stat"><span class="icon" style="background:var(--brand-50);color:var(--brand-700);width:40px;height:40px">${icon("link")}</span></span><div style="flex:1"><div class="cell-title">${esc(l.title)}</div><div class="slug" style="display:inline-block;margin-top:4px">/${esc(l.slug)}</div><div class="cell-sub mt-2">Menuju: <strong>${esc(splitUrl(l.destination).host)}</strong>${l.risk !== "low" ? ' <span class="badge b-warning no-dot">situs di luar AhliWeb</span>' : ""}</div></div></a>`).join("")}</div>
       <div class="alert alert-info mt-6">${icon("info")}<div><span class="title">Privasi</span>Kami hanya menghitung jumlah kunjungan per hari. Kami tidak menyimpan alamat IP, lokasi, atau identitas Anda.</div></div>`) };
     if (kind === "404") return { title: "Tautan tidak ditemukan", html: publicLayout(`<div class="error-page"><div class="error-code" aria-hidden="true">404</div><h1 class="mt-4">Tautan tidak ditemukan</h1><p class="mt-2">Alamat yang Anda buka tidak terdaftar, belum aktif, atau sudah tidak tersedia. Periksa kembali ejaannya.</p><div class="row mt-6" style="justify-content:center"><a class="btn btn-primary" href="#/p/landing">Lihat tautan resmi</a><a class="btn" href="#/p/report">Laporkan masalah</a></div><p class="hint mt-6">HTTP 404 · tidak ada pengalihan otomatis ke situs lain.</p></div>`) };
     if (kind === "410") return { title: "Tautan telah berakhir", html: publicLayout(`<div class="error-page e410"><div class="error-code" aria-hidden="true">410</div><h1 class="mt-4">Tautan ini telah berakhir</h1><p class="mt-2">Program atau informasi pada tautan ini sudah selesai masa berlakunya. Informasi terbaru tersedia di situs resmi AhliWeb.</p><div class="row mt-6" style="justify-content:center"><a class="btn btn-primary" href="#/p/landing">Lihat tautan resmi</a></div><p class="hint mt-6">HTTP 410 · slug dicadangkan permanen dan tidak akan dipakai untuk tujuan lain.</p></div>`) };
     if (kind === "503") return { title: "Layanan sementara tidak tersedia", html: publicLayout(`<div class="error-page e503"><div class="error-code" aria-hidden="true">503</div><h1 class="mt-4">Layanan sementara tidak tersedia</h1><p class="mt-2">Kami tidak dapat memastikan tujuan tautan ini dengan aman saat ini. Silakan coba beberapa menit lagi.</p><div class="row mt-6" style="justify-content:center"><a class="btn btn-primary" href="#/p/503">Coba lagi</a></div><p class="hint mt-6">HTTP 503 · Retry-After · gagal-tertutup: tidak mengalihkan bila status tautan tidak dapat diverifikasi.</p></div>`) };
-    if (kind === "report") return { title: "Laporkan tautan", html: publicLayout(`<div style="max-width:620px;margin:0 auto"><h1>Laporkan tautan mencurigakan</h1><p class="mt-2 muted">Laporan diteruskan ke tim administrator. Jangan cantumkan data pribadi atau data pasien. <span class="tag-p1">P1 #34</span></p><form class="public-card stack mt-4" id="reportForm"><div class="field"><label for="rp-url">Alamat tautan<span class="req">*</span></label><input id="rp-url" type="url" placeholder="https://s.ahliweb.com/buka/…"></div><div class="field"><label for="rp-why">Apa yang terjadi?<span class="req">*</span></label><select id="rp-why"><option>Mengarah ke situs palsu/phishing</option><option>Konten tidak sesuai</option><option>Tautan rusak</option><option>Lainnya</option></select></div><div class="field"><label for="rp-note">Keterangan (opsional)</label><textarea id="rp-note"></textarea></div><div class="field"><label for="rp-mail">Email untuk tindak lanjut (opsional)</label><input id="rp-mail" type="email"><span class="hint">Hanya dipakai untuk laporan ini; dihapus setelah kasus ditutup.</span></div><button class="btn btn-primary btn-lg" type="submit">Kirim laporan</button></form></div>`), mount() { $("#reportForm").addEventListener("submit", (e) => { e.preventDefault(); toast("Laporan terkirim. Nomor tiket: LAP-2026-0042 (simulasi)."); }); } };
+    if (kind === "report") return { title: "Laporkan tautan", html: publicLayout(`<div style="max-width:620px;margin:0 auto"><h1>Laporkan tautan mencurigakan</h1><p class="mt-2 muted">Laporan diteruskan ke tim administrator. Jangan cantumkan data pribadi atau data pasien. <span class="tag-p1">P1 #34</span></p><form class="public-card stack mt-4" id="reportForm"><div class="field"><label for="rp-url">Alamat tautan<span class="req">*</span></label><input id="rp-url" type="url" placeholder="https://s.ahliweb.com/…"></div><div class="field"><label for="rp-why">Apa yang terjadi?<span class="req">*</span></label><select id="rp-why"><option>Mengarah ke situs palsu/phishing</option><option>Konten tidak sesuai</option><option>Tautan rusak</option><option>Lainnya</option></select></div><div class="field"><label for="rp-note">Keterangan (opsional)</label><textarea id="rp-note"></textarea></div><div class="field"><label for="rp-mail">Email untuk tindak lanjut (opsional)</label><input id="rp-mail" type="email"><span class="hint">Hanya dipakai untuk laporan ini; dihapus setelah kasus ditutup.</span></div><button class="btn btn-primary btn-lg" type="submit">Kirim laporan</button></form></div>`), mount() { $("#reportForm").addEventListener("submit", (e) => { e.preventDefault(); toast("Laporan terkirim. Nomor tiket: LAP-2026-0042 (simulasi)."); }); } };
     if (kind === "privacy") return { title: "Privasi", html: publicLayout(`<div style="max-width:720px;margin:0 auto" class="stack"><h1>Pemberitahuan privasi (draf)</h1><div class="alert alert-warning">${icon("alert")}<div>Teks final menunggu keputusan pengendali data / DPO sesuai UU No. 27/2022.</div></div><div class="public-card stack-sm"><h2>Apa yang kami catat</h2><p>Jumlah kunjungan per tautan per hari dan perkiraan lalu lintas otomatis (bot). Tidak ada alamat IP lengkap, cookie pelacak, sidik jari perangkat, atau lokasi presisi.</p><h2>Berapa lama</h2><p>Agregat harian diusulkan ≤ 13 bulan, sesuai jadwal retensi arsip yang disetujui.</p><h2>Tujuan tautan</h2><p>Situs tujuan di luar AhliWeb memiliki kebijakan privasinya sendiri.</p></div></div>`) };
     return null;
   }
@@ -1243,7 +1243,7 @@
     if (st === "expired" || st === "archived") return viewPublic("410");
     if (st === "suspended") return viewPublic("404");
     const d = splitUrl(l.destination);
-    return { title: "Pengalihan", html: publicLayout(`<div class="error-page"><div class="public-card stack" style="text-align:left"><span class="badge b-info no-dot">Simulasi resolver · bukan halaman yang dilihat warga</span><h1 style="font-size:22px">GET /buka/${esc(slug)}</h1><pre class="json">HTTP/1.1 302 Found
+    return { title: "Pengalihan", html: publicLayout(`<div class="error-page"><div class="public-card stack" style="text-align:left"><span class="badge b-info no-dot">Simulasi resolver · bukan halaman yang dilihat warga</span><h1 style="font-size:22px">GET /${esc(slug)}</h1><pre class="json">HTTP/1.1 302 Found
 Location: ${esc(l.destination)}
 Cache-Control: no-store
 Referrer-Policy: no-referrer
@@ -1356,14 +1356,14 @@ X-Content-Type-Options: nosniff</pre><p class="text-xs muted mb-0">Pada sistem n
       case "reset-filter": state.linkFilter = { q: "", status: "", unit: "", risk: "" }; render(); break;
       case "submit": link.status = "submitted"; pushAudit("link.submitted", link.slug + " v" + link.version, "—"); M.reviews.unshift({ id: "rev-" + Date.now(), linkId: link.id, kind: "new", submittedBy: me().id, submittedAt: new Date().toISOString(), version: link.version, risk: link.risk, before: null, after: link.destination, reason: RISK[link.risk].note }); done("Diajukan untuk ditinjau."); break;
       case "suspend":
-        modal({ title: "Tangguhkan /buka/" + link.slug + "?", tone: "danger", withReason: true, requireText: "TANGGUHKAN", confirmLabel: "Tangguhkan sekarang",
+        modal({ title: "Tangguhkan /" + link.slug + "?", tone: "danger", withReason: true, requireText: "TANGGUHKAN", confirmLabel: "Tangguhkan sekarang",
           body: `<p>Pengunjung akan segera berhenti dialihkan (berlaku pada permintaan berikutnya, tanpa cache). QR tercetak akan menampilkan halaman tidak tersedia.</p><div class="dest"><div class="text-xs muted">Destinasi saat ini</div><div class="host">${esc(splitUrl(link.destination).host)}</div></div>`,
-          onConfirm: (r) => { link.status = "suspended"; pushAudit("link.suspended", link.slug + " v" + link.version, r); done(`<strong>/buka/${esc(link.slug)}</strong> ditangguhkan. Tercatat di audit.`, "warning"); } });
+          onConfirm: (r) => { link.status = "suspended"; pushAudit("link.suspended", link.slug + " v" + link.version, r); done(`<strong>/${esc(link.slug)}</strong> ditangguhkan. Tercatat di audit.`, "warning"); } });
         break;
       case "restore": modal({ title: "Pulihkan tautan?", tone: "warning", withReason: true, confirmLabel: "Ajukan pemulihan", body: "<p>Pemulihan tautan yang ditangguhkan memerlukan persetujuan approver kedua dan penutupan insiden.</p>", onConfirm: (r) => { pushAudit("link.restore_requested", link.slug, r); done("Permintaan pemulihan diajukan."); } }); break;
-      case "archive": modal({ title: "Arsipkan /buka/" + link.slug + "?", tone: "warning", withReason: true, confirmLabel: "Arsipkan", body: "<p>Pengunjung akan melihat halaman 410 “tautan berakhir”. Slug <strong>tidak akan pernah</strong> dapat dipakai untuk tujuan lain.</p>", onConfirm: (r) => { link.status = "archived"; pushAudit("link.archived", link.slug, r); done("Tautan diarsipkan."); } }); break;
+      case "archive": modal({ title: "Arsipkan /" + link.slug + "?", tone: "warning", withReason: true, confirmLabel: "Arsipkan", body: "<p>Pengunjung akan melihat halaman 410 “tautan berakhir”. Slug <strong>tidak akan pernah</strong> dapat dipakai untuk tujuan lain.</p>", onConfirm: (r) => { link.status = "archived"; pushAudit("link.archived", link.slug, r); done("Tautan diarsipkan."); } }); break;
       case "review-approve": { const r = M.reviews.find((x) => x.id === id); const l = M.links.find((x) => x.id === r.linkId); if (r.submittedBy === me().id) { toast("Ditolak: tidak boleh menyetujui pengajuan sendiri.", "danger"); return; } modal({ title: "Setujui & publikasikan v" + r.version + "?", tone: r.risk === "high" ? "warning" : "success", confirmLabel: "Setujui", withReason: r.risk === "high",
-          body: `<p>Destinasi <strong>${esc(splitUrl(r.after).host)}</strong> akan menjadi versi aktif untuk <span class="slug">/buka/${esc(l.slug)}</span>.</p>${r.risk === "high" ? '<div class="alert alert-warning">' + icon("lock") + '<div>Risiko tinggi: sistem akan meminta verifikasi MFA ulang (step-up) sebelum persetujuan disimpan.</div></div>' : ""}`,
+          body: `<p>Destinasi <strong>${esc(splitUrl(r.after).host)}</strong> akan menjadi versi aktif untuk <span class="slug">/${esc(l.slug)}</span>.</p>${r.risk === "high" ? '<div class="alert alert-warning">' + icon("lock") + '<div>Risiko tinggi: sistem akan meminta verifikasi MFA ulang (step-up) sebelum persetujuan disimpan.</div></div>' : ""}`,
           onConfirm: (reason) => { l.status = "active"; l.destination = r.after; l.risk = r.risk; l.publishedAt = l.publishedAt || new Date().toISOString(); M.reviews = M.reviews.filter((x) => x.id !== id); pushAudit("link.approved", l.slug + " v" + r.version, reason || "—"); location.hash = "#/review"; toast(`v${r.version} disetujui dan aktif.`); } }); break; }
       case "review-reject": { const r = M.reviews.find((x) => x.id === id); const l = M.links.find((x) => x.id === r.linkId); modal({ title: "Tolak pengajuan?", tone: "danger", withReason: true, confirmLabel: "Tolak", body: "<p>Alasan akan dikirim ke pengaju dan dicatat di audit.</p>", onConfirm: (reason) => { if (r.kind === "new") l.status = "rejected"; M.reviews = M.reviews.filter((x) => x.id !== id); pushAudit("link.rejected", l.slug + " v" + r.version, reason); location.hash = "#/review"; toast("Pengajuan ditolak.", "warning"); } }); break; }
       case "review-changes": toast("Permintaan perbaikan dikirim ke pengaju (simulasi)."); break;

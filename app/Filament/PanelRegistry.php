@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament;
 
 use App\Domain\AccessControl\Gate\AuthorizationPipeline;
+use App\Support\Branding;
 use PDO;
 
 /**
@@ -16,10 +17,22 @@ use PDO;
  */
 final class PanelRegistry
 {
-    public const APP_VERSION = '1.5.8';
-    public const PANEL_PATH = '/buka/admin';
-    public const LIVEWIRE_UPDATE_URI = '/buka/livewire/update';
-    public const LIVEWIRE_SCRIPT_URI = '/buka/livewire/livewire.js';
+    public const APP_VERSION = '1.5.9';
+
+    public static function panelPath(): string
+    {
+        return Branding::basePath() . '/admin';
+    }
+
+    public static function livewireUpdateUri(): string
+    {
+        return Branding::basePath() . '/livewire/update';
+    }
+
+    public static function livewireScriptUri(): string
+    {
+        return Branding::basePath() . '/livewire/livewire.js';
+    }
 
     /**
      * @return array<string, array{
@@ -34,24 +47,24 @@ final class PanelRegistry
     public static function screens(): array
     {
         return [
-            'UI-001' => ['id' => 'UI-001', 'route' => '/buka/admin/login', 'title' => 'Masuk Panel Admin & Verifikasi MFA TOTP', 'permission' => null, 'public' => true, 'nav_group' => null],
-            'UI-002' => ['id' => 'UI-002', 'route' => '/buka/admin', 'title' => 'Dasbor Ikhtisar & Antrean Persetujuan', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Utama'],
-            'UI-003' => ['id' => 'UI-003', 'route' => '/buka/admin/links', 'title' => 'Daftar & Pencarian Tautan Pendek', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Tautan'],
-            'UI-004' => ['id' => 'UI-004', 'route' => '/buka/admin/links/create', 'title' => 'Buat Draf Tautan Pendek & Pemeriksa Kebijakan URL', 'permission' => 'links.create_draft', 'public' => false, 'nav_group' => 'Tautan'],
-            'UI-005' => ['id' => 'UI-005', 'route' => '/buka/admin/links/{id}', 'title' => 'Detail Tautan, Riwayat Revisi Tujuan & Rollback', 'permission' => 'destinations.view_history', 'public' => false, 'nav_group' => null],
-            'UI-006' => ['id' => 'UI-006', 'route' => '/buka/admin/approvals', 'title' => 'Tinjauan Persetujuan Independen (SoD) & Tangguhkan Darurat', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Tautan'],
-            'UI-007' => ['id' => 'UI-007', 'route' => '/buka/admin/links/{id}/qr', 'title' => 'Pratinjau & Unduh Kode QR Dinamis (SVG/PNG)', 'permission' => 'qr.generate_public', 'public' => false, 'nav_group' => null],
-            'UI-008' => ['id' => 'UI-008', 'route' => '/buka/', 'title' => 'Beranda Publik & Direktori Tautan Resmi', 'permission' => null, 'public' => true, 'nav_group' => null],
-            'UI-009' => ['id' => 'UI-009', 'route' => '/buka/{slug}', 'title' => 'Halaman Status Tautan Publik (404 / 410 / 503)', 'permission' => null, 'public' => true, 'nav_group' => null],
-            'UI-010' => ['id' => 'UI-010', 'route' => '/buka/admin/analytics', 'title' => 'Analitik Klik Agregat Harian & Kampanye (k=10)', 'permission' => 'analytics.view', 'public' => false, 'nav_group' => 'Analitik'],
-            'UI-011' => ['id' => 'UI-011', 'route' => '/buka/admin/audit', 'title' => 'Log Audit Rantai Hash SHA-256 & Verifikasi Integritas', 'permission' => 'audit.view', 'public' => false, 'nav_group' => 'Tata Kelola'],
-            'UI-012' => ['id' => 'UI-012', 'route' => '/buka/admin/users', 'title' => 'Manajemen Pengguna & Siklus Hidup Akun Unit', 'permission' => 'users.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
-            'UI-013' => ['id' => 'UI-013', 'route' => '/buka/admin/units', 'title' => 'Hierarki Unit Organisasi & Keanggotaan (Closure Table)', 'permission' => 'units.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
-            'UI-014' => ['id' => 'UI-014', 'route' => '/buka/admin/roles', 'title' => 'Peran RBAC, Matriks Izin & Permintaan Dual-Control', 'permission' => 'roles.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
-            'UI-015' => ['id' => 'UI-015', 'route' => '/buka/admin/policies', 'title' => 'Kebijakan ABAC Deklaratif, Simulasi & Publikasi', 'permission' => 'policies.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
-            'UI-016' => ['id' => 'UI-016', 'route' => '/buka/admin/access-inspector', 'title' => 'Inspektur Akses Efektif Teredaksi (RBAC + ABAC + RLS)', 'permission' => 'access.inspect', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
-            'UI-017' => ['id' => 'UI-017', 'route' => '/buka/admin/settings', 'title' => 'Aturan Domain Tujuan, Impor/Ekspor CSV, Kunci API & Kesehatan Sistem', 'permission' => 'ops.health.view', 'public' => false, 'nav_group' => 'Operasional'],
-            'UI-018' => ['id' => 'UI-018', 'route' => '/buka/laporan', 'title' => 'Pelaporan Penyalahgunaan Publik & Triase Insiden', 'permission' => null, 'public' => true, 'nav_group' => null],
+            'UI-001' => ['id' => 'UI-001', 'route' => (Branding::basePath() . '/admin/login'), 'title' => 'Masuk Panel Admin & Verifikasi MFA TOTP', 'permission' => null, 'public' => true, 'nav_group' => null],
+            'UI-002' => ['id' => 'UI-002', 'route' => (Branding::basePath() . '/admin'), 'title' => 'Dasbor Ikhtisar & Antrean Persetujuan', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Utama'],
+            'UI-003' => ['id' => 'UI-003', 'route' => (Branding::basePath() . '/admin/links'), 'title' => 'Daftar & Pencarian Tautan Pendek', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Tautan'],
+            'UI-004' => ['id' => 'UI-004', 'route' => (Branding::basePath() . '/admin/links/create'), 'title' => 'Buat Draf Tautan Pendek & Pemeriksa Kebijakan URL', 'permission' => 'links.create_draft', 'public' => false, 'nav_group' => 'Tautan'],
+            'UI-005' => ['id' => 'UI-005', 'route' => (Branding::basePath() . '/admin/links/{id}'), 'title' => 'Detail Tautan, Riwayat Revisi Tujuan & Rollback', 'permission' => 'destinations.view_history', 'public' => false, 'nav_group' => null],
+            'UI-006' => ['id' => 'UI-006', 'route' => (Branding::basePath() . '/admin/approvals'), 'title' => 'Tinjauan Persetujuan Independen (SoD) & Tangguhkan Darurat', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => 'Tautan'],
+            'UI-007' => ['id' => 'UI-007', 'route' => (Branding::basePath() . '/admin/links/{id}/qr'), 'title' => 'Pratinjau & Unduh Kode QR Dinamis (SVG/PNG)', 'permission' => 'qr.generate_public', 'public' => false, 'nav_group' => null],
+            'UI-008' => ['id' => 'UI-008', 'route' => (Branding::basePath() . '/'), 'title' => 'Beranda Publik & Direktori Tautan Resmi', 'permission' => null, 'public' => true, 'nav_group' => null],
+            'UI-009' => ['id' => 'UI-009', 'route' => (Branding::basePath() . '/{slug}'), 'title' => 'Halaman Status Tautan Publik (404 / 410 / 503)', 'permission' => null, 'public' => true, 'nav_group' => null],
+            'UI-010' => ['id' => 'UI-010', 'route' => (Branding::basePath() . '/admin/analytics'), 'title' => 'Analitik Klik Agregat Harian & Kampanye (k=10)', 'permission' => 'analytics.view', 'public' => false, 'nav_group' => 'Analitik'],
+            'UI-011' => ['id' => 'UI-011', 'route' => (Branding::basePath() . '/admin/audit'), 'title' => 'Log Audit Rantai Hash SHA-256 & Verifikasi Integritas', 'permission' => 'audit.view', 'public' => false, 'nav_group' => 'Tata Kelola'],
+            'UI-012' => ['id' => 'UI-012', 'route' => (Branding::basePath() . '/admin/users'), 'title' => 'Manajemen Pengguna & Siklus Hidup Akun Unit', 'permission' => 'users.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
+            'UI-013' => ['id' => 'UI-013', 'route' => (Branding::basePath() . '/admin/units'), 'title' => 'Hierarki Unit Organisasi & Keanggotaan (Closure Table)', 'permission' => 'units.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
+            'UI-014' => ['id' => 'UI-014', 'route' => (Branding::basePath() . '/admin/roles'), 'title' => 'Peran RBAC, Matriks Izin & Permintaan Dual-Control', 'permission' => 'roles.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
+            'UI-015' => ['id' => 'UI-015', 'route' => (Branding::basePath() . '/admin/policies'), 'title' => 'Kebijakan ABAC Deklaratif, Simulasi & Publikasi', 'permission' => 'policies.read', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
+            'UI-016' => ['id' => 'UI-016', 'route' => (Branding::basePath() . '/admin/access-inspector'), 'title' => 'Inspektur Akses Efektif Teredaksi (RBAC + ABAC + RLS)', 'permission' => 'access.inspect', 'public' => false, 'nav_group' => 'IAM & Keamanan'],
+            'UI-017' => ['id' => 'UI-017', 'route' => (Branding::basePath() . '/admin/settings'), 'title' => 'Aturan Domain Tujuan, Impor/Ekspor CSV, Kunci API & Kesehatan Sistem', 'permission' => 'ops.health.view', 'public' => false, 'nav_group' => 'Operasional'],
+            'UI-018' => ['id' => 'UI-018', 'route' => (Branding::basePath() . '/laporan'), 'title' => 'Pelaporan Penyalahgunaan Publik & Triase Insiden', 'permission' => null, 'public' => true, 'nav_group' => null],
         ];
     }
 
@@ -65,9 +78,9 @@ final class PanelRegistry
         $screens = self::screens();
         if (!isset($screens[$screenId])) {
             if ($screenId === 'UI-010-DETAIL') {
-                $screen = ['id' => 'UI-010-DETAIL', 'route' => '/buka/admin/links/{id}/analytics', 'title' => 'Analitik Detail Pengunjung & Telemetri Akses Tautan', 'permission' => 'analytics.view', 'public' => false, 'nav_group' => null];
+                $screen = ['id' => 'UI-010-DETAIL', 'route' => (Branding::basePath() . '/admin/links/{id}/analytics'), 'title' => 'Analitik Detail Pengunjung & Telemetri Akses Tautan', 'permission' => 'analytics.view', 'public' => false, 'nav_group' => null];
             } elseif ($screenId === 'UI-018-ADMIN') {
-                $screen = ['id' => 'UI-018-ADMIN', 'route' => '/buka/admin/reports', 'title' => 'Laporan Tautan Masuk & Triase Insiden', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => null];
+                $screen = ['id' => 'UI-018-ADMIN', 'route' => (Branding::basePath() . '/admin/reports'), 'title' => 'Laporan Tautan Masuk & Triase Insiden', 'permission' => 'links.list_internal', 'public' => false, 'nav_group' => null];
             } else {
                 return [
                     'allowed' => false,
@@ -149,13 +162,13 @@ final class PanelRegistry
         $screens = self::screens();
         $screen = $screens[$screenId] ?? (
             $screenId === 'UI-010-DETAIL'
-                ? ['id' => 'UI-010-DETAIL', 'title' => 'Analitik Detail Pengunjung & Telemetri Akses Tautan', 'route' => '/buka/admin/links/{id}/analytics']
+                ? ['id' => 'UI-010-DETAIL', 'title' => 'Analitik Detail Pengunjung & Telemetri Akses Tautan', 'route' => (Branding::basePath() . '/admin/links/{id}/analytics')]
                 : ($screenId === 'UI-018-ADMIN'
-                    ? ['id' => 'UI-018-ADMIN', 'title' => 'Laporan Tautan Masuk & Triase Insiden', 'route' => '/buka/admin/reports']
+                    ? ['id' => 'UI-018-ADMIN', 'title' => 'Laporan Tautan Masuk & Triase Insiden', 'route' => (Branding::basePath() . '/admin/reports')]
                     : [
                         'id' => $screenId,
                         'title' => 'Layanan Tautan Pendek Resmi @@ORG_SHORT@@',
-                        'route' => '/buka/',
+                        'route' => (Branding::basePath() . '/'),
                     ])
         );
 
@@ -167,7 +180,7 @@ final class PanelRegistry
             : '';
 
         $isLoggedIn = !empty($context['logged_in']);
-        $isAdminScreen = ($screenId !== 'UI-001' && str_starts_with($screen['route'], '/buka/admin'));
+        $isAdminScreen = ($screenId !== 'UI-001' && str_starts_with($screen['route'], (Branding::basePath() . '/admin')));
         $actorEmail = htmlspecialchars((string) ($context['actor_email'] ?? 'Staf @@ORG_SHORT@@'), ENT_QUOTES, 'UTF-8');
 
         $cfg = is_file(dirname(__DIR__, 2) . '/config/shortlink.php')
@@ -176,7 +189,7 @@ final class PanelRegistry
         $appVersion = htmlspecialchars((string) ($cfg['app_version'] ?? self::APP_VERSION), ENT_QUOTES, 'UTF-8');
 
         $logoutHtml = $isLoggedIn
-            ? '<form method="POST" action="/buka/admin/logout" style="display:inline;margin-left:0.5rem"><button type="submit" class="btn btn-danger btn-sm">Keluar Sesi</button></form>'
+            ? ('<form method="POST" action="' . Branding::basePath() . '/admin/logout" style="display:inline;margin-left:0.5rem"><button type="submit" class="btn btn-danger btn-sm">Keluar Sesi</button></form>')
             : '';
 
         $mainHtml = isset($context['main_html']) ? (string) $context['main_html'] : null;
@@ -188,18 +201,18 @@ final class PanelRegistry
                 $t = htmlspecialchars((string) ($pl['title'] ?? ''), ENT_QUOTES, 'UTF-8');
                 $target = htmlspecialchars((string) ($pl['target_url'] ?? ''), ENT_QUOTES, 'UTF-8');
                 $directoryRows .= sprintf(
-                    '<div class="public-link-card">
+                    ('<div class="public-link-card">
                         <div class="public-link-info">
                             <span class="badge badge-success">Aktif Terverifikasi</span>
                             <h3 class="public-link-title">%s</h3>
-                            <div class="public-link-slug"><a href="/buka/%s" class="mono"><strong>/buka/%s</strong></a></div>
+                            <div class="public-link-slug"><a href="' . Branding::basePath() . '/%s" class="mono"><strong>' . Branding::basePath() . '/%s</strong></a></div>
                             <div class="public-link-target">Tujuan aman: <code>%s</code></div>
                         </div>
                         <div class="public-link-action" style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap">
-                            <a href="/buka/%s" class="btn btn-primary btn-sm">Buka Tautan ↗</a>
-                            <a href="/buka/laporan?slug=%s" class="btn btn-outline btn-sm" style="color:var(--danger-600);border-color:#fca5a5" title="Laporkan kendala tautan ini">⚠️ Laporkan</a>
+                            <a href="' . Branding::basePath() . '/%s" class="btn btn-primary btn-sm">Buka Tautan ↗</a>
+                            <a href="' . Branding::basePath() . '/laporan?slug=%s" class="btn btn-outline btn-sm" style="color:var(--danger-600);border-color:#fca5a5" title="Laporkan kendala tautan ini">⚠️ Laporkan</a>
                         </div>
-                    </div>',
+                    </div>'),
                     $t,
                     $s,
                     $s,
@@ -211,12 +224,12 @@ final class PanelRegistry
         }
 
         if ($directoryRows === '') {
-            $directoryRows = '<div style="text-align:center;padding:2.5rem;background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);color:var(--gray-500)"><p style="margin:0 0 0.5rem 0;font-size:1rem;font-weight:600">Tidak ada tautan resmi yang cocok dengan pencarian.</p><p style="margin:0;font-size:0.85rem">Silakan periksa kembali kata kunci atau <a href="/buka/" style="color:var(--brand-700);font-weight:600">tampilkan seluruh direktori</a>.</p></div>';
+            $directoryRows = ('<div style="text-align:center;padding:2.5rem;background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);color:var(--gray-500)"><p style="margin:0 0 0.5rem 0;font-size:1rem;font-weight:600">Tidak ada tautan resmi yang cocok dengan pencarian.</p><p style="margin:0;font-size:0.85rem">Silakan periksa kembali kata kunci atau <a href="' . Branding::basePath() . '/" style="color:var(--brand-700);font-weight:600">tampilkan seluruh direktori</a>.</p></div>');
         }
 
         $bodyHtml = $mainHtml ?? <<<BODY
         <div class="search-section">
-            <form method="GET" action="/buka/" role="search" aria-label="Pencarian Direktori Tautan">
+            <form method="GET" action="@@BASE_PATH@@/" role="search" aria-label="Pencarian Direktori Tautan">
                 <div class="form-group">
                     <label for="search-slug">Cari Tautan Resmi atau Slug</label>
                     <div class="search-input-wrap">
@@ -292,10 +305,10 @@ BODY;
                 );
             }
             if ($groupKey === 'Tautan') {
-                $isRepActive = ($screen['route'] === '/buka/admin/reports') ? ' active' : '';
+                $isRepActive = ($screen['route'] === (Branding::basePath() . '/admin/reports')) ? ' active' : '';
                 $groupItems .= sprintf(
                     '<li><a href="%s" class="sidebar-link%s" title="%s"><span class="sidebar-link-icon" aria-hidden="true">%s</span> <span class="sidebar-link-text">%s</span></a></li>',
-                    '/buka/admin/reports',
+                    (Branding::basePath() . '/admin/reports'),
                     $isRepActive,
                     'Laporan Tautan Masuk &amp; Triase Insiden',
                     '⚠️',
@@ -317,7 +330,7 @@ BODY;
         <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
         <aside class="admin-sidebar" id="admin-sidebar" role="navigation" aria-label="Menu Navigasi Panel Admin">
             <div class="sidebar-header">
-                <a href="/buka/admin" class="sidebar-brand">
+                <a href="@@BASE_PATH@@/admin" class="sidebar-brand">
                     <div class="sidebar-logo">
                         <img src="@@LOGO_URL@@" alt="Logo @@ORG_SHORT@@" style="height:32px;width:auto">
                     </div>
@@ -339,7 +352,7 @@ BODY;
                     </div>
                     <span class="badge badge-success" style="font-size:0.68rem;padding:0.15rem 0.45rem">Aktif</span>
                 </div>
-                <form method="POST" action="/buka/admin/logout" style="margin-top:0.35rem">
+                <form method="POST" action="@@BASE_PATH@@/admin/logout" style="margin-top:0.35rem">
                     <button type="submit" class="btn btn-outline btn-sm" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.3);background:transparent">Keluar Sesi</button>
                 </form>
                 <div style="font-size:0.7rem;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;padding-top:0.45rem;border-top:1px solid rgba(255,255,255,0.06);margin-top:0.25rem">
@@ -365,8 +378,8 @@ BODY;
                     </div>
                 </div>
                 <div class="topbar-actions" style="display:flex;align-items:center;gap:0.5rem">
-                    <a href="/buka/" target="_blank" class="btn btn-outline btn-sm topbar-btn-public">Beranda Publik ↗</a>
-                    <a href="/buka/admin/links/create" class="btn btn-primary btn-sm topbar-btn-create">➕ Buat Tautan</a>
+                    <a href="@@BASE_PATH@@/" target="_blank" class="btn btn-outline btn-sm topbar-btn-public">Beranda Publik ↗</a>
+                    <a href="@@BASE_PATH@@/admin/links/create" class="btn btn-primary btn-sm topbar-btn-create">➕ Buat Tautan</a>
                 </div>
             </header>
             <main id="main-content" class="admin-content" role="main" tabindex="-1">
@@ -395,7 +408,7 @@ ADMIN;
         } elseif ($screenId === 'UI-008') {
             $searchVal = htmlspecialchars((string) ($context['search_query'] ?? ''), ENT_QUOTES, 'UTF-8');
             $resetSearchBtn = $searchVal !== ''
-                ? '<a href="/buka/" class="btn btn-outline search-reset-btn" title="Hapus Filter">✕ Reset</a>'
+                ? ('<a href="' . Branding::basePath() . '/" class="btn btn-outline search-reset-btn" title="Hapus Filter">✕ Reset</a>')
                 : '';
             $linkCount = isset($context['total_rows']) ? (int) $context['total_rows'] : (is_array($context['public_links'] ?? null) ? count($context['public_links']) : 0);
             $linkCountBadge = sprintf('<span class="badge badge-success">● %d Tautan Aktif</span>', $linkCount);
@@ -408,7 +421,7 @@ ADMIN;
                     $t = htmlspecialchars((string) ($pl['title'] ?? ''), ENT_QUOTES, 'UTF-8');
                     $target = htmlspecialchars((string) ($pl['target_url'] ?? ''), ENT_QUOTES, 'UTF-8');
                     $directoryCardsHtml .= sprintf(
-                        '<div class="public-link-card">
+                        ('<div class="public-link-card">
                             <div class="public-link-info">
                                 <div class="public-link-meta">
                                     <span class="badge badge-success">● Aktif Terverifikasi</span>
@@ -416,7 +429,7 @@ ADMIN;
                                 </div>
                                 <h3 class="public-link-title">%s</h3>
                                 <div class="public-link-slug">
-                                    <span class="public-link-prefix">@@PUBLIC_HOST@@</span><a href="/buka/%s" class="mono public-slug-highlight">/buka/%s</a>
+                                    <span class="public-link-prefix">@@PUBLIC_HOST@@</span><a href="' . Branding::basePath() . '/%s" class="mono public-slug-highlight">' . Branding::basePath() . '/%s</a>
                                 </div>
                                 <div class="public-link-target">
                                     <span class="target-title">Tujuan Resmi Aman:</span>
@@ -424,10 +437,10 @@ ADMIN;
                                 </div>
                             </div>
                             <div class="public-link-action" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-                                <a href="/buka/%s" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
-                                <a href="/buka/laporan?slug=%s" class="btn btn-outline" style="color:var(--danger-600);border-color:#fca5a5;padding:0.4rem 0.75rem;font-size:0.82rem;font-weight:600" title="Laporkan kendala atau penyalahgunaan tautan ini">⚠️ Laporkan</a>
+                                <a href="' . Branding::basePath() . '/%s" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Buka Tautan ↗</a>
+                                <a href="' . Branding::basePath() . '/laporan?slug=%s" class="btn btn-outline" style="color:var(--danger-600);border-color:#fca5a5;padding:0.4rem 0.75rem;font-size:0.82rem;font-weight:600" title="Laporkan kendala atau penyalahgunaan tautan ini">⚠️ Laporkan</a>
                             </div>
-                        </div>',
+                        </div>'),
                         $t,
                         $s,
                         $s,
@@ -437,28 +450,28 @@ ADMIN;
                     );
                 }
             } else {
-                $directoryCardsHtml = '<div class="public-empty-state"><p class="empty-title">Tidak ada tautan resmi yang cocok dengan kata kunci pencarian.</p><p class="empty-sub">Silakan periksa kembali kata kunci atau <a href="/buka/" class="btn-link">tampilkan seluruh direktori resmi</a>.</p></div>';
+                $directoryCardsHtml = ('<div class="public-empty-state"><p class="empty-title">Tidak ada tautan resmi yang cocok dengan kata kunci pencarian.</p><p class="empty-sub">Silakan periksa kembali kata kunci atau <a href="' . Branding::basePath() . '/" class="btn-link">tampilkan seluruh direktori resmi</a>.</p></div>');
             }
 
             $contentHtml = <<<PUBLIC_HOME
     <header class="topbar" role="banner">
         <div class="topbar-inner">
             <div class="brand-meta">
-                <a href="/buka/" class="brand-logo-link" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none">
+                <a href="@@BASE_PATH@@/" class="brand-logo-link" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none">
                     <div class="brand-logo" style="background:transparent;border:none">
                         <img src="@@LOGO_URL@@" alt="Logo @@ORG_SHORT@@" style="height:34px;width:auto">
                     </div>
                     <div>
                         <div class="brand-subtitle">@@ORG_NAME@@</div>
-                        <div class="brand-title">@@ORG_SHORT@@ — Portal Tautan Pendek Resmi (<code>/buka</code>) <span class="badge" style="font-size:0.72rem;background:rgba(15,118,110,0.1);color:var(--brand-700);border:1px solid rgba(15,118,110,0.25);margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;vertical-align:middle">v{$appVersion}</span></div>
+                        <div class="brand-title">@@ORG_SHORT@@ — Portal Tautan Pendek Resmi <span class="badge" style="font-size:0.72rem;background:rgba(15,118,110,0.1);color:var(--brand-700);border:1px solid rgba(15,118,110,0.25);margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;vertical-align:middle">v{$appVersion}</span></div>
                     </div>
                 </a>
             </div>
             <nav class="main-nav" aria-label="Navigasi Utama">
-                <a href="/buka/" class="nav-link active">Beranda Direktori</a>
-                <a href="/buka/admin/links/create" class="btn btn-primary btn-sm" style="color:#ffffff">➕ Buat Tautan</a>
-                <a href="/buka/laporan" class="nav-link">Laporkan Penyalahgunaan</a>
-                <a href="/buka/admin" class="nav-link">Panel Admin Staf</a>{$logoutHtml}
+                <a href="@@BASE_PATH@@/" class="nav-link active">Beranda Direktori</a>
+                <a href="@@BASE_PATH@@/admin/links/create" class="btn btn-primary btn-sm" style="color:#ffffff">➕ Buat Tautan</a>
+                <a href="@@BASE_PATH@@/laporan" class="nav-link">Laporkan Penyalahgunaan</a>
+                <a href="@@BASE_PATH@@/admin" class="nav-link">Panel Admin Staf</a>{$logoutHtml}
             </nav>
         </div>
     </header>
@@ -479,7 +492,7 @@ ADMIN;
         </section>
 
         <section class="public-search-card" aria-label="Pencarian Direktori Tautan">
-            <form method="GET" action="/buka/" role="search">
+            <form method="GET" action="@@BASE_PATH@@/" role="search">
                 <div class="form-group" style="margin-bottom:0">
                     <label for="search-slug">Cari Tautan Resmi atau Slug</label>
                     <div class="search-input-wrap">
@@ -522,21 +535,21 @@ PUBLIC_HOME;
     <header class="topbar" role="banner">
         <div class="topbar-inner">
             <div class="brand-meta">
-                <a href="/buka/" class="brand-logo-link" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none">
+                <a href="@@BASE_PATH@@/" class="brand-logo-link" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none">
                     <div class="brand-logo" style="background:transparent;border:none">
                         <img src="@@LOGO_URL@@" alt="Logo @@ORG_SHORT@@" style="height:34px;width:auto">
                     </div>
                     <div>
                         <div class="brand-subtitle">@@ORG_NAME@@</div>
-                        <div class="brand-title">@@ORG_SHORT@@ — Portal Tautan Pendek Resmi (<code>/buka</code>) <span class="badge" style="font-size:0.72rem;background:rgba(15,118,110,0.1);color:var(--brand-700);border:1px solid rgba(15,118,110,0.25);margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;vertical-align:middle">v{$appVersion}</span></div>
+                        <div class="brand-title">@@ORG_SHORT@@ — Portal Tautan Pendek Resmi <span class="badge" style="font-size:0.72rem;background:rgba(15,118,110,0.1);color:var(--brand-700);border:1px solid rgba(15,118,110,0.25);margin-left:0.35rem;padding:0.15rem 0.5rem;border-radius:4px;font-weight:600;vertical-align:middle">v{$appVersion}</span></div>
                     </div>
                 </a>
             </div>
             <nav class="main-nav" aria-label="Navigasi Utama">
-                <a href="/buka/" class="nav-link">Beranda Direktori</a>
-                <a href="/buka/admin/links/create" class="btn btn-primary btn-sm" style="color:#ffffff;margin-right:0.25rem">➕ Buat Tautan Pendek</a>
-                <a href="/buka/laporan" class="nav-link{$isLapActive}">Laporkan Penyalahgunaan</a>
-                <a href="/buka/admin" class="nav-link">Panel Admin Staf</a>{$logoutHtml}
+                <a href="@@BASE_PATH@@/" class="nav-link">Beranda Direktori</a>
+                <a href="@@BASE_PATH@@/admin/links/create" class="btn btn-primary btn-sm" style="color:#ffffff;margin-right:0.25rem">➕ Buat Tautan Pendek</a>
+                <a href="@@BASE_PATH@@/laporan" class="nav-link{$isLapActive}">Laporkan Penyalahgunaan</a>
+                <a href="@@BASE_PATH@@/admin" class="nav-link">Panel Admin Staf</a>{$logoutHtml}
             </nav>
         </div>
     </header>
@@ -1037,7 +1050,7 @@ PUBLIC;
 <body>
     <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
     {$contentHtml}
-    <script src="/buka/livewire/livewire.js" defer></script>
+    <script src="@@BASE_PATH@@/livewire/livewire.js" defer></script>
     <script>
     (function() {
         var shell = document.querySelector('.admin-shell');

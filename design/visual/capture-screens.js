@@ -62,7 +62,7 @@ const SCREENS = [
   ["44-masuk", "Masuk (UI-008)", "#/login"],
   ["45-masuk-mfa", "Verifikasi dua langkah (MFA)", "#/login/mfa"],
   ["46-masuk-terkunci", "Akun terkunci", "#/login/locked"],
-  ["47-publik-beranda", "Halaman publik /buka/ — beranda", "#/p/landing"],
+  ["47-publik-beranda", "Halaman publik / — beranda", "#/p/landing"],
   ["48-publik-404", "Publik — 404 tidak ditemukan", "#/p/404"],
   ["49-publik-410", "Publik — 410 tautan berakhir", "#/p/410"],
   ["50-publik-503", "Publik — 503 sementara tidak tersedia", "#/p/503"],

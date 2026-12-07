@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\RbacAbacService;
 use App\Http\Kernel;
@@ -99,7 +100,7 @@ $requestId = static fn (string $target, string $role): string => (string) $one(
     "SELECT c.id::text FROM shortlink.access_change_requests c JOIN shortlink.roles r ON r.id = c.role_id WHERE c.target_user_id = :t AND r.key = :r AND c.status = 'pending' ORDER BY c.created_at DESC LIMIT 1",
     [':t' => $target, ':r' => $role]
 );
-$edit = static fn (string $actor, string $target, string $role): array => $post($actor, '/buka/admin/users/edit', [
+$edit = static fn (string $actor, string $target, string $role): array => $post($actor, (Branding::basePath() . '/admin/users/edit'), [
     'user_id' => $target, 'name' => 'Staf Diubah', 'status' => 'active', 'unit_id' => '', 'role_key' => $role,
 ]);
 
@@ -130,10 +131,10 @@ TestAssert::true(str_contains($loc($r), 'msg=role_pending'), 'resubmitting a pen
 TestAssert::same(1, $pending($staff, 'approver'), 'no duplicate pending request for the same target and role');
 
 // honest feedback on the screen
-$page = (string) $get($adminG, '/buka/admin/users', ['msg' => 'role_pending', 'role_pending' => 'approver'])['body'];
+$page = (string) $get($adminG, (Branding::basePath() . '/admin/users'), ['msg' => 'role_pending', 'role_pending' => 'approver'])['body'];
 TestAssert::contains('menunggu persetujuan', $page, 'screen says the role is waiting for approval');
 TestAssert::true(!str_contains($page, 'berhasil diperbarui') && !str_contains($page, 'berhasil diberikan'), 'screen does not claim the role was granted');
-TestAssert::true(!str_contains((string) $get($adminG, '/buka/admin/users', ['msg' => 'role_pending', 'role_pending' => '<script>x</script>'])['body'], '<script>x</script>'), 'the role name in the notice is not injectable');
+TestAssert::true(!str_contains((string) $get($adminG, (Branding::basePath() . '/admin/users'), ['msg' => 'role_pending', 'role_pending' => '<script>x</script>'])['body'], '<script>x</script>'), 'the role name in the notice is not injectable');
 
 // ---------------------------------------------------------------------------------------------------------
 // 2. SoD: the requester cannot approve; an independent authorized second party can
@@ -176,26 +177,26 @@ TestAssert::true($refused($r), 'org_admin cannot even request platform_owner');
 // ---------------------------------------------------------------------------------------------------------
 // 4. users/create
 // ---------------------------------------------------------------------------------------------------------
-$r = $post($adminG, '/buka/admin/users/create', ['name' => 'Penyetuju Baru', 'email' => 'iam31.new.approver@example.org', 'unit_id' => $unitA, 'role_key' => 'approver', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
+$r = $post($adminG, (Branding::basePath() . '/admin/users/create'), ['name' => 'Penyetuju Baru', 'email' => 'iam31.new.approver@example.org', 'unit_id' => $unitA, 'role_key' => 'approver', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
 TestAssert::true(str_contains($loc($r), 'msg=user_created') && str_contains($loc($r), 'role_pending=approver'), 'users/create with a sensitive role reports the pending request: ' . $loc($r));
 $newA = (string) $one("SELECT id::text FROM shortlink.users WHERE email = 'iam31.new.approver@example.org'");
 TestAssert::true($newA !== '', 'the account is created');
 TestAssert::same('', $activeRoles($newA), 'the new account holds no active sensitive role');
 TestAssert::same(1, $pending($newA, 'approver'), 'a pending request exists for the new account');
-$pageNew = (string) $get($adminG, '/buka/admin/users', ['msg' => 'user_created_no_mfa', 'role_pending' => 'approver', 'new_name' => 'Penyetuju Baru', 'new_email' => 'iam31.new.approver@example.org', 'new_pw' => 'x'])['body'];
+$pageNew = (string) $get($adminG, (Branding::basePath() . '/admin/users'), ['msg' => 'user_created_no_mfa', 'role_pending' => 'approver', 'new_name' => 'Penyetuju Baru', 'new_email' => 'iam31.new.approver@example.org', 'new_pw' => 'x'])['body'];
 TestAssert::contains('menunggu persetujuan', $pageNew, 'the created-account box states the role waits for approval');
 $ridNew = $requestId($newA, 'approver');
 $decNew = RbacAbacService::decideAccessChangeRequest(approverId: $adminG2, requestId: $ridNew, decision: 'approved', decisionReason: 'disetujui pihak kedua');
 TestAssert::same('approver', $activeRoles($newA), 'the second approval activates the role of the created account');
 
-$r = $post($adminG, '/buka/admin/users/create', ['name' => 'Org Admin Baru', 'email' => 'iam31.new.admin@example.org', 'unit_id' => $unitA, 'role_key' => 'org_admin', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
+$r = $post($adminG, (Branding::basePath() . '/admin/users/create'), ['name' => 'Org Admin Baru', 'email' => 'iam31.new.admin@example.org', 'unit_id' => $unitA, 'role_key' => 'org_admin', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
 $newAdm = (string) $one("SELECT id::text FROM shortlink.users WHERE email = 'iam31.new.admin@example.org'");
 TestAssert::true(str_contains($loc($r), 'role_pending=org_admin') && $activeRoles($newAdm) === '' && $pending($newAdm, 'org_admin') === 1, 'creating a org_admin account leaves it without the role until approved');
-$r = $post($adminG, '/buka/admin/users/create', ['name' => 'Editor Baru', 'email' => 'iam31.new.editor@example.org', 'unit_id' => $unitA, 'role_key' => 'editor', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
+$r = $post($adminG, (Branding::basePath() . '/admin/users/create'), ['name' => 'Editor Baru', 'email' => 'iam31.new.editor@example.org', 'unit_id' => $unitA, 'role_key' => 'editor', 'password' => bin2hex(random_bytes(12)), 'mfa_status' => 'disabled']);
 $newEd = (string) $one("SELECT id::text FROM shortlink.users WHERE email = 'iam31.new.editor@example.org'");
 TestAssert::true(str_contains($loc($r), 'msg=user_created') && !str_contains($loc($r), 'role_pending') && $activeRoles($newEd) === 'editor', 'creating an editor account still grants editor at once');
 TestAssert::same(0, $pending($newEd, 'editor'), 'no request for a normal role');
-$r = $post($uaA, '/buka/admin/users/create', ['name' => 'Oleh UA', 'email' => 'iam31.ua.approver@example.org', 'unit_id' => $unitA, 'role_key' => 'approver', 'password' => bin2hex(random_bytes(12))]);
+$r = $post($uaA, (Branding::basePath() . '/admin/users/create'), ['name' => 'Oleh UA', 'email' => 'iam31.ua.approver@example.org', 'unit_id' => $unitA, 'role_key' => 'approver', 'password' => bin2hex(random_bytes(12))]);
 TestAssert::true($refused($r), 'unit_admin cannot create an account with a sensitive role');
 TestAssert::same(0, (int) $one("SELECT count(*) FROM shortlink.users WHERE email = 'iam31.ua.approver@example.org'"), 'nothing written for the refused create');
 
@@ -204,17 +205,17 @@ TestAssert::same(0, (int) $one("SELECT count(*) FROM shortlink.users WHERE email
 // ---------------------------------------------------------------------------------------------------------
 $staff4 = $one("SELECT id::text FROM shortlink.users WHERE email = 'iam31.new.editor@example.org'"); // editor account created above
 $staff5 = $newAdm; // org_admin account created above (no active role yet, pending request)
-$decide = static fn (string $actor, string $rid, string $decision, string $reason = ''): array => $post($actor, '/buka/admin/roles/requests/decide', ['request_id' => $rid, 'decision' => $decision, 'reason' => $reason]);
+$decide = static fn (string $actor, string $rid, string $decision, string $reason = ''): array => $post($actor, (Branding::basePath() . '/admin/roles/requests/decide'), ['request_id' => $rid, 'decision' => $decision, 'reason' => $reason]);
 $cnt = static fn (string $sql, array $p = []): int => (int) $one($sql, $p);
 
 $r = $edit($adminG, $staff4, 'approver');
 TestAssert::true(str_contains($loc($r), 'msg=role_pending'), 'A (org_admin) requests approver for a staff member: ' . $loc($r));
 $ridA = $requestId($staff4, 'approver');
-$q = (string) $get($adminG2, '/buka/admin/roles')['body'];
+$q = (string) $get($adminG2, (Branding::basePath() . '/admin/roles'))['body'];
 TestAssert::contains('Permintaan Peran Menunggu Persetujuan', $q, 'an authorized second party sees the queue');
 TestAssert::true(str_contains($q, $ridA) && str_contains($q, $emails[$adminG] === '' ? '' : 'Admin Global') && str_contains($q, 'iam31.new.editor@example.org'), 'the queue lists requester, target and the request');
 TestAssert::contains('name="decision" value="approve"', $q, 'the second party gets approve and deny buttons');
-$qA = (string) $get($adminG, '/buka/admin/roles')['body'];
+$qA = (string) $get($adminG, (Branding::basePath() . '/admin/roles'))['body'];
 TestAssert::contains('Anda pemohon: tidak dapat memutuskan', $qA, 'the requester sees the row without decision buttons');
 TestAssert::true(!str_contains($qA, 'value="' . $ridA . '"'), 'no decision form for the requester on its own request');
 
@@ -223,7 +224,7 @@ $r = $decide($adminG, $ridA, 'approve');
 TestAssert::true(str_contains($loc($r), 'err_req_self'), 'the requester cannot decide its own request: ' . $loc($r));
 TestAssert::same(1, $pending($staff4, 'approver'), 'still pending after the refused self decision');
 TestAssert::same('editor', $activeRoles($staff4), 'nothing granted');
-$banner = (string) $get($adminG, '/buka/admin/roles', ['msg' => 'err_req_self'])['body'];
+$banner = (string) $get($adminG, (Branding::basePath() . '/admin/roles'), ['msg' => 'err_req_self'])['body'];
 TestAssert::contains('pemohon tidak dapat memutuskan permintaannya sendiri', $banner, 'friendly Indonesian refusal banner');
 
 // target cannot decide: a org_admin target (adminG2) for a request made by adminG
@@ -232,7 +233,7 @@ $ridT = $requestId($adminG2, 'auditor');
 TestAssert::true($ridT !== '', 'a request exists whose target is the second org_admin');
 $r = $decide($adminG2, $ridT, 'approve');
 TestAssert::true(str_contains($loc($r), 'err_req_target'), 'the target cannot approve its own role grant: ' . $loc($r));
-TestAssert::true(!str_contains((string) $get($adminG2, '/buka/admin/roles')['body'], 'value="' . $ridT . '"'), 'no decision form for the target either');
+TestAssert::true(!str_contains((string) $get($adminG2, (Branding::basePath() . '/admin/roles'))['body'], 'value="' . $ridT . '"'), 'no decision form for the target either');
 TestAssert::same(1, $pending($adminG2, 'auditor'), 'still pending');
 
 // independent approval (platform owner) activates the role
@@ -273,7 +274,7 @@ TestAssert::true(str_contains($loc($r), 'err_req_decided') && !str_contains($act
 $r = $edit($adminG, $staff, 'auditor');
 $ridF = $requestId($staff, 'auditor');
 foreach ([[$uaA, 'unit_admin'], [$staff2, 'analyst']] as [$who, $label]) {
-    $page = $get($who, '/buka/admin/roles');
+    $page = $get($who, (Branding::basePath() . '/admin/roles'));
     TestAssert::true(!str_contains((string) $page['body'], 'Permintaan Peran Menunggu Persetujuan') && !str_contains((string) $page['body'], $ridF), "{$label} does not see the approval queue");
     $r = $decide($who, $ridF, 'approve', 'paksa');
     TestAssert::true(str_contains($loc($r), 'err_req_forbidden'), "{$label}: forced POST refused: " . $loc($r));
@@ -284,7 +285,7 @@ $r = $decide($adminG2, 'bukan-uuid', 'approve');
 TestAssert::true(str_contains($loc($r), 'err_req_input'), 'invalid request id is refused');
 $r = $decide($adminG2, UuidV7::generate(), 'approve');
 TestAssert::true(str_contains($loc($r), 'err_req_notfound'), 'unknown request id is refused');
-$qEmpty = (string) $get($owner, '/buka/admin/roles')['body'];
+$qEmpty = (string) $get($owner, (Branding::basePath() . '/admin/roles'))['body'];
 TestAssert::true(!str_contains($qEmpty, 'value="' . $ridA . '"'), 'decided requests are not offered again');
 // org_admin with a unit scope on the root unit (UI invitation shape) can decide too
 $r = $decide($adminR, $ridF, 'approve', 'Disetujui admin root');

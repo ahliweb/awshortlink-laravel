@@ -5,13 +5,13 @@
 
 Security-first, self-hosted **short URL + dynamic QR + privacy-preserving analytics** for organisations that must
 publish trustworthy links: approval workflows, immutable slugs, strict destination policy, managed RBAC + ABAC and
-PostgreSQL **mandatory row-level security**. Reference deployment identity: **AhliWeb** (`https://s.ahliweb.com/buka/`);
+PostgreSQL **mandatory row-level security**. Reference deployment identity: **AhliWeb** (`https://s.ahliweb.com/`);
 every deploying organisation sets its own identity through environment variables.
 
-**Status:** latest release `v1.5.8` (see [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md)). A release tag is not proof of
+**Status:** latest release `v1.5.9` (see [VERSION](VERSION) and [CHANGELOG.md](CHANGELOG.md)). A release tag is not proof of
 what runs in a given deployment. Upgrading an existing database needs the SQL patches listed in the CHANGELOG "Upgrade steps"
-applied **before** the code (for v1.5.8: the IAM unit-scope patch, the API-key rate-limit patch and, last, the single-user RLS
-patch; do not use the `v1.5.7` copy of that patch). Fresh installs need no patch.
+applied **before** the code (v1.5.9 has no database patch; from v1.5.4 or older to v1.5.8/v1.5.9: the IAM unit-scope patch, the
+API-key rate-limit patch and, last, the single-user RLS patch; do not use the `v1.5.7` copy of that patch). Fresh installs need no patch.
 
 **Contributing / AI agents:** [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) · **Security:** [SECURITY.md](SECURITY.md)
 
@@ -44,7 +44,7 @@ patch; do not use the `v1.5.7` copy of that patch). Fresh installs need no patch
 - Single modular monolith; direct GET redirect path without blocking external calls. No mandatory Redis, Node server,
   Supervisor, Docker or SSH on **production**.
 - Never put `.env`, application source, vendor or storage in the public webroot.
-- The public prefix `/buka/*` must co-exist with the parent website; reverse proxy, document root, rewrite and Livewire
+- The base path (`/` by default; a subdirectory such as `/buka` when installed beside an existing website) must co-exist with the parent website; reverse proxy, document root, rewrite and Livewire
   update paths are **host prerequisites**, not assumptions.
 
 ## Quick start (development / evaluation)
@@ -73,7 +73,7 @@ Configuration is entirely environment-driven; see [.env.example](.env.example). 
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `APP_URL` | Public base URL including the prefix (must be https in production) | `https://s.ahliweb.com/buka` (example) |
+| `APP_URL` | Public base URL; its path is the base path the app serves under (`https://s.ahliweb.com` = domain root, `https://example.org/buka` = subdirectory). Must be https in production | `https://s.ahliweb.com` (example) |
 | `BRAND_ORG_NAME`, `BRAND_ORG_SHORT` | Organisation name shown in the UI, QR and documents | `AhliWeb` |
 | `BRAND_ROOT_UNIT_CODE` | Code of the root organisational unit | `AHLIWEB` |
 | `BRAND_LOGO_PATH`, `BRAND_LOGO_URL` | Logo file and its public URL | the AhliWeb logo |
@@ -81,7 +81,7 @@ Configuration is entirely environment-driven; see [.env.example](.env.example). 
 | `TRUSTED_PROXIES` | Proxies whose forwarding headers are believed | **none** |
 | `ANALYTICS_RAW_EVENTS_ENABLED` | Per-visitor telemetry | **off** |
 
-The public path prefix is fixed to `/buka/*` (see ADR-0001).
+The base path comes from the path of `APP_URL`. `https://s.ahliweb.com` serves the app at the domain root (the default: `/`, `/<slug>`, `/admin`, `/api/v1/...`). A subdirectory install, for example `https://example.org/buka`, sets `APP_URL` with that path, and the app then serves all its routes under that prefix (`/buka/`, `/buka/<slug>`, `/buka/admin`). Top-level route names are reserved slugs at root. See ADR-0001 for the subdirectory topology.
 
 ## Governance: 18 steps, two mandatory gates
 
@@ -97,10 +97,10 @@ approval by the deploying organisation.
 
 These slugs are **illustrative only**:
 
-- `/buka/promo` -> service promotion landing page.
-- `/buka/survei` -> customer survey form.
-- `/buka/katalog` -> public product catalogue.
-- `/buka/materi-pelatihan` -> public training material.
+- `/promo` -> service promotion landing page.
+- `/survei` -> customer survey form.
+- `/katalog` -> public product catalogue.
+- `/materi-pelatihan` -> public training material.
 
 ## System boundaries
 

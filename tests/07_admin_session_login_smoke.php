@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Http\Kernel;
 use App\Support\GovCaptcha;
@@ -31,25 +32,25 @@ $email = 'owner@ahliweb.com';
 $pw = 'OwnerAhliweb#2026!';
 
 // Login page renders a real POST form
-$page = Kernel::handle('GET', '/buka/admin/login');
+$page = Kernel::handle('GET', (Branding::basePath() . '/admin/login'));
 TestAssert::same(200, $page['status'], 'GET login page 200');
-TestAssert::contains('method="POST" action="/buka/admin/login"', $page['body'], 'Login page has POST form');
+TestAssert::contains(('method="POST" action="' . Branding::basePath() . '/admin/login"'), $page['body'], 'Login page has POST form');
 TestAssert::contains('name="totp"', $page['body'], 'Login page requires TOTP');
 
 // Bad credentials -> uniform 401, no cookie
-$bad = Kernel::handle('POST', '/buka/admin/login', [], [], array_merge($captcha(), ['email' => $email, 'password' => 'wrong-password-123', 'totp' => '000000']));
+$bad = Kernel::handle('POST', (Branding::basePath() . '/admin/login'), [], [], array_merge($captcha(), ['email' => $email, 'password' => 'wrong-password-123', 'totp' => '000000']));
 TestAssert::same(401, $bad['status'], 'Wrong password rejected');
 TestAssert::true(!isset($bad['headers']['Set-Cookie']), 'No cookie on failed login');
 
 // Wrong TOTP
-$badMfa = Kernel::handle('POST', '/buka/admin/login', [], [], array_merge($captcha(), ['email' => $email, 'password' => $pw, 'totp' => '000000']));
+$badMfa = Kernel::handle('POST', (Branding::basePath() . '/admin/login'), [], [], array_merge($captcha(), ['email' => $email, 'password' => $pw, 'totp' => '000000']));
 TestAssert::same(401, $badMfa['status'], 'Wrong TOTP rejected');
 
 // Good login
-$ok = Kernel::handle('POST', '/buka/admin/login', [], [], array_merge($captcha(), ['email' => $email, 'password' => $pw, 'totp' => Totp::codeAt($secret, time())]));
+$ok = Kernel::handle('POST', (Branding::basePath() . '/admin/login'), [], [], array_merge($captcha(), ['email' => $email, 'password' => $pw, 'totp' => Totp::codeAt($secret, time())]));
 TestAssert::same(303, $ok['status'], 'Valid login redirects 303');
 $cookie = $ok['headers']['Set-Cookie'] ?? '';
-foreach (['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/buka'] as $attr) {
+foreach (['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=' . (Branding::basePath() === '' ? '/' : Branding::basePath())] as $attr) {
     TestAssert::contains($attr, $cookie, "Session cookie has {$attr}");
 }
 preg_match('/aw_session=([a-f0-9]{48})/', $cookie, $m);
@@ -57,31 +58,31 @@ TestAssert::true(isset($m[1]), 'Session id is 48 hex chars');
 $cookieHdr = ['Cookie' => 'aw_session=' . $m[1]];
 
 // Session grants dashboard with authorized menu
-$dash = Kernel::handle('GET', '/buka/admin', $cookieHdr);
+$dash = Kernel::handle('GET', (Branding::basePath() . '/admin'), $cookieHdr);
 TestAssert::same(200, $dash['status'], 'Dashboard with session 200');
-TestAssert::contains('/buka/admin/links', $dash['body'], 'Dashboard lists authorized navigation');
-TestAssert::contains('/buka/admin/logout', $dash['body'], 'Dashboard has logout');
+TestAssert::contains((Branding::basePath() . '/admin/links'), $dash['body'], 'Dashboard lists authorized navigation');
+TestAssert::contains((Branding::basePath() . '/admin/logout'), $dash['body'], 'Dashboard has logout');
 
 // Browser without session is redirected to login; API client gets 401 problem
-$redir = Kernel::handle('GET', '/buka/admin', ['Accept' => 'text/html']);
+$redir = Kernel::handle('GET', (Branding::basePath() . '/admin'), ['Accept' => 'text/html']);
 TestAssert::same(302, $redir['status'], 'HTML client redirected to login');
-$anon = Kernel::handle('GET', '/buka/admin');
+$anon = Kernel::handle('GET', (Branding::basePath() . '/admin'));
 TestAssert::same(401, $anon['status'], 'Anonymous gets 401');
 
 // Forged cookie rejected
-$forged = Kernel::handle('GET', '/buka/admin', ['Cookie' => 'aw_session=' . str_repeat('a', 48)]);
+$forged = Kernel::handle('GET', (Branding::basePath() . '/admin'), ['Cookie' => 'aw_session=' . str_repeat('a', 48)]);
 TestAssert::same(401, $forged['status'], 'Forged session rejected');
 
 // Logout revokes server-side
-$out = Kernel::handle('POST', '/buka/admin/logout', $cookieHdr);
+$out = Kernel::handle('POST', (Branding::basePath() . '/admin/logout'), $cookieHdr);
 TestAssert::same(303, $out['status'], 'Logout redirects');
-$after = Kernel::handle('GET', '/buka/admin', $cookieHdr);
+$after = Kernel::handle('GET', (Branding::basePath() . '/admin'), $cookieHdr);
 TestAssert::same(401, $after['status'], 'Revoked session rejected');
 
 // Production must ignore X-Actor-Id
 putenv('APP_ENV=production');
-$spoof = Kernel::handle('GET', '/buka/admin', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
-$apiSpoof = Kernel::handle('POST', '/buka/livewire/update', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+$spoof = Kernel::handle('GET', (Branding::basePath() . '/admin'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+$apiSpoof = Kernel::handle('POST', (Branding::basePath() . '/livewire/update'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
 putenv('APP_ENV=testing');
 TestAssert::same(401, $spoof['status'], 'Production ignores X-Actor-Id on admin');
 TestAssert::same(401, $apiSpoof['status'], 'Production ignores X-Actor-Id on livewire/API');

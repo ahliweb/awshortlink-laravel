@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Links\LinkOwnership;
 use App\Http\Kernel;
@@ -83,10 +84,10 @@ $doAssign($roleOwner, 'platform_owner', true);
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 
 // ---------------------------------------------------------------------------------------------------------
-// 1. Fixtures: two published links by two staff users; reports via the public /buka/laporan flow
+// 1. Fixtures: two published links by two staff users; reports via the public <base>/laporan flow
 // ---------------------------------------------------------------------------------------------------------
 $create = static function (string $actor, string $slug) use ($html): void {
-    $r = Kernel::handle('POST', '/buka/admin/links/create', $html($actor), [], [
+    $r = Kernel::handle('POST', (Branding::basePath() . '/admin/links/create'), $html($actor), [], [
         'title' => 'Judul ' . $slug,
         'destination_url' => 'https://ahliweb.com/' . $slug,
         'slug_mode' => 'manual',
@@ -101,7 +102,7 @@ $create($userA, 'tautan-laporan-a');
 $create($userB, 'tautan-laporan-b');
 
 $report = static function (string $slug, string $category, string $desc, ?string $contact = null): void {
-    $r = Kernel::handle('POST', '/buka/laporan', ['Accept' => 'application/json'], [], [
+    $r = Kernel::handle('POST', (Branding::basePath() . '/laporan'), ['Accept' => 'application/json'], [], [
         'slug_reported' => $slug,
         'category' => $category,
         'description' => $desc,
@@ -132,11 +133,11 @@ $repN = $repRow('ISI-LAPORAN-NULLINK');
 TestAssert::true($repA['link_id'] !== null && $repB['link_id'] !== null, 'Reports on real links carry link_id');
 TestAssert::same(null, $repN['link_id'], 'Report on unknown slug has NULL link_id');
 
-$list = static fn (string $actor, array $q = []): string => (string) Kernel::handle('GET', '/buka/admin/reports', $html($actor), $q)['body'];
+$list = static fn (string $actor, array $q = []): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/reports'), $html($actor), $q)['body'];
 $kpiOpen = static function (string $body): int {
     return preg_match('/color:var\(--danger-700\)">(\d+)<\/div>/', $body, $m) === 1 ? (int) $m[1] : -1;
 };
-$triageFormOf = static fn (string $body): bool => str_contains($body, 'action="/buka/admin/reports/triage"');
+$triageFormOf = static fn (string $body): bool => str_contains($body, ('action="' . Branding::basePath() . '/admin/reports/triage"'));
 $markers = ['ISI-LAPORAN-ALPHA', 'ISI-LAPORAN-BRAVO', 'ISI-LAPORAN-CHARLIE', 'ISI-LAPORAN-NULLINK'];
 $seen = static function (string $body) use ($markers): array {
     return array_values(array_filter($markers, static fn (string $m): bool => str_contains($body, $m)));
@@ -199,7 +200,7 @@ TestAssert::true(!LinkOwnership::resolveOwnerAccount($approver), 'Approver is a 
 // ---------------------------------------------------------------------------------------------------------
 // 4. Dashboard open-report count and banner use the same scope
 // ---------------------------------------------------------------------------------------------------------
-$dash = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin', $html($actor))['body'];
+$dash = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin'), $html($actor))['body'];
 $banner = 'Laporan Tautan Masuk (Deadlink / Penyalahgunaan)';
 TestAssert::contains('Terdapat 1 ' . $banner, $dash($userA), 'Dashboard banner for A counts own-link reports only');
 TestAssert::contains('Terdapat 2 ' . $banner, $dash($userB), 'Dashboard banner for B counts own-link reports only');
@@ -211,7 +212,7 @@ TestAssert::contains('Triase Laporan Sekarang', $dash($userA), 'Banner text is u
 // ---------------------------------------------------------------------------------------------------------
 // 5. Triage POST: refused for non-reviewers (own report included), nothing changes, no audit
 // ---------------------------------------------------------------------------------------------------------
-$post = static fn (string $actor, array $body): array => Kernel::handle('POST', '/buka/admin/reports/triage', $html($actor), [], $body);
+$post = static fn (string $actor, array $body): array => Kernel::handle('POST', (Branding::basePath() . '/admin/reports/triage'), $html($actor), [], $body);
 $triageAudit = static function (string $actor) use ($mig): int {
     $st = $mig->prepare("SELECT count(*) FROM shortlink.link_audit_events WHERE actor_id = :a AND action LIKE 'abuse_reports.triage%'");
     $st->execute([':a' => $actor]);
@@ -229,7 +230,7 @@ foreach ([[$userA, $repA['id'], 'suspend', 'own report'], [$userA, $repB['id'], 
     $r = $post($actor, ['report_id' => $rid, 'action' => $act, 'resolution_notes' => 'coba']);
     $loc = urldecode((string) ($r['headers']['Location'] ?? ''));
     TestAssert::same(302, $r['status'], "Non-reviewer triage of {$label} redirects");
-    TestAssert::contains('/buka/admin/reports?err=', $loc, "Non-reviewer triage of {$label} is refused with an error banner");
+    TestAssert::contains((Branding::basePath() . '/admin/reports?err='), $loc, "Non-reviewer triage of {$label} is refused with an error banner");
     TestAssert::true(!str_contains($loc, 'msg=triaged'), "Non-reviewer triage of {$label} does not report success");
 }
 TestAssert::same('open', $repRow('ISI-LAPORAN-ALPHA')['status'], 'Report A unchanged after refused triage by creator A');
@@ -239,7 +240,7 @@ TestAssert::same(null, $repRow('ISI-LAPORAN-ALPHA')['resolved_by'], 'No resolver
 TestAssert::same($linkA0, $linkState('tautan-laporan-a'), 'Link A untouched by refused triage');
 TestAssert::same($linkB0, $linkState('tautan-laporan-b'), 'Link B untouched by refused triage');
 TestAssert::same(0, $triageAudit($userA) + $triageAudit($userB), 'No mutation audit for refused triage');
-$bannerPage = (string) Kernel::handle('GET', '/buka/admin/reports', $html($userA), ['err' => 'Anda tidak berwenang melakukan triase laporan.'])['body'];
+$bannerPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/reports'), $html($userA), ['err' => 'Anda tidak berwenang melakukan triase laporan.'])['body'];
 TestAssert::contains('Kendala triase laporan', $bannerPage, 'Refusal is rendered as an error banner');
 
 // ---------------------------------------------------------------------------------------------------------

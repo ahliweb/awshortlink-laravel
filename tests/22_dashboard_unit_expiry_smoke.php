@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Links\LinkCreationUnit;
@@ -103,7 +104,7 @@ $linkRow = static function (string $slug) use ($mig): array {
     return $row;
 };
 $rowFor = static function (string $page, string $slug): string {
-    $pos = strpos($page, '/buka/' . $slug . '<');
+    $pos = strpos($page, (Branding::basePath() . '/') . $slug . '<');
     if ($pos === false) {
         return '';
     }
@@ -115,7 +116,7 @@ const FIX_LOW = 'https://ahliweb.com/';
 const FIX_MEDIUM = 'https://portal.example.go.id/';
 
 $create = static function (string $actor, string $slug, string $hostPrefix, array $extra = []) use ($post): array {
-    return $post($actor, '/buka/admin/links/create', $extra + [
+    return $post($actor, (Branding::basePath() . '/admin/links/create'), $extra + [
         'title' => 'Judul ' . $slug,
         'destination_url' => $hostPrefix . $slug,
         'slug_mode' => 'manual',
@@ -133,7 +134,7 @@ $createOk = static function (string $actor, string $slug, string $hostPrefix, ar
 // ---------------------------------------------------------------------------------------------------------
 // B. Settings > Kesehatan: no literal "%%"
 // ---------------------------------------------------------------------------------------------------------
-$health = (string) $get($owner, '/buka/admin/settings', ['tab' => 'health'])['body'];
+$health = (string) $get($owner, (Branding::basePath() . '/admin/settings'), ['tab' => 'health'])['body'];
 // TST-DASH-001 (issue #87): the tab no longer prints a fixed "100% Parameter Aman"; values come from the live posture.
 TestAssert::contains('Status Postur Sistem', $health, 'Kesehatan tab renders');
 TestAssert::true(!str_contains($health, '%%'), 'Kesehatan tab never prints a doubled percent sign');
@@ -169,31 +170,31 @@ $topSection = static function (string $page): string {
     return $pos === false ? '' : substr($page, $pos, 6000);
 };
 
-$dOwner = (string) $get($owner, '/buka/admin')['body'];
+$dOwner = (string) $get($owner, (Branding::basePath() . '/admin'))['body'];
 TestAssert::same(4, $card($dOwner, 'Antrean Persetujuan (SoD)'), 'Owner dashboard: approval queue shows all 4 pending proposals');
 TestAssert::same(3, $card($dOwner, 'Tautan Publik Aktif'), 'Owner dashboard: 3 active public links');
 TestAssert::same(23, $todayClicks($dOwner), 'Owner dashboard: today trend point is the sum of all links (11+7+5)');
 $top = $topSection($dOwner);
 TestAssert::true(str_contains($top, 'fix-own-ok') && str_contains($top, 'fix-a-ok') && str_contains($top, 'fix-b-ok'), 'Owner dashboard: top links lists every link');
 // The queue card agrees with the approvals screen it links to
-$queueOwner = (string) $get($owner, '/buka/admin/approvals', ['tab' => 'pending'])['body'];
+$queueOwner = (string) $get($owner, (Branding::basePath() . '/admin/approvals'), ['tab' => 'pending'])['body'];
 foreach (['fix-own-pend', 'fix-a-pend1', 'fix-a-pend2', 'fix-b-pend'] as $slug) {
     TestAssert::true(str_contains($queueOwner, $slug), "Approvals screen lists {$slug} (same 4 items the dashboard counts)");
 }
 
-$dAdmin = (string) $get($admin, '/buka/admin')['body'];
+$dAdmin = (string) $get($admin, (Branding::basePath() . '/admin'))['body'];
 TestAssert::same(4, $card($dAdmin, 'Antrean Persetujuan (SoD)'), 'org_admin dashboard: approval queue shows all 4');
 TestAssert::same(23, $todayClicks($dAdmin), 'org_admin dashboard: trend covers every link');
 
-$dA = (string) $get($rootA, '/buka/admin')['body'];
+$dA = (string) $get($rootA, (Branding::basePath() . '/admin'))['body'];
 TestAssert::same(2, $card($dA, 'Antrean Persetujuan (SoD)'), 'Staff A dashboard: approval queue counts only own 2 pending items');
 TestAssert::same(1, $card($dA, 'Tautan Publik Aktif'), 'Staff A dashboard: 1 own active link');
 TestAssert::same(7, $todayClicks($dA), 'Staff A dashboard: trend counts only own clicks');
 $topA = $topSection($dA);
 TestAssert::true(str_contains($topA, 'fix-a-ok') && !str_contains($topA, 'fix-own-ok') && !str_contains($topA, 'fix-b-ok'), 'Staff A dashboard: top links only own');
-TestAssert::true(!str_contains($dA, '/buka/fix-b-ok') && !str_contains($dA, '/buka/fix-own-ok'), 'Staff A dashboard: no foreign slug anywhere on the page');
+TestAssert::true(!str_contains($dA, (Branding::basePath() . '/fix-b-ok')) && !str_contains($dA, (Branding::basePath() . '/fix-own-ok')), 'Staff A dashboard: no foreign slug anywhere on the page');
 
-$dB = (string) $get($rootB, '/buka/admin')['body'];
+$dB = (string) $get($rootB, (Branding::basePath() . '/admin'))['body'];
 TestAssert::same(1, $card($dB, 'Antrean Persetujuan (SoD)'), 'Staff B dashboard: approval queue counts only own pending item');
 TestAssert::same(5, $todayClicks($dB), 'Staff B dashboard: trend counts only own clicks');
 
@@ -238,46 +239,46 @@ $createOk($rootA, 'fix-root-unit', FIX_LOW);
 TestAssert::same($root, (string) $linkRow('fix-root-unit')['unit_id'], 'Root-assigned unit_admin links stay in the root unit');
 
 // Two-unit staff: selector offered, deterministic default, explicit choice
-$formMulti = (string) $get($multiStaff, '/buka/admin/links/create')['body'];
+$formMulti = (string) $get($multiStaff, (Branding::basePath() . '/admin/links/create'))['body'];
 TestAssert::contains('name="unit_id"', $formMulti, 'Two-unit staff see the unit selector');
 TestAssert::contains('value="' . $unitKum . '"', $formMulti, 'Selector offers Cabang Timur');
 TestAssert::true(!str_contains($formMulti, 'value="' . Migrator::UNIT_BRANCH_SOUTH . '"'), 'Selector offers only units in scope');
-TestAssert::true(!str_contains((string) $get($madStaff, '/buka/admin/links/create')['body'], 'name="unit_id"'), 'Single-unit staff see no selector');
-TestAssert::true(!str_contains((string) $get($owner, '/buka/admin/links/create')['body'], 'name="unit_id"'), 'Owner sees no selector');
+TestAssert::true(!str_contains((string) $get($madStaff, (Branding::basePath() . '/admin/links/create'))['body'], 'name="unit_id"'), 'Single-unit staff see no selector');
+TestAssert::true(!str_contains((string) $get($owner, (Branding::basePath() . '/admin/links/create'))['body'], 'name="unit_id"'), 'Owner sees no selector');
 $createOk($multiStaff, 'fix-multi-default', FIX_LOW);
 TestAssert::same($unitMad, (string) $linkRow('fix-multi-default')['unit_id'], 'Two-unit staff default: smallest unit id');
 $createOk($multiStaff, 'fix-multi-kum', FIX_LOW, ['unit_id' => $unitKum]);
 TestAssert::same($unitKum, (string) $linkRow('fix-multi-kum')['unit_id'], 'Two-unit staff explicit choice honoured');
 
 // The link works end to end for its creator and stays invisible to other units
-$list = static fn (string $actor): string => (string) $get($actor, '/buka/admin/links')['body'];
+$list = static fn (string $actor): string => (string) $get($actor, (Branding::basePath() . '/admin/links'))['body'];
 TestAssert::contains('fix-mad-low', $list($madStaff), 'Creator lists the Cabang Utara link');
 TestAssert::true(!str_contains($list($kumStaff), 'fix-mad-low'), 'Cabang Timur staff do not list the Cabang Utara link');
 TestAssert::contains('fix-mad-low', $list($owner), 'Owner lists the Cabang Utara link');
 TestAssert::contains('fix-mad-low', $list($admin), 'org_admin lists the Cabang Utara link');
-$qrPath = '/buka/admin/links/' . $mad['id'] . '/qr';
-$anPath = '/buka/admin/links/' . $mad['id'] . '/analytics';
+$qrPath = (Branding::basePath() . '/admin/links/') . $mad['id'] . '/qr';
+$anPath = (Branding::basePath() . '/admin/links/') . $mad['id'] . '/analytics';
 TestAssert::same(200, $get($madStaff, $qrPath)['status'], 'Creator opens the QR of the Cabang Utara link');
 TestAssert::same(200, $get($madStaff, $anPath)['status'], 'Creator opens the analytics of the Cabang Utara link');
 TestAssert::same(404, $get($kumStaff, $qrPath)['status'], 'Cabang Timur staff get 404 for the Cabang Utara QR');
 TestAssert::same(404, $get($kumStaff, $anPath)['status'], 'Cabang Timur staff get 404 for the Cabang Utara analytics');
 TestAssert::same(200, $get($owner, $qrPath)['status'], 'Owner opens the QR of the Cabang Utara link');
-$r = $post($madStaff, '/buka/admin/links/edit', ['link_id' => $mad['id'], 'title' => 'Diubah Cabang Utara', 'destination_url' => '', 'slug' => '']);
+$r = $post($madStaff, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $mad['id'], 'title' => 'Diubah Cabang Utara', 'destination_url' => '', 'slug' => '']);
 TestAssert::contains('msg=updated', $loc($r), 'Creator edits the Cabang Utara link: ' . $loc($r));
 TestAssert::same('Diubah Cabang Utara', (string) $linkRow('fix-mad-low')['title'], 'Edit saved');
-$r = $post($kumStaff, '/buka/admin/links/edit', ['link_id' => $mad['id'], 'title' => 'Bobol', 'destination_url' => '', 'slug' => '']);
+$r = $post($kumStaff, (Branding::basePath() . '/admin/links/edit'), ['link_id' => $mad['id'], 'title' => 'Bobol', 'destination_url' => '', 'slug' => '']);
 TestAssert::contains('msg=err', $loc($r), 'Cabang Timur staff cannot edit the Cabang Utara link');
 TestAssert::same('Diubah Cabang Utara', (string) $linkRow('fix-mad-low')['title'], 'Refused foreign edit changed nothing');
 
 // Approval queue: the owner sees and approves the unit's pending proposal
-$queue = (string) $get($owner, '/buka/admin/approvals', ['tab' => 'pending'])['body'];
+$queue = (string) $get($owner, (Branding::basePath() . '/admin/approvals'), ['tab' => 'pending'])['body'];
 TestAssert::contains('fix-mad-pend', $queue, 'Owner sees the Cabang Utara proposal in the queue');
-$r = $post($owner, '/buka/admin/approvals/approve', ['link_id' => $madPend['id']]);
+$r = $post($owner, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $madPend['id']]);
 TestAssert::true(!str_contains($loc($r), 'err'), 'Owner approves the Cabang Utara proposal: ' . $loc($r));
 TestAssert::same('active', (string) $linkRow('fix-mad-pend')['status'], 'Approved Cabang Utara link is active');
 
 // The public resolver serves it
-$resolved = Kernel::handle('GET', '/buka/fix-mad-low', ['Accept' => 'text/html']);
+$resolved = Kernel::handle('GET', (Branding::basePath() . '/fix-mad-low'), ['Accept' => 'text/html']);
 TestAssert::same(302, $resolved['status'], 'Public resolver redirects the Cabang Utara link');
 
 // Database layer: runtime role confined to its own unit (no BYPASSRLS, no context widening)
@@ -290,9 +291,9 @@ TestAssert::same(['fix-mad-low', 'fix-mad-pend'], $visible($madStaff, [$unitMad]
 TestAssert::same([], $visible($kumStaff, [$unitKum]), 'RLS: Cabang Timur context sees none of them');
 
 // Dashboard of unit staff in a non-root unit works and is scoped (A + C together)
-$dMad = (string) $get($madStaff, '/buka/admin')['body'];
+$dMad = (string) $get($madStaff, (Branding::basePath() . '/admin'))['body'];
 TestAssert::same(2, $card($dMad, 'Tautan Publik Aktif'), 'Cabang Utara staff dashboard: own 2 active links (one was approved above)');
-TestAssert::true(!str_contains($dMad, '/buka/fix-a-ok') && !str_contains($dMad, '/buka/fix-own-ok'), 'Cabang Utara staff dashboard: no foreign slug');
+TestAssert::true(!str_contains($dMad, (Branding::basePath() . '/fix-a-ok')) && !str_contains($dMad, (Branding::basePath() . '/fix-own-ok')), 'Cabang Utara staff dashboard: no foreign slug');
 
 // ---------------------------------------------------------------------------------------------------------
 // D. Expired links are not shown as "Aktif"
@@ -303,7 +304,7 @@ $createOk($owner, 'fix-exp-future', FIX_LOW, ['expires_on' => (new DateTimeImmut
 $goneId = (string) $linkRow('fix-exp-gone')['id'];
 $mig->prepare("UPDATE shortlink.links SET published_at = now() - interval '10 days', expires_at = now() - interval '2 hours' WHERE id = :id")->execute([':id' => $goneId]);
 
-$adminList = (string) $get($owner, '/buka/admin/links', ['q' => 'fix-exp'])['body'];
+$adminList = (string) $get($owner, (Branding::basePath() . '/admin/links'), ['q' => 'fix-exp'])['body'];
 $goneRow = $rowFor($adminList, 'fix-exp-gone');
 TestAssert::true($goneRow !== '', 'Expired link row found in the admin list');
 TestAssert::contains('Kedaluwarsa', $goneRow, 'Expired link is labelled Kedaluwarsa in the list');
@@ -313,19 +314,19 @@ TestAssert::contains('badge-success">Aktif<', $rowFor($adminList, 'fix-exp-futur
 $stored = $mig->prepare('SELECT status FROM shortlink.links WHERE id = :id');
 $stored->execute([':id' => $goneId]);
 TestAssert::same('active', (string) $stored->fetchColumn(), 'Stored status is untouched (display only)');
-TestAssert::same(410, Kernel::handle('GET', '/buka/fix-exp-gone', ['Accept' => 'text/html'])['status'], 'The public resolver already answers 410 Gone');
+TestAssert::same(410, Kernel::handle('GET', (Branding::basePath() . '/fix-exp-gone'), ['Accept' => 'text/html'])['status'], 'The public resolver already answers 410 Gone');
 
-$fExp = (string) $get($owner, '/buka/admin/links', ['status' => 'expired'])['body'];
-TestAssert::true(str_contains($fExp, '/buka/fix-exp-gone<') && !str_contains($fExp, '/buka/fix-exp-live<') && !str_contains($fExp, '/buka/fix-exp-future<'), 'Status filter "Kedaluwarsa" lists only the expired link');
-$fAct = (string) $get($owner, '/buka/admin/links', ['status' => 'active', 'q' => 'fix-exp'])['body'];
-TestAssert::true(!str_contains($fAct, '/buka/fix-exp-gone<') && str_contains($fAct, '/buka/fix-exp-live<'), 'Status filter "Aktif" excludes the expired link');
+$fExp = (string) $get($owner, (Branding::basePath() . '/admin/links'), ['status' => 'expired'])['body'];
+TestAssert::true(str_contains($fExp, (Branding::basePath() . '/fix-exp-gone<')) && !str_contains($fExp, (Branding::basePath() . '/fix-exp-live<')) && !str_contains($fExp, (Branding::basePath() . '/fix-exp-future<')), 'Status filter "Kedaluwarsa" lists only the expired link');
+$fAct = (string) $get($owner, (Branding::basePath() . '/admin/links'), ['status' => 'active', 'q' => 'fix-exp'])['body'];
+TestAssert::true(!str_contains($fAct, (Branding::basePath() . '/fix-exp-gone<')) && str_contains($fAct, (Branding::basePath() . '/fix-exp-live<')), 'Status filter "Aktif" excludes the expired link');
 
-$qrPage = (string) $get($owner, '/buka/admin/links/' . $goneId . '/qr')['body'];
+$qrPage = (string) $get($owner, (Branding::basePath() . '/admin/links/') . $goneId . '/qr')['body'];
 TestAssert::contains('Kedaluwarsa', $qrPage, 'QR screen shows Kedaluwarsa');
 TestAssert::true(!str_contains($qrPage, 'Aktif &amp; Terbit'), 'QR screen no longer claims Aktif & Terbit');
-$anPage = (string) $get($owner, '/buka/admin/links/' . $goneId . '/analytics')['body'];
+$anPage = (string) $get($owner, (Branding::basePath() . '/admin/links/') . $goneId . '/analytics')['body'];
 TestAssert::contains('Kedaluwarsa', $anPage, 'Analytics screen shows Kedaluwarsa');
-$apprActive = (string) $get($owner, '/buka/admin/approvals', ['tab' => 'active', 'q' => 'fix-exp'])['body'];
+$apprActive = (string) $get($owner, (Branding::basePath() . '/admin/approvals'), ['tab' => 'active', 'q' => 'fix-exp'])['body'];
 TestAssert::contains('Kedaluwarsa', $rowFor($apprActive, 'fix-exp-gone'), 'Approvals "Tautan Aktif" tab labels the expired link');
 TestAssert::contains('badge-success">Aktif<', $rowFor($apprActive, 'fix-exp-live'), 'Approvals tab keeps Aktif for a live link');
 

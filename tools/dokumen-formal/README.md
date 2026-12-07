@@ -14,7 +14,7 @@ Tiap rilis aplikasi yang mengubah layar, menu, alur, hak akses, atau aturan data
 | `tangkap-layar.mjs` | Skrip Playwright (Bun): login lewat formulir sungguhan, mengambil setiap layar, menulis `docs/screenshots/manifest.json`. |
 | `migrasi.php` | Memigrasikan skema dan mengosongkan data pada database `*_capture`. Menolak database lain. |
 | `siapkan-data.php` | Mengisi data sintetis lewat jalur aplikasi (Kernel) dan SQL untuk statistik/log kunjungan. Menolak database lain. |
-| `router.php` | Router `php -S` yang meneruskan semua permintaan ke `public/index.php` (setara aturan rewrite `/buka/*`). |
+| `router.php` | Router `php -S` yang meneruskan semua permintaan ke `public/index.php` (setara aturan rewrite untuk base path aplikasi). |
 
 ## Prasyarat
 
@@ -66,7 +66,7 @@ berasal dari mesin non-produksi.
     {
       "id": "UI-004-create-link",
       "berkas": "UI-004-create-link.png",
-      "rute": "/buka/admin/links/create",
+      "rute": "/admin/links/create",
       "viewport": { "lebar": 1920, "tinggi": 1080, "skala_piksel": 1 },
       "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
       "deskripsi": "Apa yang tampak di layar, bahasa Indonesia ringkas",
@@ -172,9 +172,9 @@ lain tampilan dapat sedikit berbeda), dan akses internet ke layanan suara **hany
 
 Render final v1.5.6 (2026-12-06): 26.141 frame, 14:31, 1920x1080, 263 MB, 436 segmen dengan 3 pekerja dalam 1.205 detik (sekitar 20 menit, tanpa blur gerak); kenyaringan -16,0 LUFS, puncak -1,5 dBTP. `--blur-gerak 3` kira-kira menggandakan waktu render.
 
-Pemutar `docs/video-operasional.html` memuat video versi berjalan lewat URL relatif di `/buka/docs/`, navigasi bab,
+Pemutar `docs/video-operasional.html` memuat video versi berjalan lewat URL relatif di `/docs/`, navigasi bab,
 transkrip lengkap, dan teks terjemahan yang dipasang dari data tertanam (tidak bergantung pada rute berkas `.vtt`).
-Rute `/buka/docs/*` hanya menyajikan halaman HTML ini secara publik; berkas MP4 dan VTT di sebelahnya baru dapat
+Rute `/docs/*` hanya menyajikan halaman HTML ini secara publik; berkas MP4 dan VTT di sebelahnya baru dapat
 dimuat setelah rute mengizinkannya (lihat catatan rilis).
 
 ### Label dan kredit

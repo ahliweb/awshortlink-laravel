@@ -107,7 +107,7 @@ Every screen must have a planned API source and permission before Gate 9 (tracea
 | UI-006 | Analitik (`#/analytics`) | Valid vs bot vs total; data completeness; "Cara membaca angka ini"; channel bars with < 10 suppression; export dialog explains CSV escaping | `getLinkAnalytics`; aggregate across links **GAP**; export **GAP** | analytics.view, analytics.export | #17 #28 #33 |
 | UI-007 | Antrean Tinjauan (`#/review`) — P1 | Master/detail; before → after host diff; risk rationale; checklist gates "Setujui"; self-approval banner | `approveLink`; reject/request-changes **GAP**; queue list **GAP** | links.approve | #27 |
 | UI-008 | Masuk + MFA (`#/login`, `/mfa`, `/locked`) | No self-registration; generic credential error; 6-digit OTP with paste/one-time-code; lockout page | Laravel/Filament auth (not REST) | — | #11 |
-| UI-009 | Publik & galat (`#/p/landing`, `/404`, `/410`, `/503`, `/report`, `/privacy`) | Trust message "pastikan alamat diawali …/buka/"; directory shows destination host; 404/410/503 with no auto-redirect; misuse report (P1) | Resolver (non-REST); public directory **GAP**; report **GAP** (#34) | public | #14 #20 #34 |
+| UI-009 | Publik & galat (`#/p/landing`, `/404`, `/410`, `/503`, `/report`, `/privacy`) | Trust message "pastikan alamat diawali …/"; directory shows destination host; 404/410/503 with no auto-redirect; misuse report (P1) | Resolver (non-REST); public directory **GAP**; report **GAP** (#34) | public | #14 #20 #34 |
 | UI-010 | Status Hosting (`#/system`) | Checks show "Belum diverifikasi" honestly; build SHA/artifact checksum; no secrets | health endpoint **GAP** | system.health | #1 #38 #43 |
 | UI-011 | Pengguna (`#/users/{id}`) | List + side panel; MFA column; revoke sessions; suspend with typed name; **last owner** protection | `listManagedUsers`, `inviteUser`; disable/revoke-sessions **GAP** | users.read, users.invite, users.disable | #39 |
 | UI-012 | Peran (`#/roles`) | Protected vs custom draft roles; members/version; invariant note | `listManagedRoles`, `createManagedRole` | roles.read, roles.create | #40 |
@@ -153,7 +153,7 @@ Skip link; `/` focuses global search; Esc closes drawer/dialog; focus moves to t
 | Brand/semantic tokens | Panel `->colors([...])` with `Color::hex('#0f766e')` etc.; custom theme CSS compiled at build time (no runtime CDN) |
 | Sidebar groups | `NavigationGroup` per group; items visible via `canAccess()` **and** policies (visibility is cosmetic) |
 | Tables UI-002/011/015 | `Table` with `TextColumn`, `BadgeColumn`/`->badge()`, `SelectFilter`, `->searchable()`, stacked-on-mobile layout |
-| Forms UI-003 | `Section` components with `->description()`; `TextInput::make('slug')->prefix('…/buka/')`, live validation via `->live(onBlur: true)` calling the server-side policy service |
+| Forms UI-003 | `Section` components with `->description()`; `TextInput::make('slug')->prefix('…/')`, live validation via `->live(onBlur: true)` calling the server-side policy service |
 | Detail UI-004 | Resource `ViewRecord` + infolist + relation managers (versions, audit) |
 | Dialogs | Actions with `->requiresConfirmation()`, `->form([...reason...])`, custom typed-confirm field |
 | Stats UI-001/006 | `StatsOverviewWidget` + chart widget (data table fallback must be added for a11y) |

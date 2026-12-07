@@ -219,7 +219,7 @@
       { key: "pg", label: "PostgreSQL versi & TLS", status: "unknown", note: "Versi PostgreSQL 17/18 belum dipastikan" },
       { key: "rls", label: "RLS ENABLE/FORCE pada tabel privat", status: "unknown", note: "Diverifikasi via pg_class.relrowsecurity (#38)" },
       { key: "role", label: "Peran runtime non-owner, tanpa BYPASSRLS", status: "unknown", note: "Introspeksi pg_roles (#38)" },
-      { key: "route", label: "Delegasi /buka/* & prefix Livewire", status: "unknown", note: "HOST-02 (#22)" },
+      { key: "route", label: "Rute akar domain & prefix Livewire", status: "unknown", note: "HOST-02 (#22)" },
       { key: "cron", label: "Cron / scheduler", status: "unavailable", note: "Fitur P1 bergantung cron dinonaktifkan (#32)" },
       { key: "backup", label: "Backup & restore teruji", status: "unknown", note: "Gladi restore wajib (#43)" }
     ]

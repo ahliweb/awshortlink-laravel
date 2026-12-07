@@ -16,11 +16,11 @@
 | **ALG-005** | `BotClassifier` & `RecordClick` | In-memory request classification (`0 = human_eligible`, `1 = known_bot_ua`, `2 = prefetch_or_missing_headers`, `3 = synthetic_probe`), HEAD ignored, post-response `shortlink.record_click(link_id, bot_class)` UPSERT, $k=10$ small-cohort suppression (`DES-005`) | `TST-006`, `TST-014` |
 
 ## Canonical input and namespace (`ALG-001`)
-Route: HTTPS GET/HEAD /buka/{slug}. Public admin/system routes take precedence; slug is **one path segment only**. Accept lowercase ASCII [a-z0-9] with internal hyphens, length 3..64, no leading/trailing hyphen; normalize uppercase ASCII input to lowercase before lookup and reject noncanonical/malformed input with 404. Reserved words: `admin`, `api`, `login`, `logout`, `livewire`, `qr`, `preview`, `build`, `storage`, `assets`, `health`, `.env`, `artisan`, `laporan`. Case policy: lowercase canonical, no accidental duplicate.
+Route: HTTPS GET/HEAD /{slug}. Public admin/system routes take precedence; slug is **one path segment only**. Accept lowercase ASCII [a-z0-9] with internal hyphens, length 3..64, no leading/trailing hyphen; normalize uppercase ASCII input to lowercase before lookup and reject noncanonical/malformed input with 404. Reserved words: `admin`, `api`, `login`, `logout`, `livewire`, `qr`, `preview`, `build`, `storage`, `assets`, `health`, `.env`, `artisan`, `laporan`. Case policy: lowercase canonical, no accidental duplicate.
 
 ## Deterministic lookup algorithm (`ALG-003`)
 1. Validate host against trusted host list; require HTTPS after trusted proxy checks. Validate method GET/HEAD; any other method returns `405 Method Not Allowed` (`Allow: GET, HEAD`); HEAD returns identical headers/status without incrementing click counters.
-2. Parse and canonicalize slug via `ALG-001`; reject malformed or reserved segment safely with `404` (no DB lookup). Incoming query strings on `/buka/{slug}?...` are **never** forwarded to the destination and never logged.
+2. Parse and canonicalize slug via `ALG-001`; reject malformed or reserved segment safely with `404` (no DB lookup). Incoming query strings on `/{slug}?...` are **never** forwarded to the destination and never logged.
 3. Perform **single bounded** indexed lookup (`statement_timeout <= 1000ms`) on `shortlink.public_resolvable_links` by `(namespace, slug)` using role `awshortlink_resolver`. Fail closed (`503`) on DB unavailability; never use positive cache for suspended/mutated links.
 4. Require view row `status = 'active'` (`links.status = 'active'`, `published_at <= now()`, `expires_at IS NULL OR expires_at > now()`, `current_destination_id` points to `status = 'current'` destination of same link). No fallback to unapproved or user-supplied URL.
 5. Validate stored `target_url` defensively (`^https://`, no userinfo, no IP literal, no forbidden scheme). If corrupted/invalid, fail closed with `503` and emit integrity alert.
@@ -56,11 +56,11 @@ Route: HTTPS GET/HEAD /buka/{slug}. Public admin/system routes take precedence; 
 ## Required edge-case tests & Deterministic Test Vectors (`TV-001..024`)
 | Vector ID | Algorithm | Input / Scenario | Expected Output / Verdict | HTTP / Code |
 | --- | --- | --- | --- | --- |
-| **TV-001** | `ALG-001` | `GET /buka/HKN-62` (active link `hkn-62`) | Canonical slug `hkn-62` → resolves active target | `302 Found` |
-| **TV-002** | `ALG-001` | `GET /buka/ab` (length 2 < min 3) | Rejected before DB query | `404 Not Found` |
-| **TV-003** | `ALG-001` | `GET /buka/-promo62` or `/buka/promo62-` or `/buka/hkn--62` | Rejected (leading/trailing/double hyphen) | `404 Not Found` |
-| **TV-004** | `ALG-001` | `GET /buka/admin` or `/buka/livewire` or `/buka/.env` | Reserved slug / system route guard | `404` (or admin route) |
-| **TV-005** | `ALG-001` | `GET /buka/kesehatan-ії` (Cyrillic/homograph non-ASCII) | Rejected (`DES-013` ASCII only) | `404 Not Found` |
+| **TV-001** | `ALG-001` | `GET /HKN-62` (active link `hkn-62`) | Canonical slug `hkn-62` → resolves active target | `302 Found` |
+| **TV-002** | `ALG-001` | `GET /ab` (length 2 < min 3) | Rejected before DB query | `404 Not Found` |
+| **TV-003** | `ALG-001` | `GET /-promo62` or `/promo62-` or `/hkn--62` | Rejected (leading/trailing/double hyphen) | `404 Not Found` |
+| **TV-004** | `ALG-001` | `GET /admin` or `/livewire` or `/.env` | Reserved slug / system route guard | `404` (or admin route) |
+| **TV-005** | `ALG-001` | `GET /kesehatan-ії` (Cyrillic/homograph non-ASCII) | Rejected (`DES-013` ASCII only) | `404 Not Found` |
 | **TV-006** | `ALG-002` | `https://ahliweb.com/info/../jadwal?utm_source=ig#top` | Canonical `https://ahliweb.com/jadwal?utm_source=ig`, risk=`low` | `200 OK` (valid) |
 | **TV-007** | `ALG-002` | `http://ahliweb.com/info` (cleartext `http`) | Blocked (`SCHEME_NOT_HTTPS`, `DES-008`) | `422 Unprocessable` |
 | **TV-008** | `ALG-002` | `javascript:alert(1)` or `data:text/html,...` or `//evil.example/phish` | Blocked (`UNSAFE_SCHEME_OR_RELATIVE`) | `422 Unprocessable` |
@@ -70,16 +70,16 @@ Route: HTTPS GET/HEAD /buka/{slug}. Public admin/system routes take precedence; 
 | **TV-012** | `ALG-002` | `https://app.example.com/customer?nik=6201011234560001` or `?no_rm=12345` | Blocked (`PROHIBITED_PII_OR_TOKEN_QUERY`, `THR-004`) | `422 Unprocessable` |
 | **TV-013** | `ALG-002` | `https://portal.Example.GO.ID/Path%7E1` | Canonical `https://portal.example.go.id/Path~1`, risk=`medium` (requires SoD approval) | `200 OK` (`medium`) |
 | **TV-014** | `ALG-002` | `https://bit.ly/3xyz` (known URL shortener) | Blocked (`CHAINED_SHORTENER_FORBIDDEN`) | `422 Unprocessable` |
-| **TV-015** | `ALG-003` | `GET /buka/promo62?token=secret&redirect=https://evil.test` (active link) | Query dropped; `Location` is exact stored canonical URL; no query logged | `302 Found` |
-| **TV-016** | `ALG-003` | `HEAD /buka/promo62` (active link) | Same `302` + `Location` headers, `record_click` **not** called | `302 Found` |
-| **TV-017** | `ALG-003` | `POST /buka/promo62` | Rejected by method guard (`Allow: GET, HEAD`) | `405 Method Not Allowed` |
-| **TV-018** | `ALG-003` | `GET /buka/skm` when link status is `suspended` (`DES-003`) | Returns generic safe 404 page; no `Location` header | `404 Not Found` |
-| **TV-019** | `ALG-003` | `GET /buka/hkn61` when link is `archived` or `expires_at <= now()` (`retired_public_message=true`) | Returns branded retired page (`UI-009`) | `410 Gone` |
-| **TV-020** | `ALG-003` | `GET /buka/promo62` when PostgreSQL connection times out | Fail-closed safe temporary error page (`Retry-After: 30`) | `503 Service Unavailable` |
-| **TV-021** | `ALG-004` | Archive published link `/buka/promo62`, then attempt `createLink` with slug `promo62` | Blocked by permanent `reserved_slugs` row (`SLUG_PERMANENTLY_RESERVED`, `THR-007`) | `409 Conflict` |
-| **TV-022** | `ALG-004` | Active link `v1` has pending destination `v2` (`pending_review`); citizen requests `GET /buka/promo62` | Resolves `v1` until `approveLink` atomically swaps `current_destination_id` to `v2` | `302 Found` (`v1`) |
+| **TV-015** | `ALG-003` | `GET /promo62?token=secret&redirect=https://evil.test` (active link) | Query dropped; `Location` is exact stored canonical URL; no query logged | `302 Found` |
+| **TV-016** | `ALG-003` | `HEAD /promo62` (active link) | Same `302` + `Location` headers, `record_click` **not** called | `302 Found` |
+| **TV-017** | `ALG-003` | `POST /promo62` | Rejected by method guard (`Allow: GET, HEAD`) | `405 Method Not Allowed` |
+| **TV-018** | `ALG-003` | `GET /skm` when link status is `suspended` (`DES-003`) | Returns generic safe 404 page; no `Location` header | `404 Not Found` |
+| **TV-019** | `ALG-003` | `GET /hkn61` when link is `archived` or `expires_at <= now()` (`retired_public_message=true`) | Returns branded retired page (`UI-009`) | `410 Gone` |
+| **TV-020** | `ALG-003` | `GET /promo62` when PostgreSQL connection times out | Fail-closed safe temporary error page (`Retry-After: 30`) | `503 Service Unavailable` |
+| **TV-021** | `ALG-004` | Archive published link `/promo62`, then attempt `createLink` with slug `promo62` | Blocked by permanent `reserved_slugs` row (`SLUG_PERMANENTLY_RESERVED`, `THR-007`) | `409 Conflict` |
+| **TV-022** | `ALG-004` | Active link `v1` has pending destination `v2` (`pending_review`); citizen requests `GET /promo62` | Resolves `v1` until `approveLink` atomically swaps `current_destination_id` to `v2` | `302 Found` (`v1`) |
 | **TV-023** | `ALG-004` | Two editors submit `PATCH /links/{id}` with `If-Match: "v2"` concurrently | First succeeds (`v3`), second rejected (`STALE_VERSION`) | `200` then `409 Conflict` |
-| **TV-024** | `ALG-005` | `GET /buka/promo62` with `User-Agent: WhatsApp/2.24.1` or `Purpose: prefetch` | `302 Found` immediately; post-response increments `suspected_bot` (`bot_class > 0`), not `valid_clicks` | `302 Found` |
+| **TV-024** | `ALG-005` | `GET /promo62` with `User-Agent: WhatsApp/2.24.1` or `Purpose: prefetch` | `302 Found` immediately; post-response increments `suspected_bot` (`bot_class > 0`), not `valid_clicks` | `302 Found` |
 
 ## Reference
 OWASP Unvalidated Redirects; OWASP SSRF Prevention; RFC 9110 HTTP Semantics: https://www.rfc-editor.org/rfc/rfc9110.

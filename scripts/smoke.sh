@@ -42,7 +42,8 @@ for test_file in \
   tests/30_iam_self_only_role_smoke.php \
   tests/31_iam_sensitive_role_dual_control_smoke.php \
   tests/32_destinations_evaluate_authz_smoke.php \
-  tests/33_api_key_list_revoke_ratelimit_smoke.php
+  tests/33_api_key_list_revoke_ratelimit_smoke.php \
+  tests/34_base_path_smoke.php
 do
   ${PHP_RUN} "${test_file}"
 done

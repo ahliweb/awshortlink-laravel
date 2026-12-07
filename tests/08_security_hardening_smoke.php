@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Analytics\AccessLogRecorder;
@@ -27,7 +28,7 @@ $restore = static function (string $key, string|false $value): void {
 // ---------------------------------------------------------------------------------------------------------
 // 1. Static assets & docs must never serve files outside their roots
 // ---------------------------------------------------------------------------------------------------------
-$ok = Kernel::handle('GET', '/buka/assets/images/brand-logo.png');
+$ok = Kernel::handle('GET', (Branding::basePath() . '/assets/images/brand-logo.png'));
 TestAssert::same(200, $ok['status'], 'Legit asset is served');
 TestAssert::contains('image/png', (string) $ok['headers']['Content-Type'], 'Legit asset has image/png');
 
@@ -36,30 +37,30 @@ $root = dirname(__DIR__);
 $tmpDir = $root . '/public/assets/zz-test';
 @mkdir($tmpDir, 0755, true);
 file_put_contents($tmpDir . '/index-x0.css', 'body{}');
-$legit = Kernel::handle('GET', '/buka/assets/zz-test/index-x0.css');
+$legit = Kernel::handle('GET', (Branding::basePath() . '/assets/zz-test/index-x0.css'));
 TestAssert::same(200, $legit['status'], 'Asset whose name contains x/0 inside a sub-directory is served');
 unlink($tmpDir . '/index-x0.css');
 rmdir($tmpDir);
 
 foreach ([
-    '/buka/assets/../.env',
-    '/buka/assets/../composer.json',
-    '/buka/assets/../config/database.php',
-    '/buka/assets/../../etc/passwd',
-    '/buka/assets/images/../../../artisan',
-    '/buka/assets/%2e%2e/.env',
-    '/buka/assets/..%2f.env',
-    '/buka/assets/images\\..\\..\\.env',
-    '/buka/assets/images/brand-logo.png%00.php',
-    '/buka/assets/not-allowed.php',
-    '/buka/assets/',
-    '/buka/docs/../composer.json',
-    '/buka/docs/../.env',
-    '/buka/docs/../config/database.php',
-    '/buka/docs/../../etc/passwd',
-    '/buka/docs/%2e%2e/composer.json',
-    '/buka/docs/..\\composer.json',
-    '/buka/docs/not-a-doc.php',
+    (Branding::basePath() . '/assets/../.env'),
+    (Branding::basePath() . '/assets/../composer.json'),
+    (Branding::basePath() . '/assets/../config/database.php'),
+    (Branding::basePath() . '/assets/../../etc/passwd'),
+    (Branding::basePath() . '/assets/images/../../../artisan'),
+    (Branding::basePath() . '/assets/%2e%2e/.env'),
+    (Branding::basePath() . '/assets/..%2f.env'),
+    (Branding::basePath() . '/assets/images\\..\\..\\.env'),
+    (Branding::basePath() . '/assets/images/brand-logo.png%00.php'),
+    (Branding::basePath() . '/assets/not-allowed.php'),
+    (Branding::basePath() . '/assets/'),
+    (Branding::basePath() . '/docs/../composer.json'),
+    (Branding::basePath() . '/docs/../.env'),
+    (Branding::basePath() . '/docs/../config/database.php'),
+    (Branding::basePath() . '/docs/../../etc/passwd'),
+    (Branding::basePath() . '/docs/%2e%2e/composer.json'),
+    (Branding::basePath() . '/docs/..\\composer.json'),
+    (Branding::basePath() . '/docs/not-a-doc.php'),
 ] as $evil) {
     $r = Kernel::handle('GET', $evil);
     TestAssert::true(!in_array($r['status'], [200, 206], true), "Traversal/disallowed path not served: {$evil} (got {$r['status']})");
@@ -73,7 +74,7 @@ foreach ([
 // are admin-only since THR-023 (public allowlist and anonymous 404 are covered by suite 16).
 @mkdir($root . '/docs', 0755, true);
 file_put_contents($root . '/docs/zz-route-check.md', '# route check');
-$doc = Kernel::handle('GET', '/buka/docs/zz-route-check.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+$doc = Kernel::handle('GET', (Branding::basePath() . '/docs/zz-route-check.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
 TestAssert::same(200, $doc['status'], 'Legit document below the docs root is served to an authenticated admin');
 TestAssert::contains('no-store', (string) $doc['headers']['Cache-Control'], 'Documents keep no-store caching');
 unlink($root . '/docs/zz-route-check.md');
@@ -108,7 +109,7 @@ putenv('THROTTLE_STORAGE_DIR=' . sys_get_temp_dir() . '/aw-throttle-' . bin2hex(
 Migrator::resetAllData();
 $locked = false;
 for ($i = 1; $i <= 7; $i++) {
-    $res = Kernel::handle('POST', '/buka/admin/login', ['CF-Connecting-IP' => "203.0.113.{$i}"], [], ['email' => "victim{$i}@example.org", 'password' => 'x', 'totp' => '000000']);
+    $res = Kernel::handle('POST', (Branding::basePath() . '/admin/login'), ['CF-Connecting-IP' => "203.0.113.{$i}"], [], ['email' => "victim{$i}@example.org", 'password' => 'x', 'totp' => '000000']);
     if ($res['status'] === 429) {
         $locked = true;
         break;

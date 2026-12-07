@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\AccessControl\EffectiveAccessInspector;
@@ -167,25 +168,25 @@ TestAssert::true($scE['permitted'] && in_array($unitA, $scE['unit_ids'], true), 
 // ---------------------------------------------------------------------------------------------------------
 // 2. Pengguna list (UI-012): only the holder
 // ---------------------------------------------------------------------------------------------------------
-$listSelf = (string) $get($selfA, '/buka/admin/users')['body'];
+$listSelf = (string) $get($selfA, (Branding::basePath() . '/admin/users'))['body'];
 TestAssert::contains($emails[$selfA], $listSelf, 'authenticated_user sees its own account');
 foreach ([$selfA2, $editorA, $suspA, $mixedA, $staffB, $adminU] as $u) {
     TestAssert::true(!str_contains($listSelf, $emails[$u]), 'authenticated_user does not list ' . $emails[$u]);
 }
 foreach ([$selfA, $selfA2, $editorA] as $u) {
-    TestAssert::contains($emails[$u], (string) $get($mixedA, '/buka/admin/users', ['q' => $emails[$u]])['body'], 'authenticated_user + unit_admin lists unit A user ' . $emails[$u]);
+    TestAssert::contains($emails[$u], (string) $get($mixedA, (Branding::basePath() . '/admin/users'), ['q' => $emails[$u]])['body'], 'authenticated_user + unit_admin lists unit A user ' . $emails[$u]);
 }
-TestAssert::contains('Tidak ada akun petugas yang cocok', (string) $get($mixedA, '/buka/admin/users', ['q' => $emails[$staffB]])['body'], 'authenticated_user + unit_admin does not list unit B');
+TestAssert::contains('Tidak ada akun petugas yang cocok', (string) $get($mixedA, (Branding::basePath() . '/admin/users'), ['q' => $emails[$staffB]])['body'], 'authenticated_user + unit_admin does not list unit B');
 foreach ([$staffB, $selfA, $selfA2, $editorA] as $u) {
-    TestAssert::contains($emails[$u], (string) $get($adminU, '/buka/admin/users', ['q' => $emails[$u]])['body'], 'org_admin still lists ' . $emails[$u]);
+    TestAssert::contains($emails[$u], (string) $get($adminU, (Branding::basePath() . '/admin/users'), ['q' => $emails[$u]])['body'], 'org_admin still lists ' . $emails[$u]);
 }
-$listGlob = (string) $get($selfGlob, '/buka/admin/users')['body'];
+$listGlob = (string) $get($selfGlob, (Branding::basePath() . '/admin/users'))['body'];
 TestAssert::true(!str_contains($listGlob, $emails[$staffB]) && !str_contains($listGlob, $emails[$editorA]), 'authenticated_user with a global assignment still lists only itself');
 
 // Unit Organisasi (UI-013) and Peran (UI-014): no unit contributed
-$unitsSelf = (string) $get($selfA, '/buka/admin/units')['body'];
+$unitsSelf = (string) $get($selfA, (Branding::basePath() . '/admin/units'))['body'];
 TestAssert::true(!str_contains($unitsSelf, 'Cabang Timur'), 'Unit Organisasi of authenticated_user does not list another unit');
-TestAssert::true(!str_contains($unitsSelf, '/buka/admin/units/create'), 'no create-unit form for authenticated_user');
+TestAssert::true(!str_contains($unitsSelf, (Branding::basePath() . '/admin/units/create')), 'no create-unit form for authenticated_user');
 
 // ---------------------------------------------------------------------------------------------------------
 // 3. POST handlers: refused on a colleague of the same unit, nothing written, denial audited
@@ -197,65 +198,65 @@ foreach ([$selfA2, $editorA, $suspA] as $t) {
 }
 foreach ([$selfA2, $editorA] as $t) {
     $n = $emails[$t];
-    $r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $t, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '', 'new_password' => bin2hex(random_bytes(12))]);
+    $r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $t, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '', 'new_password' => bin2hex(random_bytes(12))]);
     TestAssert::true($refused($r), "users/edit on colleague {$n} is refused: " . $loc($r));
-    $r = $post($selfA, '/buka/admin/users/toggle-mfa', ['user_id' => $t, 'mfa_action' => 'disable']);
+    $r = $post($selfA, (Branding::basePath() . '/admin/users/toggle-mfa'), ['user_id' => $t, 'mfa_action' => 'disable']);
     TestAssert::true($refused($r), "users/toggle-mfa on colleague {$n} is refused");
-    $r = $post($selfA, '/buka/admin/users/reset-credentials', ['user_id' => $t, 'new_password' => bin2hex(random_bytes(12))]);
+    $r = $post($selfA, (Branding::basePath() . '/admin/users/reset-credentials'), ['user_id' => $t, 'new_password' => bin2hex(random_bytes(12))]);
     TestAssert::true($refused($r), "users/reset-credentials on colleague {$n} is refused");
-    $r = $post($selfA, '/buka/admin/users/toggle-status', ['user_id' => $t]);
+    $r = $post($selfA, (Branding::basePath() . '/admin/users/toggle-status'), ['user_id' => $t]);
     TestAssert::true($refused($r), "users/toggle-status on colleague {$n} is refused");
     TestAssert::same($snap[$t], $userRow($t), "colleague {$n} untouched (name, status, password hash, MFA, version)");
 }
-$r = $post($selfA, '/buka/admin/users/toggle-status', ['user_id' => $suspA]);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/toggle-status'), ['user_id' => $suspA]);
 TestAssert::true($refused($r), 'reactivating a suspended colleague (users.update only) is refused');
 TestAssert::same('suspended', $userRow($suspA)['status'], 'the suspended colleague stays suspended');
 TestAssert::same($snap[$suspA], $userRow($suspA), 'suspended colleague untouched');
-$r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $suspA, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $suspA, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true($refused($r), 'editing/reactivating the suspended colleague through users/edit is refused');
 TestAssert::same('suspended', $userRow($suspA)['status'], 'still suspended after users/edit');
 TestAssert::same(1, $activeSessions($editorA), 'colleague session untouched');
 TestAssert::same(1, $activeSessions($selfA2), 'colleague session of the same base role untouched');
-$r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true($refused($r), 'another unit is refused as well');
 TestAssert::true($denials($selfA, IamScope::DENY_OUTSIDE_SCOPE) >= $before + 6, 'scope denials are audited (access_decision_audit)');
 
 // role / unit changes and creation are refused too (also no permission), with nothing written
-$r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $selfA2, 'name' => 'Staf Diri A2', 'status' => 'active', 'unit_id' => '', 'role_key' => 'editor']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $selfA2, 'name' => 'Staf Diri A2', 'status' => 'active', 'unit_id' => '', 'role_key' => 'editor']);
 TestAssert::true($refused($r), 'granting a role to a colleague is refused');
 TestAssert::same('authenticated_user@' . $unitA, $activeRole($selfA2), 'colleague role unchanged');
-$r = $post($selfA, '/buka/admin/users/create', ['name' => 'Baru', 'email' => 'iam30.new@example.org', 'unit_id' => $unitA, 'role_key' => 'editor']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/create'), ['name' => 'Baru', 'email' => 'iam30.new@example.org', 'unit_id' => $unitA, 'role_key' => 'editor']);
 TestAssert::true($refused($r), 'users/create is refused');
 TestAssert::same(0, (int) $one("SELECT count(*) FROM shortlink.users WHERE email = 'iam30.new@example.org'"), 'no user written');
 
 // ---------------------------------------------------------------------------------------------------------
 // 4. Combined roles and the global mandate are unchanged
 // ---------------------------------------------------------------------------------------------------------
-$r = $post($mixedA, '/buka/admin/users/edit', ['user_id' => $editorA, 'name' => 'Editor A Diubah', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($mixedA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $editorA, 'name' => 'Editor A Diubah', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true(str_contains($loc($r), 'msg=user_updated'), 'authenticated_user + unit_admin edits a unit A colleague: ' . $loc($r));
-$r = $post($mixedA, '/buka/admin/users/toggle-mfa', ['user_id' => $selfA2, 'mfa_action' => 'disable']);
+$r = $post($mixedA, (Branding::basePath() . '/admin/users/toggle-mfa'), ['user_id' => $selfA2, 'mfa_action' => 'disable']);
 TestAssert::true(str_contains($loc($r), 'msg=mfa_disabled'), 'authenticated_user + unit_admin manages MFA in unit A: ' . $loc($r));
-$r = $post($mixedA, '/buka/admin/users/edit', ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($mixedA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true($refused($r), 'authenticated_user + unit_admin @ A still cannot touch unit B');
-$r = $post($adminU, '/buka/admin/users/edit', ['user_id' => $staffB, 'name' => 'Staf B Oleh Admin', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($adminU, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $staffB, 'name' => 'Staf B Oleh Admin', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true(str_contains($loc($r), 'msg=user_updated'), 'org_admin edits any unit: ' . $loc($r));
 
 // ---------------------------------------------------------------------------------------------------------
 // 5. Actions over the holder's own account keep working
 // ---------------------------------------------------------------------------------------------------------
-$r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $selfA, 'name' => 'Staf Diri A Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $selfA, 'name' => 'Staf Diri A Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true(str_contains($loc($r), 'msg=user_updated'), 'authenticated_user edits its own profile: ' . $loc($r));
 TestAssert::same('Staf Diri A Baru', $userRow($selfA)['name'], 'own name changed');
-$r = $post($selfA, '/buka/admin/users/edit', ['user_id' => $selfA, 'name' => 'Staf Diri A Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => 'unit_admin']);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $selfA, 'name' => 'Staf Diri A Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => 'unit_admin']);
 TestAssert::true($refused($r), 'authenticated_user cannot raise its own role');
 TestAssert::same('authenticated_user@' . $unitA, $activeRole($selfA), 'own role unchanged after the refused self-promotion');
-$r = $post($selfA, '/buka/admin/users/reset-credentials', ['user_id' => $selfA, 'new_password' => bin2hex(random_bytes(12))]);
+$r = $post($selfA, (Branding::basePath() . '/admin/users/reset-credentials'), ['user_id' => $selfA, 'new_password' => bin2hex(random_bytes(12))]);
 TestAssert::true(str_contains($loc($r), 'msg=cred_reset'), 'authenticated_user resets its own credentials: ' . $loc($r));
-TestAssert::same(200, $get($selfA, '/buka/admin/roles')['status'], 'roles.read still open for authenticated_user');
+TestAssert::same(200, $get($selfA, (Branding::basePath() . '/admin/roles'))['status'], 'roles.read still open for authenticated_user');
 TestAssert::same($unitA, (string) $one("SELECT unit_id::text FROM shortlink.link_audit_events WHERE subject_id = :s AND action = 'users.updated' ORDER BY id DESC LIMIT 1", [':s' => $selfA]), 'the audit event of an own-account edit still carries the holder\'s unit');
-$r = $post($selfGlob, '/buka/admin/users/edit', ['user_id' => $selfGlob, 'name' => 'Staf Diri Global Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($selfGlob, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $selfGlob, 'name' => 'Staf Diri Global Baru', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true(str_contains($loc($r), 'msg=user_updated'), 'authenticated_user with a global scope_type assignment edits its own profile: ' . $loc($r));
-$r = $post($selfGlob, '/buka/admin/users/edit', ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
+$r = $post($selfGlob, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $staffB, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '']);
 TestAssert::true($refused($r), 'authenticated_user with a global scope_type assignment cannot edit another unit');
 
 // ---------------------------------------------------------------------------------------------------------
@@ -292,17 +293,17 @@ TestAssert::true(in_array($selfA2, $rawSeen, true), 'control: a context built wi
 foreach ([[$comboEdA, 'authenticated_user + editor @ A'], [$comboEdB, 'authenticated_user @ A + editor @ B']] as [$combo, $label]) {
     $scC = IamScope::actor($combo, $perms, 'users', $app, false);
     TestAssert::true($scC['permitted'] && $scC['global'] === false && $scC['unit_ids'] === [] && $scC['rls']->unitIds === [], "{$label}: no unit in the IAM scope (editor does not hold users.update)");
-    $listC = (string) $get($combo, '/buka/admin/users')['body'];
+    $listC = (string) $get($combo, (Branding::basePath() . '/admin/users'))['body'];
     TestAssert::true(str_contains($listC, $emails[$combo]) && !str_contains($listC, $emails[$editorA]) && !str_contains($listC, $emails[$staffB]) && !str_contains($listC, $emails[$selfA2]), "{$label}: lists only itself");
     foreach ([$selfA2, $editorA, $staffB] as $t) {
         $snapT = $userRow($t);
-        $r = $post($combo, '/buka/admin/users/edit', ['user_id' => $t, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '', 'new_password' => bin2hex(random_bytes(12))]);
+        $r = $post($combo, (Branding::basePath() . '/admin/users/edit'), ['user_id' => $t, 'name' => 'Diretas', 'status' => 'active', 'unit_id' => '', 'role_key' => '', 'new_password' => bin2hex(random_bytes(12))]);
         TestAssert::true($refused($r), "{$label}: users/edit on {$emails[$t]} refused");
-        $r = $post($combo, '/buka/admin/users/reset-credentials', ['user_id' => $t, 'new_password' => bin2hex(random_bytes(12))]);
+        $r = $post($combo, (Branding::basePath() . '/admin/users/reset-credentials'), ['user_id' => $t, 'new_password' => bin2hex(random_bytes(12))]);
         TestAssert::true($refused($r), "{$label}: reset-credentials on {$emails[$t]} refused");
-        $r = $post($combo, '/buka/admin/users/toggle-mfa', ['user_id' => $t, 'mfa_action' => 'disable']);
+        $r = $post($combo, (Branding::basePath() . '/admin/users/toggle-mfa'), ['user_id' => $t, 'mfa_action' => 'disable']);
         TestAssert::true($refused($r), "{$label}: toggle-mfa on {$emails[$t]} refused");
-        $r = $post($combo, '/buka/admin/users/toggle-status', ['user_id' => $suspA]);
+        $r = $post($combo, (Branding::basePath() . '/admin/users/toggle-status'), ['user_id' => $suspA]);
         TestAssert::true($refused($r), "{$label}: reactivating the suspended colleague refused");
         TestAssert::same($snapT, $userRow($t), "{$label}: {$emails[$t]} untouched");
         $rows = $scC['rls']->run(static function (PDO $db) use ($t): int {

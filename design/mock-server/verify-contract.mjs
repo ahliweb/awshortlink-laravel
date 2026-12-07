@@ -88,7 +88,7 @@ for (const [msgName, msgDef] of Object.entries(asyncapi.components?.messages || 
 const { server } = createContractMockServer(openapi);
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const address = server.address();
-const baseUrl = `http://127.0.0.1:${address.port}/buka/api/v1`;
+const baseUrl = `http://127.0.0.1:${address.port}/api/v1`;
 
 try {
   // 1. Verify every operation succeeds with valid bearer token, permission, and If-Match

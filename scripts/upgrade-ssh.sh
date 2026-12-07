@@ -12,7 +12,7 @@
 #   bash scripts/upgrade-ssh.sh <tag> GO            contoh: v1.5.0 GO
 # Opsi lingkungan:
 #   SSH_HOST (wajib)   REMOTE_DIR (wajib)
-#   BASE_URL (wajib, mis. https://s.ahliweb.com/buka)
+#   BASE_URL (wajib, mis. https://s.ahliweb.com atau https://host/buka)
 #   PATCHES_APPLIED=1   pernyataan operator bahwa patch DB sudah diterapkan
 #   DRY_RUN=1           hanya langkah lokal a dan c; wajib DEPLOYED_VERSION=x.y.z;
 #                       tanpa ssh/scp/curl. SKIP_BUILD=1 melewati build zip.
@@ -31,9 +31,13 @@ fi
 NEW_VER="${TAG#v}"
 
 : "${SSH_HOST:?set SSH_HOST (ssh config alias or user@host)}"
-: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html/buka)}"
-BASE_URL="${BASE_URL:?set BASE_URL (https://host/buka)}"
+: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html)}"
+BASE_URL="${BASE_URL:?set BASE_URL (URL publik instalasi, mis. https://host atau https://host/buka)}"
 BASE_URL="${BASE_URL%/}"
+export BASE_URL
+# Base path = path component of BASE_URL ('' di akar domain, '/buka' untuk subfolder); satu sumber dengan APP_URL aplikasi.
+BASE_PATH="${BASE_URL#*://}"; if [[ "${BASE_PATH}" == */* ]]; then BASE_PATH="/${BASE_PATH#*/}"; BASE_PATH="${BASE_PATH%/}"; else BASE_PATH=""; fi
+BASE_PATH_RE="${BASE_PATH//./\\.}"
 DRY_RUN="${DRY_RUN:-0}"
 SKIP_BUILD="${SKIP_BUILD:-0}"
 PATCHES_APPLIED="${PATCHES_APPLIED:-0}"
@@ -173,7 +177,7 @@ fail=0
 head_code() { curl -s -o /dev/null -I -w '%{http_code}' --max-redirs 0 "$1" || true; }
 check() { # path want
   local got; got="$(head_code "${BASE_URL}/$1")"
-  printf '    /buka/%-14s -> %s (harapan %s)%s\n' "$1" "${got}" "$2" "$([[ "${got}" == "$2" ]] || echo '  <-- BEDA')"
+  printf '    /%-14s -> %s (harapan %s)%s\n' "$1" "${got}" "$2" "$([[ "${got}" == "$2" ]] || echo '  <-- BEDA')"
   [[ "${got}" == "$2" ]] || fail=1
 }
 check "" 200
@@ -189,15 +193,15 @@ rand_uuid="$(cat /proc/sys/kernel/random/uuid)"
 adm_plain="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-redirs 0 -H 'Accept: text/html' "${BASE_URL}/admin" || true)"
 adm_hdr="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-redirs 0 -H 'Accept: text/html' -H "X-Actor-Id: ${rand_uuid}" "${BASE_URL}/admin" || true)"
 vc_hdr="$(curl -s -o /dev/null -w '%{http_code}' --max-redirs 0 -X POST -H 'Accept: application/json' -H "X-Actor-Id: ${rand_uuid}" "${BASE_URL}/api/v1/audit/verify-chain" || true)"
-printf '    /buka/admin tanpa header -> %s\n    /buka/admin dengan X-Actor-Id acak -> %s%s\n' "${adm_plain}" "${adm_hdr}" "$([[ "${adm_hdr}" == "${adm_plain}" ]] || echo '  <-- BEDA')"
-printf '    POST /buka/api/v1/audit/verify-chain dengan X-Actor-Id acak -> %s (harapan 401)%s\n' "${vc_hdr}" "$([[ "${vc_hdr}" == "401" ]] || echo '  <-- BEDA')"
+printf '    /admin tanpa header -> %s\n    /admin dengan X-Actor-Id acak -> %s%s\n' "${adm_plain}" "${adm_hdr}" "$([[ "${adm_hdr}" == "${adm_plain}" ]] || echo '  <-- BEDA')"
+printf '    POST /api/v1/audit/verify-chain dengan X-Actor-Id acak -> %s (harapan 401)%s\n' "${vc_hdr}" "$([[ "${vc_hdr}" == "401" ]] || echo '  <-- BEDA')"
 [[ "${adm_hdr}" == "${adm_plain}" && "${adm_hdr}" == 302\ * && "${vc_hdr}" == "401" ]] || { echo "    <-- BEDA: header X-Actor-Id mungkin diterima di produksi (cek APP_ENV=production di .env)" >&2; fail=1; }
 if grep -qF "v${NEW_VER}" <<< "${home_html}"; then
   echo "    beranda memuat v${NEW_VER}"
 else
   echo "    <-- BEDA: beranda tidak memuat v${NEW_VER}" >&2; fail=1
 fi
-slugs="$(grep -oE 'href="(https?://[^"/]+)?/buka/[A-Za-z0-9_-]+/?"' <<< "${home_html}" | sed -E 's#^href="(https?://[^"/]+)?/buka/##; s#/?"$##' | grep -viE '^(admin|laporan|docs|api|assets|cari|static|livewire)$' | awk '!s[$0]++' | head -n 3 || true)"
+slugs="$(grep -oE "href=\"(https?://[^\"/]+)?${BASE_PATH_RE}/[A-Za-z0-9_-]+/?\"" <<< "${home_html}" | sed -E "s#^href=\"(https?://[^\"/]+)?${BASE_PATH_RE}/##; s#/?\"\$##" | grep -viE '^(admin|laporan|docs|api|assets|cari|static|livewire)$' | awk '!s[$0]++' | head -n 3 || true)"
 if [[ -z "${slugs}" ]]; then
   echo "    tidak ada slug publik di beranda; cek 302 slug dilewati"
 else

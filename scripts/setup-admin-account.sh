@@ -7,7 +7,7 @@
 set -euo pipefail
 
 : "${SSH_HOST:?set SSH_HOST (ssh config alias or user@host)}"
-: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html/buka)}"
+: "${REMOTE_DIR:?set REMOTE_DIR (home-relative or absolute target directory, e.g. web/example.org/public_html)}"
 
 echo "=================================================================="
 echo "   AW SHORTLINK - PENGATURAN AKUN ADMIN "
@@ -50,7 +50,7 @@ echo "Langkah selanjutnya:"
 echo "1. Buka aplikasi Authenticator (Google Authenticator / Aegis / 2FAS / Bitwarden)."
 echo "2. Masukkan 'Secret' yang tertera di atas untuk akun ${ADMIN_EMAIL}."
 echo "3. Buka halaman login admin:"
-echo "   https://s.ahliweb.com/buka/admin/login"
+echo "   <APP_URL>/admin/login   (APP_URL dari .env, mis. https://s.ahliweb.com/admin/login)"
 echo "4. Masukkan Email, Kata Sandi yang baru saja Anda buat, dan 6 digit kode dari aplikasi Authenticator."
 echo "=================================================================="
 

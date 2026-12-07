@@ -1,7 +1,7 @@
 # Lembar Isian Pengesahan Dokumen Formal
 
-> **Status: SOP DRAF (belum disahkan); Panduan Pengguna DRAF (belum disahkan).** Organisasi pemilik deployment (contoh: AhliWeb), AhliWeb. Versi aplikasi 1.5.8, versi dokumen 1.1.0.
-> Diisi pejabat atau petugas tata naskah. Pembuat dokumen (termasuk alat bantu otomatis) tidak menandatangani, menetapkan nomor, atau mengisi tanggal. Versi cetak: `lembar-isian-pengesahan-dokumen-formal-v1.5.8.pdf`.
+> **Status: SOP DRAF (belum disahkan); Panduan Pengguna DRAF (belum disahkan).** Organisasi pemilik deployment (contoh: AhliWeb), AhliWeb. Versi aplikasi 1.5.9, versi dokumen 1.1.0.
+> Diisi pejabat atau petugas tata naskah. Pembuat dokumen (termasuk alat bantu otomatis) tidak menandatangani, menetapkan nomor, atau mengisi tanggal. Versi cetak: `lembar-isian-pengesahan-dokumen-formal-v1.5.9.pdf`.
 
 ## A.1 Sudah ditetapkan
 

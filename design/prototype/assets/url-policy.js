@@ -6,7 +6,7 @@
 (function (global) {
   "use strict";
 
-  const RESERVED = ["admin", "api", "login", "logout", "livewire", "qr", "preview", "build", "storage", "assets", "health", "filament", "buka", "env", "artisan", "vendor", "public", "static"];
+  const RESERVED = ["admin", "api", "login", "logout", "livewire", "qr", "preview", "build", "storage", "assets", "health", "filament", "docs", "laporan", "problems", "env", "artisan", "vendor", "public", "static"];
   const INSTITUTIONAL = ["ahliweb.com"];
   const DENY_HOSTS = ["bit.ly", "s.id", "tinyurl.com", "t.co", "goo.gl", "cutt.ly", "shorturl.at", "rebrand.ly"];
   const SENSITIVE_KEYS = ["nik", "no_rm", "norm", "rm", "rekam_medis", "token", "access_token", "auth", "password", "pass", "pwd", "session", "sid", "apikey", "api_key", "key", "signature", "sig", "otp", "bpjs", "no_kk"];

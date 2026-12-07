@@ -15,10 +15,14 @@ use App\Domain\Links\LinkLifecycleService;
 use App\Domain\Ops\OpsAndSecurityService;
 use App\Domain\Qr\RenderQr;
 use App\Http\Kernel;
+use App\Support\Branding;
 use App\Support\PostgreSql;
 use Tests\TestAssert;
 
 echo "==> [POST-DEPLOY] Verifying PostgreSQL 18 RLS Posture, Initial Slugs, Rollback, QR & Audit Chain (#26)...\n";
+
+// Every URL is built from the base path of APP_URL (empty at the domain root, e.g. "/buka" for a subdirectory install).
+$bp = Branding::basePath();
 
 Migrator::resetAllData();
 
@@ -51,8 +55,8 @@ foreach ($initialSlugs as [$slug, $title, $url]) {
     );
 
     // Synthetic probe with X-Synthetic-Probe: 1 (bot_class = 3 so monitoring does not pollute campaign click counts)
-    $res = Kernel::handle("GET", "/buka/" . $slug, ["X-Synthetic-Probe" => "1"]);
-    TestAssert::same(302, $res["status"], "Synthetic GET /buka/" . $slug . " returns 302");
+    $res = Kernel::handle("GET", $bp . "/" . $slug, ["X-Synthetic-Probe" => "1"]);
+    TestAssert::same(302, $res["status"], "Synthetic GET " . $bp . "/" . $slug . " returns 302");
     TestAssert::same($url, $res["headers"]["Location"], "Synthetic Location matches " . $url);
 
     $qr = RenderQr::generate(Migrator::USER_PLATFORM_OWNER, (string) $draft["id"], "svg");
@@ -61,14 +65,14 @@ foreach ($initialSlugs as [$slug, $title, $url]) {
 
 // 3. Verify 404, 410, Parent Site Coexistence, Admin Login & Health Endpoint
 $parentCheck = Kernel::handle("GET", "/berita-contoh");
-TestAssert::same(404, $parentCheck["status"], "Parent site path outside /buka/* is untouched");
+TestAssert::same(404, $parentCheck["status"], "Path with no registered slug (outside the base path for a subdirectory install) returns a safe 404");
 
-$missingCheck = Kernel::handle("GET", "/buka/slug-tidak-terdaftar");
+$missingCheck = Kernel::handle("GET", $bp . "/slug-tidak-terdaftar");
 TestAssert::same(404, $missingCheck["status"], "Unknown slug returns safe 404");
 
-$healthAnon = Kernel::handle("GET", "/buka/api/v1/ops/health");
+$healthAnon = Kernel::handle("GET", $bp . "/api/v1/ops/health");
 TestAssert::same(401, $healthAnon["status"], "Health endpoint rejects unauthenticated callers");
-$healthCheck = Kernel::handle("GET", "/buka/api/v1/ops/health", ["X-Actor-Id" => Migrator::USER_PLATFORM_OWNER]);
+$healthCheck = Kernel::handle("GET", $bp . "/api/v1/ops/health", ["X-Actor-Id" => Migrator::USER_PLATFORM_OWNER]);
 TestAssert::same(200, $healthCheck["status"], "Health endpoint returns 200 OK for an authorized admin");
 
 // 3b. X-Actor-Id is a test-only identity (#97, THR-028): honoured only when APP_ENV is exactly "testing". A random UUID
@@ -78,13 +82,13 @@ $randActor = substr($randActor, 0, 8) . "-" . substr($randActor, 8, 4) . "-7" . 
 foreach ([null, "", "production", "staging", "Testing"] as $envValue) {
     putenv($envValue === null ? "APP_ENV" : "APP_ENV=" . $envValue);
     $label = $envValue === null ? "unset" : ($envValue === "" ? "empty" : $envValue);
-    $plain = Kernel::handle("GET", "/buka/admin", ["Accept" => "text/html"]);
-    $spoof = Kernel::handle("GET", "/buka/admin", ["Accept" => "text/html", "X-Actor-Id" => Migrator::USER_PLATFORM_OWNER]);
-    $rand = Kernel::handle("GET", "/buka/admin", ["Accept" => "text/html", "X-Actor-Id" => $randActor]);
-    TestAssert::same(302, $plain["status"], "APP_ENV " . $label . ": /buka/admin without header redirects to login");
-    TestAssert::same($plain["status"], $spoof["status"], "APP_ENV " . $label . ": X-Actor-Id of a real user is ignored on /buka/admin");
+    $plain = Kernel::handle("GET", $bp . "/admin", ["Accept" => "text/html"]);
+    $spoof = Kernel::handle("GET", $bp . "/admin", ["Accept" => "text/html", "X-Actor-Id" => Migrator::USER_PLATFORM_OWNER]);
+    $rand = Kernel::handle("GET", $bp . "/admin", ["Accept" => "text/html", "X-Actor-Id" => $randActor]);
+    TestAssert::same(302, $plain["status"], "APP_ENV " . $label . ": " . $bp . "/admin without header redirects to login");
+    TestAssert::same($plain["status"], $spoof["status"], "APP_ENV " . $label . ": X-Actor-Id of a real user is ignored on " . $bp . "/admin");
     TestAssert::same($plain["status"], $rand["status"], "APP_ENV " . $label . ": random X-Actor-Id behaves like no header");
-    $vc = Kernel::handle("POST", "/buka/api/v1/audit/verify-chain", ["Accept" => "application/json", "X-Actor-Id" => $randActor]);
+    $vc = Kernel::handle("POST", $bp . "/api/v1/audit/verify-chain", ["Accept" => "application/json", "X-Actor-Id" => $randActor]);
     TestAssert::same(401, $vc["status"], "APP_ENV " . $label . ": verify-chain with X-Actor-Id and no session is 401");
 }
 putenv("APP_ENV=testing");

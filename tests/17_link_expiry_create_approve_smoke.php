@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\AccessControl\Database\RlsContext;
 use App\Domain\Audit\AuditChainVerifier;
@@ -102,7 +103,7 @@ foreach ([[$proposer, 'unit_admin'], [$reviewer, 'approver'], [$approverProposer
 $html = static fn (string $actor): array => ['X-Actor-Id' => $actor, 'Accept' => 'text/html'];
 $post = static fn (string $actor, string $path, array $body): array => Kernel::handle('POST', $path, $html($actor), [], $body);
 $loc = static fn (array $r): string => (string) ($r['headers']['Location'] ?? '');
-$queue = static fn (string $actor): string => (string) Kernel::handle('GET', '/buka/admin/approvals', $html($actor), ['tab' => 'pending'])['body'];
+$queue = static fn (string $actor): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/approvals'), $html($actor), ['tab' => 'pending'])['body'];
 
 const EXP_HOST_LOW = 'https://ahliweb.com/';
 const EXP_HOST_MEDIUM = 'https://portal.example.go.id/';
@@ -114,7 +115,7 @@ $future2 = $todayWib->modify('+60 days')->format('Y-m-d');
 $yesterday = $todayWib->modify('-1 day')->format('Y-m-d');
 
 $createRaw = static function (string $actor, string $slug, string $hostPrefix, string $expiresOn) use ($post): array {
-    return $post($actor, '/buka/admin/links/create', [
+    return $post($actor, (Branding::basePath() . '/admin/links/create'), [
         'title' => 'Judul ' . $slug,
         'destination_url' => $hostPrefix . $slug,
         'slug_mode' => 'manual',
@@ -168,7 +169,7 @@ $snapshot = static function (string $slug) use ($link, $approvals, $audits): arr
     ];
 };
 $rowFor = static function (string $html, string $slug): string {
-    $pos = strpos($html, '/buka/' . $slug . '<');
+    $pos = strpos($html, (Branding::basePath() . '/') . $slug . '<');
     if ($pos === false) {
         return '';
     }
@@ -179,7 +180,7 @@ $rowFor = static function (string $html, string $slug): string {
 // ---------------------------------------------------------------------------------------------------------
 // 1. Create form (UI-003): optional WIB expiry date
 // ---------------------------------------------------------------------------------------------------------
-$form = (string) Kernel::handle('GET', '/buka/admin/links/create', $html($proposer))['body'];
+$form = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links/create'), $html($proposer))['body'];
 TestAssert::contains('type="date" id="create-expires-on" name="expires_on"', $form, 'Create form renders the expiry date input');
 TestAssert::contains('<label for="create-expires-on">Tanggal Kedaluwarsa', $form, 'Expiry input has a visible label');
 TestAssert::contains('min="' . LinkExpiry::todayWib() . '"', $form, 'Expiry input cannot pick a past date in the browser');
@@ -214,12 +215,12 @@ TestAssert::same(1, $audits((string) $highOpen['id'], 'links.draft_created'), 'H
 $linksBefore = $count('SELECT count(*) FROM shortlink.links', []);
 foreach (['exp-bad-past' => $yesterday, 'exp-bad-overflow' => '2027-02-30', 'exp-bad-format' => '31/12/2027'] as $slug => $bad) {
     $r = $createRaw($proposer, $slug, EXP_HOST_HIGH, $bad);
-    TestAssert::contains('/buka/admin/links/create?msg=err_expiry', $loc($r), "Create with invalid expiry '{$bad}' is refused");
+    TestAssert::contains((Branding::basePath() . '/admin/links/create?msg=err_expiry'), $loc($r), "Create with invalid expiry '{$bad}' is refused");
     TestAssert::same(0, $count('SELECT count(*) FROM shortlink.links WHERE slug_normalized = :s', [':s' => $slug]), "{$slug}: no link row");
     TestAssert::same(0, $count('SELECT count(*) FROM shortlink.reserved_slugs WHERE slug_normalized = :s', [':s' => $slug]), "{$slug}: slug not reserved");
 }
 TestAssert::same($linksBefore, $count('SELECT count(*) FROM shortlink.links', []), 'Refused creates wrote no links');
-$errPage = (string) Kernel::handle('GET', '/buka/admin/links/create', $html($proposer), ['msg' => 'err_expiry'])['body'];
+$errPage = (string) Kernel::handle('GET', (Branding::basePath() . '/admin/links/create'), $html($proposer), ['msg' => 'err_expiry'])['body'];
 TestAssert::contains('Tanggal kedaluwarsa tidak valid', $errPage, 'err_expiry banner on the create form');
 
 // The dated active link resolves (expiry in the future)
@@ -233,7 +234,7 @@ TestAssert::same(302, $res['http_status'], 'Active link with a future expiry res
 $revQ = $queue($reviewer);
 $openRow = $rowFor($revQ, 'exp-high-open');
 $hid = (string) $highOpen['id'];
-TestAssert::contains('action="/buka/admin/approvals/approve"', $openRow, 'Reviewer gets an approve form for the open high-risk item');
+TestAssert::contains(('action="' . Branding::basePath() . '/admin/approvals/approve"'), $openRow, 'Reviewer gets an approve form for the open high-risk item');
 TestAssert::contains('<label for="expires-on-' . $hid . '"', $openRow, 'Date field has a per-row label');
 TestAssert::contains('Risiko tinggi: wajib ada tanggal kedaluwarsa', $openRow, 'Label explains why the date is needed');
 TestAssert::contains('type="date" id="expires-on-' . $hid . '" name="expires_on" required min="' . LinkExpiry::todayWib() . '"', $openRow, 'Required date field with a min date');
@@ -243,7 +244,7 @@ TestAssert::true(!str_contains($datedRow, 'name="expires_on"'), 'No date field w
 TestAssert::true(!str_contains($rowFor($revQ, 'exp-medium-open'), 'name="expires_on"'), 'No date field for a medium-risk item');
 $propQ = $queue($proposer);
 $propRow = $rowFor($propQ, 'exp-high-open');
-TestAssert::true($propRow !== '' && !str_contains($propRow, 'name="expires_on"') && !str_contains($propRow, '/buka/admin/approvals/approve'), 'Non-reviewer proposer gets neither form nor date field');
+TestAssert::true($propRow !== '' && !str_contains($propRow, 'name="expires_on"') && !str_contains($propRow, (Branding::basePath() . '/admin/approvals/approve')), 'Non-reviewer proposer gets neither form nor date field');
 $bothRow = $rowFor($queue($approverProposer), 'exp-high-own');
 TestAssert::true($bothRow !== '' && !str_contains($bothRow, 'name="expires_on"'), 'Proposer-reviewer gets no date field on own high-risk item (SoD)');
 
@@ -256,21 +257,21 @@ foreach ($watched as $s) {
     $before[$s] = $snapshot($s);
 }
 
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => $hid]);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid]);
 TestAssert::contains('msg=err_expiry_required', $loc($r), 'High-risk without expiry and without a date is still refused');
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => $hid, 'expires_on' => '']);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid, 'expires_on' => '']);
 TestAssert::contains('msg=err_expiry_required', $loc($r), 'An empty date counts as no date');
 foreach ([$yesterday, '2027-02-30', 'bukan-tanggal'] as $bad) {
-    $r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => $hid, 'expires_on' => $bad]);
+    $r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid, 'expires_on' => $bad]);
     TestAssert::contains('msg=err_expiry_invalid', $loc($r), "Reviewer date '{$bad}' is refused as invalid");
 }
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => (string) $highDated['id'], 'expires_on' => $future2]);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => (string) $highDated['id'], 'expires_on' => $future2]);
 TestAssert::contains('msg=err_expiry_invalid', $loc($r), 'Reviewer cannot overwrite an expiry the link already has');
-$r = $post($proposer, '/buka/admin/approvals/approve', ['link_id' => $hid, 'expires_on' => $future]);
+$r = $post($proposer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid, 'expires_on' => $future]);
 TestAssert::contains('msg=err_forbidden', $loc($r), 'Creator without links.approve cannot approve by supplying a date');
-$r = $post($outsider, '/buka/admin/approvals/approve', ['link_id' => $hid, 'expires_on' => $future]);
+$r = $post($outsider, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid, 'expires_on' => $future]);
 TestAssert::contains('msg=err_forbidden', $loc($r), 'Outsider cannot approve by supplying a date');
-$r = $post($approverProposer, '/buka/admin/approvals/approve', ['link_id' => (string) $highOwn['id'], 'expires_on' => $future]);
+$r = $post($approverProposer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => (string) $highOwn['id'], 'expires_on' => $future]);
 TestAssert::contains('msg=err_sod', $loc($r), 'Proposer-reviewer cannot approve own high-risk link by supplying a date (SoD)');
 
 // Service-level checks, independent of the form helper
@@ -300,14 +301,14 @@ foreach ($watched as $s) {
 }
 
 // Banners
-$banner = static fn (string $key): string => (string) Kernel::handle('GET', '/buka/admin/approvals', $html($reviewer), ['tab' => 'pending', 'msg' => $key])['body'];
+$banner = static fn (string $key): string => (string) Kernel::handle('GET', (Branding::basePath() . '/admin/approvals'), $html($reviewer), ['tab' => 'pending', 'msg' => $key])['body'];
 TestAssert::contains('Tanggal Kedaluwarsa Tidak Valid', $banner('err_expiry_invalid'), 'err_expiry_invalid banner');
 TestAssert::contains('Tanggal Kedaluwarsa Diperlukan', $banner('err_expiry_required'), 'err_expiry_required banner still shown');
 
 // ---------------------------------------------------------------------------------------------------------
 // 4. Successful approvals
 // ---------------------------------------------------------------------------------------------------------
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => $hid, 'expires_on' => $future]);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => $hid, 'expires_on' => $future]);
 TestAssert::contains('msg=approved', $loc($r), 'Reviewer approves the high-risk link while setting its expiry');
 $after = $link('exp-high-open');
 TestAssert::same(['active', 'current'], [$after['status'], $after['dest_status']], 'High-risk link active, destination current');
@@ -326,7 +327,7 @@ $res = ResolveSlug::resolve('GET', 'exp-high-open', ['User-Agent' => 'Mozilla/5.
 TestAssert::same(302, $res['http_status'], 'Approved high-risk link resolves while unexpired');
 TestAssert::same(EXP_HOST_HIGH . 'exp-high-open', $res['location'], 'Resolves to the approved destination');
 
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => (string) $highDated['id']]);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => (string) $highDated['id']]);
 TestAssert::contains('msg=approved', $loc($r), 'High-risk link with a creator-set expiry approves without a date field');
 $after = $link('exp-high-dated');
 TestAssert::same('active', $after['status'], 'Creator-dated high-risk link is active');
@@ -336,7 +337,7 @@ TestAssert::same(0, $count(
     [':l' => (string) $highDated['id']]
 ), 'No reviewer-expiry note when the reviewer set nothing');
 
-$r = $post($reviewer, '/buka/admin/approvals/approve', ['link_id' => (string) $mediumOpen['id']]);
+$r = $post($reviewer, (Branding::basePath() . '/admin/approvals/approve'), ['link_id' => (string) $mediumOpen['id']]);
 TestAssert::contains('msg=approved', $loc($r), 'Medium-risk link approves without expiry (unchanged behaviour)');
 TestAssert::same(null, $link('exp-medium-open')['expires_wib'], 'Medium-risk link keeps no expiry');
 

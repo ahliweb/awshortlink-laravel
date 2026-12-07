@@ -38,17 +38,17 @@ use PDO;
 use Throwable;
 
 /**
- * Modular Monolith HTTP Kernel for `/buka/*` Coexistence Routing (#10, #14, #20, #22).
+ * Modular Monolith HTTP Kernel for `<base>/*` Coexistence Routing (#10, #14, #20, #22).
  *
  * Guarantees that:
- * 1. Only `/buka` and `/buka/*` are handled by AW Shortlink; any outside path returns a non-intrusive 404.
- * 2. System routes (`/buka/admin*`, `/buka/api/v1/*`, `/buka/livewire/*`, `/buka/laporan`) take precedence over `/buka/{slug}`.
+ * 1. Only `<base>` and `<base>/*` are handled by AW Shortlink; any outside path returns a non-intrusive 404.
+ * 2. System routes (`<base>/admin*`, `<base>/api/v1/*`, `<base>/livewire/*`, `<base>/laporan`) take precedence over `<base>/{slug}`.
  * 3. Every JSON API error follows RFC 9457 `application/problem+json` (`ProblemDetails`).
  */
 final class Kernel
 {
     /**
-     * Public document allowlist for `/buka/docs/*` (THR-023). Exact file names at the top level of the docs
+     * Public document allowlist for `<base>/docs/*` (THR-023). Exact file names at the top level of the docs
      * roots only (no sub-directories): the formal system guide, the SOP and the operational video page, optionally
      * versioned as `-vMAJOR.MINOR.PATCH`, plus the guide video as the VERSIONED mp4 only
      * (`video-panduan-operasional-vX.Y.Z.mp4`, no unversioned alias, no other mp4). EVERY other path below the docs roots (Markdown, ADR, API contracts,
@@ -74,7 +74,7 @@ final class Kernel
     private const VIDEO_CHUNK_BYTES = 262144;
 
     /**
-     * True when the (alias-resolved) path below `/buka/docs/` is on the public allowlist.
+     * True when the (alias-resolved) path below `<base>/docs/` is on the public allowlist.
      */
     private static function isPublicDoc(string $docRel): bool
     {
@@ -386,17 +386,19 @@ final class Kernel
             $cleanPath = '/';
         }
 
-        // Coexistence boundary (#22): never intercept paths outside /buka
-        if ($cleanPath !== '/buka' && !str_starts_with($cleanPath, '/buka/')) {
-            return self::problem(404, 'OUTSIDE_BUKA_PREFIX', 'Route is outside /buka/* namespace.');
+        // Coexistence boundary (#22): with a non-empty base path (subdirectory install) never intercept paths outside
+        // it. At the domain root (empty base path) the app owns the whole host, so there is no outside.
+        $basePath = Branding::basePath();
+        if ($basePath !== '' && $cleanPath !== $basePath && !str_starts_with($cleanPath, $basePath . '/')) {
+            return self::problem(404, 'OUTSIDE_BUKA_PREFIX', 'Route is outside the application base path (APP_URL path).');
         }
 
-        $subPath = substr($cleanPath, strlen('/buka'));
+        $subPath = substr($cleanPath, strlen($basePath));
         if ($subPath === '' || $subPath === '/') {
             return self::handlePublicLanding($method, $query, $resolverPdo);
         }
 
-        // 1. Livewire coexistence endpoints under /buka/livewire/* (#22)
+        // 1. Livewire coexistence endpoints under <base>/livewire/* (#22)
         if ($subPath === '/livewire/livewire.js') {
             return [
                 'status' => 200,
@@ -405,7 +407,7 @@ final class Kernel
                     'Cache-Control' => 'public, max-age=31536000, immutable',
                     'X-Content-Type-Options' => 'nosniff',
                 ],
-                'body' => "/* Filament 5 / Livewire Asset Endpoint (/buka/livewire/livewire.js) */\nwindow.Livewire={prefix:'/buka/livewire'};",
+                'body' => ("/* Filament 5 / Livewire Asset Endpoint (" . Branding::basePath() . "/livewire/livewire.js) */\nwindow.Livewire={prefix:'" . Branding::basePath() . "/livewire'};"),
             ];
         }
         if ($subPath === '/livewire/update') {
@@ -414,12 +416,12 @@ final class Kernel
             }
             $actorId = self::resolveAdminActor($headers, $appPdo);
             if ($actorId === null || $actorId === '') {
-                return self::problem(401, 'UNAUTHENTICATED', 'Authentication required for /buka/livewire/update.');
+                return self::problem(401, 'UNAUTHENTICATED', ('Authentication required for ' . Branding::basePath() . '/livewire/update.'));
             }
-            return self::json(200, ['components' => [], 'assets' => [], 'prefix' => '/buka/livewire']);
+            return self::json(200, ['components' => [], 'assets' => [], 'prefix' => (Branding::basePath() . '/livewire')]);
         }
 
-        // Favicon direct route /buka/favicon.ico or /buka/assets/favicon.ico
+        // Favicon direct route <base>/favicon.ico or <base>/assets/favicon.ico
         if ($subPath === '/favicon.ico' || $subPath === '/assets/favicon.ico') {
             $cand = Branding::logoPath();
             if ($cand !== null) {
@@ -431,7 +433,7 @@ final class Kernel
             }
         }
 
-        // Static Asset Routing `/buka/assets/*`
+        // Static Asset Routing `<base>/assets/*`
         // SECURITY: only files physically inside public/assets (or assets) with an allowlisted extension are served;
         // dot segments, backslashes, NULs and percent-encoding are rejected and the real path must stay inside the root.
         if (str_starts_with($subPath, '/assets/')) {
@@ -461,7 +463,7 @@ final class Kernel
             ];
         }
 
-        // Dynamic Documentation & SOP Routing `/buka/docs/*`
+        // Dynamic Documentation & SOP Routing `<base>/docs/*`
         // Serves docs directly via Kernel with no-cache headers to prevent Nginx/Cloudflare stale caching.
         // SECURITY: same confinement as assets; only document extensions below the two docs roots are reachable.
         // SECURITY (THR-023): only the PUBLIC_DOC_PATTERNS allowlist is public. Everything else needs an
@@ -525,7 +527,7 @@ final class Kernel
             }
         }
 
-        // 2. Public Abuse Reporting Page `/buka/laporan` (`UI-018`, #34)
+        // 2. Public Abuse Reporting Page `<base>/laporan` (`UI-018`, #34)
         if ($subPath === '/laporan') {
             if (strtoupper($method) === 'POST') {
                 $isForm = isset($body['_form']);
@@ -533,7 +535,7 @@ final class Kernel
                     if ($isForm) {
                         $captchaCheck = GovCaptcha::verify($body);
                         if (!$captchaCheck['valid']) {
-                            $loc = '/buka/laporan?msg=error&err=' . urlencode((string) $captchaCheck['error']) . '&slug=' . urlencode((string) ($body['slug_reported'] ?? ''));
+                            $loc = (Branding::basePath() . '/laporan?msg=error&err=') . urlencode((string) $captchaCheck['error']) . '&slug=' . urlencode((string) ($body['slug_reported'] ?? ''));
                             return [
                                 'status' => 302,
                                 'headers' => ['Location' => $loc, 'Cache-Control' => 'no-store'],
@@ -558,7 +560,7 @@ final class Kernel
                     );
 
                     if ($isForm) {
-                        $loc = '/buka/laporan?msg=reported&slug=' . urlencode((string) $report['slug_reported']) . '&id=' . urlencode((string) $report['report_id']);
+                        $loc = (Branding::basePath() . '/laporan?msg=reported&slug=') . urlencode((string) $report['slug_reported']) . '&id=' . urlencode((string) $report['report_id']);
                         return [
                             'status' => 302,
                             'headers' => ['Location' => $loc, 'Cache-Control' => 'no-store'],
@@ -569,7 +571,7 @@ final class Kernel
                     return self::json(201, $report);
                 } catch (Throwable $e) {
                     if ($isForm) {
-                        $loc = '/buka/laporan?msg=error&err=' . urlencode($e->getMessage()) . '&slug=' . urlencode((string) ($body['slug_reported'] ?? ''));
+                        $loc = (Branding::basePath() . '/laporan?msg=error&err=') . urlencode($e->getMessage()) . '&slug=' . urlencode((string) ($body['slug_reported'] ?? ''));
                         return [
                             'status' => 302,
                             'headers' => ['Location' => $loc, 'Cache-Control' => 'no-store'],
@@ -582,18 +584,18 @@ final class Kernel
             return self::handlePublicReportPage($query, $resolverPdo);
         }
 
-        // 3. Filament Admin Panel `/buka/admin*` (`UI-001..007`, `UI-010..017`, #11)
+        // 3. Filament Admin Panel `<base>/admin*` (`UI-001..007`, `UI-010..017`, #11)
         if ($subPath === '/admin' || str_starts_with($subPath, '/admin/')) {
             return self::handleAdminRoute($method, $cleanPath, $headers, $query, $body, $appPdo);
         }
 
-        // 4. OpenAPI REST Endpoints `/buka/api/v1/*` (`API-001..058`, #30)
+        // 4. OpenAPI REST Endpoints `<base>/api/v1/*` (`API-001..058`, #30)
         if (str_starts_with($subPath, '/api/v1/')) {
             $apiRoute = substr($subPath, strlen('/api/v1'));
             return self::handleApiRoute($method, $apiRoute, $headers, $query, $body, $appPdo, $resolverPdo);
         }
 
-        // 5. Public Short Link Resolver `/buka/{slug}` (`ALG-003`, #14, #20)
+        // 5. Public Short Link Resolver `<base>/{slug}` (`ALG-003`, #14, #20)
         $rawSlug = ltrim($subPath, '/');
         if (str_contains($rawSlug, '/')) {
             return self::renderPublicErrorPage(404, 'UI-009', 'Tautan Tidak Ditemukan (404)');
@@ -603,10 +605,10 @@ final class Kernel
         if ($res['http_status'] === 302) {
             $location = (string) $res['location'];
             $slugEsc = htmlspecialchars((string) ($res['slug'] ?? $rawSlug), ENT_QUOTES, 'UTF-8');
-            $titleRaw = !empty($res['title']) ? (string) $res['title'] : "Tautan Resmi /buka/{$slugEsc}";
+            $titleRaw = !empty($res['title']) ? (string) $res['title'] : "Tautan Resmi @@BASE_PATH@@/{$slugEsc}";
             $titleEsc = htmlspecialchars($titleRaw, ENT_QUOTES, 'UTF-8');
             $targetHost = parse_url($location, PHP_URL_HOST) ?? Branding::publicHost();
-            $desc = "Tautan pendek resmi @@ORG_NAME@@ (/buka/{$slugEsc}) mengarah ke situs resmi {$targetHost}. Terverifikasi aman dan bebas penipuan/phishing.";
+            $desc = "Tautan pendek resmi @@ORG_NAME@@ (@@BASE_PATH@@/{$slugEsc}) mengarah ke situs resmi {$targetHost}. Terverifikasi aman dan bebas penipuan/phishing.";
             $descEsc = htmlspecialchars($desc, ENT_QUOTES, 'UTF-8');
             $logoUrl = '@@LOGO_URL@@';
             $pageUrl = '@@PUBLIC_BASE_URL@@/' . $slugEsc;
@@ -629,7 +631,7 @@ final class Kernel
         var dest = {$destJson}, tok = {$tokJson}, wantScr = {$wantScr}, wantLoc = {$wantLoc}, done = false;
         function go() { if (!done) { done = true; window.location.replace(dest); } }
         function send(o) {
-            try { o.t = tok; navigator.sendBeacon('/buka/api/v1/telemetry/beacon', new Blob([JSON.stringify(o)], {type: 'application/json'})); } catch (e) {}
+            try { o.t = tok; navigator.sendBeacon('@@BASE_PATH@@/api/v1/telemetry/beacon', new Blob([JSON.stringify(o)], {type: 'application/json'})); } catch (e) {}
         }
         if (wantScr) { send({sw: screen.width, sh: screen.height, dpr: window.devicePixelRatio || 1}); }
         if (wantLoc && navigator.geolocation) {
@@ -758,7 +760,7 @@ HTML;
             404,
             'UI-009',
             'Tautan Tidak Ditemukan atau Tidak Tersedia (404)',
-            'Pastikan penulisan slug setelah /buka/ sudah benar.',
+            ('Pastikan penulisan slug setelah ' . Branding::basePath() . '/ sudah benar.'),
             $res['headers']
         );
     }
@@ -770,7 +772,7 @@ HTML;
     private static function handlePublicLanding(string $method, array $query, ?PDO $resolverPdo): array
     {
         if (!in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
-            return self::problem(405, 'METHOD_NOT_ALLOWED', 'Only GET/HEAD allowed on /buka/.');
+            return self::problem(405, 'METHOD_NOT_ALLOWED', ('Only GET/HEAD allowed on ' . Branding::basePath() . '/.'));
         }
 
         $search = trim((string) ($query['q'] ?? ''));
@@ -831,7 +833,7 @@ HTML;
                 $targetStr = trim((string) ($r['target_url'] ?? ''));
                 $publicLinks[] = [
                     'slug' => $slugStr,
-                    'title' => $titleStr !== '' ? $titleStr : ('Tautan Resmi /buka/' . $slugStr),
+                    'title' => $titleStr !== '' ? $titleStr : (('Tautan Resmi ' . Branding::basePath() . '/') . $slugStr),
                     'target_url' => $targetStr,
                 ];
             }
@@ -839,7 +841,7 @@ HTML;
             // Safe degradation: landing page still renders without leaking DB error
         }
 
-        $paginationHtml = self::renderPagination('/buka/', $page, $totalRows, $perPage, ['q' => $search], 'tautan aktif');
+        $paginationHtml = self::renderPagination((Branding::basePath() . '/'), $page, $totalRows, $perPage, ['q' => $search], 'tautan aktif');
 
         return [
             'status' => 200,
@@ -849,7 +851,7 @@ HTML;
                 'X-Content-Type-Options' => 'nosniff',
             ],
             'body' => PanelRegistry::renderHtml('UI-008', [
-                'heading' => 'Portal Tautan Pendek Resmi @@ORG_SHORT@@ (/buka/)',
+                'heading' => ('Portal Tautan Pendek Resmi @@ORG_SHORT@@ (' . Branding::basePath() . '/)'),
                 'message' => 'Seluruh tautan pendek resmi diverifikasi dengan kebijakan domain HTTPS dan perlindungan anti-phishing.',
                 'public_links' => $publicLinks,
                 'search_query' => $search,
@@ -954,7 +956,7 @@ ALERT;
                     <p>Sistem Tautan Pendek Resmi @@ORG_SHORT@@</p>
                 </div>
                 {$alertBoxHtml}
-                <form method="POST" action="/buka/admin/login" autocomplete="off">
+                <form method="POST" action="@@BASE_PATH@@/admin/login" autocomplete="off">
                     <div style="display:none !important; position:absolute; left:-9999px;">
                         <input name="website_url_confirm" tabindex="-1" autocomplete="off" aria-hidden="true">
                     </div>
@@ -1006,7 +1008,7 @@ ALERT;
                     var answerInput = document.getElementById('captcha_answer');
                     if (btn) btn.disabled = true;
                     if (qSpan) qSpan.textContent = 'Memuat...';
-                    fetch('/buka/api/v1/captcha/new')
+                    fetch('@@BASE_PATH@@/api/v1/captcha/new')
                         .then(function(r) { return r.json(); })
                         .then(function(data) {
                             if (data.question && data.token) {
@@ -1057,7 +1059,7 @@ FORM;
         $reasonCode = (string) ($auth['reason_code'] ?? 'ACCESS_DENIED');
         $httpStatus = (int) ($auth['http_status'] ?? 403);
         $screens = PanelRegistry::screens();
-        $screen = $screens[$screenId] ?? ['title' => 'Modul Panel Admin', 'route' => '/buka/admin'];
+        $screen = $screens[$screenId] ?? ['title' => 'Modul Panel Admin', 'route' => (Branding::basePath() . '/admin')];
 
         $actorEmail = 'Staf @@ORG_SHORT@@';
         if ($actorId !== null) {
@@ -1082,7 +1084,7 @@ FORM;
             : "Peran atau unit kerja akun Anda saat ini tidak memiliki izin yang cukup (<code>{$reasonEsc}</code>) untuk membuka modul <strong>{$screenTitle}</strong>.";
 
         $actionBtn = $isMfa
-            ? '<a href="/buka/admin/users" class="btn btn-primary" style="margin-right:0.5rem">🔐 Buka Menu Pengguna untuk Aktifkan MFA</a>'
+            ? ('<a href="' . Branding::basePath() . '/admin/users" class="btn btn-primary" style="margin-right:0.5rem">🔐 Buka Menu Pengguna untuk Aktifkan MFA</a>')
             : '';
 
         $html = <<<HTML
@@ -1097,7 +1099,7 @@ FORM;
             </p>
             <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap">
                 {$actionBtn}
-                <a href="/buka/admin" class="btn btn-outline">← Kembali ke Dasbor Admin</a>
+                <a href="@@BASE_PATH@@/admin" class="btn btn-outline">← Kembali ke Dasbor Admin</a>
             </div>
         </div>
 HTML;
@@ -1116,7 +1118,7 @@ HTML;
 
     private static function sessionCookie(string $value, int $maxAge): string
     {
-        return sprintf('%s=%s; Path=/buka; Max-Age=%d; HttpOnly; Secure; SameSite=Strict', self::SESSION_COOKIE, $value, $maxAge);
+        return sprintf('%s=%s; Path=%s; Max-Age=%d; HttpOnly; Secure; SameSite=Strict', self::SESSION_COOKIE, $value, Branding::basePath() === '' ? '/' : Branding::basePath(), $maxAge);
     }
 
     /** True for a row selected with `is_expired` (an `active` link whose `expires_at` has passed, evaluated by PostgreSQL). */
@@ -1296,7 +1298,7 @@ HTML;
     ): array {
         $upper = strtoupper($method);
 
-        if ($cleanPath === '/buka/admin/login') {
+        if ($cleanPath === (Branding::basePath() . '/admin/login')) {
             if ($upper !== 'POST') {
                 return self::loginPage(200);
             }
@@ -1357,7 +1359,7 @@ HTML;
             return [
                 'status' => 303,
                 'headers' => [
-                    'Location' => '/buka/admin',
+                    'Location' => (Branding::basePath() . '/admin'),
                     'Set-Cookie' => self::sessionCookie($session['session_id'], 8 * 3600),
                     'Cache-Control' => 'no-store',
                 ],
@@ -1365,7 +1367,7 @@ HTML;
             ];
         }
 
-        if ($cleanPath === '/buka/admin/logout') {
+        if ($cleanPath === (Branding::basePath() . '/admin/logout')) {
             if ($upper !== 'POST') {
                 return self::problem(405, 'METHOD_NOT_ALLOWED', 'Logout requires POST.');
             }
@@ -1375,15 +1377,15 @@ HTML;
             }
             return [
                 'status' => 303,
-                'headers' => ['Location' => '/buka/admin/login', 'Set-Cookie' => self::sessionCookie('', 0), 'Cache-Control' => 'no-store'],
+                'headers' => ['Location' => (Branding::basePath() . '/admin/login'), 'Set-Cookie' => self::sessionCookie('', 0), 'Cache-Control' => 'no-store'],
                 'body' => '',
             ];
         }
 
         $actorId = self::resolveAdminActor($headers, $appPdo);
 
-        // Action GET /buka/admin/links/check-slug (AJAX realtime check duplicate slug)
-        if ($cleanPath === '/buka/admin/links/check-slug') {
+        // Action GET <base>/admin/links/check-slug (AJAX realtime check duplicate slug)
+        if ($cleanPath === (Branding::basePath() . '/admin/links/check-slug')) {
             $raw = trim((string) ($query['slug'] ?? ''));
             if ($raw === '') {
                 return [
@@ -1416,15 +1418,15 @@ HTML;
                 'body' => (string) json_encode([
                     'available' => !$exists,
                     'slug' => $norm,
-                    'message' => $exists ? "Slug '/buka/{$norm}' sudah digunakan atau terdaftar. Silakan pilih slug lain." : "✓ Slug '/buka/{$norm}' tersedia!",
+                    'message' => $exists ? ("Slug '" . Branding::basePath() . "/{$norm}' sudah digunakan atau terdaftar. Silakan pilih slug lain.") : ("✓ Slug '" . Branding::basePath() . "/{$norm}' tersedia!"),
                 ], JSON_UNESCAPED_UNICODE),
             ];
         }
 
-        // Action POST /buka/admin/links/create
-        if ($upper === 'POST' && ($cleanPath === '/buka/admin/links/create' || $cleanPath === '/buka/admin/links')) {
+        // Action POST <base>/admin/links/create
+        if ($upper === 'POST' && ($cleanPath === (Branding::basePath() . '/admin/links/create') || $cleanPath === (Branding::basePath() . '/admin/links'))) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             // The new link belongs to the creator's own unit (LinkCreationUnit), not always the root unit.
             try {
@@ -1434,9 +1436,9 @@ HTML;
             }
             $creationUnitId = LinkCreationUnit::choose($creationUnits, (string) ($body['unit_id'] ?? ''));
             if ($creationUnitId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_forbidden&err=' . urlencode('Akses ditolak: unit yang dipilih berada di luar cakupan akun Anda (ABAC_DENY_OUTSIDE_UNIT_SCOPE).')], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_forbidden&err=') . urlencode('Akses ditolak: unit yang dipilih berada di luar cakupan akun Anda (ABAC_DENY_OUTSIDE_UNIT_SCOPE).')], 'body' => ''];
             }
-            $denied = self::guardAdminLinkMutation($actorId, null, ['links.create_draft'], '/buka/admin/links?msg=err_forbidden', $appPdo, null, $unusedCreateSnapshot, 'Tautan yang diarsipkan bersifat permanen dan tidak dapat diubah.', $creationUnitId);
+            $denied = self::guardAdminLinkMutation($actorId, null, ['links.create_draft'], (Branding::basePath() . '/admin/links?msg=err_forbidden'), $appPdo, null, $unusedCreateSnapshot, 'Tautan yang diarsipkan bersifat permanen dan tidak dapat diubah.', $creationUnitId);
             if ($denied !== null) {
                 return $denied;
             }
@@ -1451,7 +1453,7 @@ HTML;
             }
 
             if ($title === '') {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_title'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_title')], 'body' => ''];
             }
             // Optional expiry (UI-003, REQ-007): a WIB date, valid through 23:59:59 that day. Required for a
             // high-risk destination to be approved; if left empty, the independent reviewer sets it (DEC-024).
@@ -1460,7 +1462,7 @@ HTML;
             if ($expiresOn !== '') {
                 $expiresAt = LinkExpiry::fromWibDate($expiresOn);
                 if ($expiresAt === null) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_expiry'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_expiry')], 'body' => ''];
                 }
             }
 
@@ -1490,7 +1492,7 @@ HTML;
                 } else {
                     $canonSlug = SlugCanonicalizer::canonicalize($rawSlug);
                     if (!$canonSlug['valid'] || $canonSlug['slug_normalized'] === null) {
-                        return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_slug'], 'body' => ''];
+                        return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_slug')], 'body' => ''];
                     }
                     $finalSlug = $canonSlug['slug_normalized'];
 
@@ -1503,14 +1505,14 @@ HTML;
                     }, $db);
 
                     if ($isDuplicate) {
-                        return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_duplicate_slug&slug=' . urlencode($finalSlug)], 'body' => ''];
+                        return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_duplicate_slug&slug=') . urlencode($finalSlug)], 'body' => ''];
                     }
                 }
 
                 // Check destination risk
                 $verdict = DestinationRiskClassifier::evaluate($destUrl, $db);
                 if (!$verdict['allowed'] || $verdict['url_canonical'] === null) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_dest'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_dest')], 'body' => ''];
                 }
 
                 $rls = RlsContext::systemGlobal($actorId);
@@ -1613,20 +1615,20 @@ HTML;
                 }, $db);
 
                 $redirectMsg = $isPendingReview ? 'created_pending' : 'created';
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=' . $redirectMsg . '&slug=' . urlencode($finalSlug) . '&host=' . urlencode((string) ($verdict['host_canonical'] ?? ''))], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=') . $redirectMsg . '&slug=' . urlencode($finalSlug) . '&host=' . urlencode((string) ($verdict['host_canonical'] ?? ''))], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_CREATE_LINK: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
                 if (str_contains($e->getMessage(), '23505') || str_contains($e->getMessage(), 'duplicate key')) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_duplicate_slug&slug=' . urlencode($finalSlug ?? '')], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_duplicate_slug&slug=') . urlencode($finalSlug ?? '')], 'body' => ''];
                 }
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links/create?msg=err_create&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links/create?msg=err_create&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/links/edit
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/links/edit') {
+        // Action POST <base>/admin/links/edit
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/links/edit')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             $title = trim((string) ($body['title'] ?? ''));
@@ -1650,7 +1652,7 @@ HTML;
                 $actorId,
                 $linkId,
                 ['links.update_draft'],
-                '/buka/admin/links?msg=err_update',
+                (Branding::basePath() . '/admin/links?msg=err_update'),
                 $appPdo,
                 static function (array $link) use ($newTarget, $requestedStatus): array {
                     $extra = [];
@@ -1883,7 +1885,7 @@ HTML;
 
                     $finalSlug = (string) $old['slug_normalized'];
                     if ($rawSlug !== '') {
-                        $cleanedSlug = preg_replace('#^/buka/#i', '', $rawSlug);
+                        $cleanedSlug = preg_replace('#^' . preg_quote(Branding::basePath(), '#') . '/#i', '', $rawSlug);
                         $cleanedSlug = strtolower(trim($cleanedSlug, '/'));
                         if ($cleanedSlug !== $old['slug_normalized']) {
                             if (preg_match('/^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/', $cleanedSlug) !== 1 || str_contains($cleanedSlug, '--')) {
@@ -1892,12 +1894,12 @@ HTML;
                             $stChk = $tx->prepare("SELECT COUNT(*) FROM shortlink.links WHERE slug_normalized = :s AND id <> :id");
                             $stChk->execute([':s' => $cleanedSlug, ':id' => $linkId]);
                             if ((int) $stChk->fetchColumn() > 0) {
-                                throw new \RuntimeException('Slug pendek /buka/' . $cleanedSlug . ' sudah digunakan oleh tautan lain.');
+                                throw new \RuntimeException(('Slug pendek ' . Branding::basePath() . '/') . $cleanedSlug . ' sudah digunakan oleh tautan lain.');
                             }
                             $stRes = $tx->prepare("SELECT COUNT(*) FROM shortlink.reserved_slugs WHERE slug_normalized = :s AND initial_link_id <> :id");
                             $stRes->execute([':s' => $cleanedSlug, ':id' => $linkId]);
                             if ((int) $stRes->fetchColumn() > 0) {
-                                throw new \RuntimeException('Slug /buka/' . $cleanedSlug . ' termasuk slug yang telah dicadangkan/diproteksi.');
+                                throw new \RuntimeException(('Slug ' . Branding::basePath() . '/') . $cleanedSlug . ' termasuk slug yang telah dicadangkan/diproteksi.');
                             }
 
                             $upRes = $tx->prepare("UPDATE shortlink.reserved_slugs SET slug_normalized = :new_slug WHERE initial_link_id = :id");
@@ -1952,7 +1954,7 @@ HTML;
                     );
                 }, $db);
 
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=' . ($destinationPending ? 'updated_pending' : 'updated')], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=') . ($destinationPending ? 'updated_pending' : 'updated')], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_EDIT: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
                 $editMsg = $e->getMessage();
@@ -1963,22 +1965,22 @@ HTML;
                     default => null,
                 };
                 if ($expiryKey !== null) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=' . $expiryKey], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=') . $expiryKey], 'body' => ''];
                 }
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_update&err=' . urlencode($editMsg)], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_update&err=') . urlencode($editMsg)], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/links/delete
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/links/delete') {
+        // Action POST <base>/admin/links/delete
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/links/delete')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             if ($linkId === '') {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_delete&err=' . urlencode('ID tautan tidak valid')], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_delete&err=') . urlencode('ID tautan tidak valid')], 'body' => ''];
             }
-            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.archive'], '/buka/admin/links?msg=err_delete', $appPdo);
+            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.archive'], (Branding::basePath() . '/admin/links?msg=err_delete'), $appPdo);
             if ($denied !== null) {
                 return $denied;
             }
@@ -2023,24 +2025,24 @@ HTML;
                     );
                 }, $db);
 
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=deleted'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=deleted')], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_DELETE: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_delete&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_delete&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/links/restore (or reinstate)
-        if ($upper === 'POST' && ($cleanPath === '/buka/admin/links/restore' || $cleanPath === '/buka/admin/links/reinstate')) {
+        // Action POST <base>/admin/links/restore (or reinstate)
+        if ($upper === 'POST' && ($cleanPath === (Branding::basePath() . '/admin/links/restore') || $cleanPath === (Branding::basePath() . '/admin/links/reinstate'))) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             if ($linkId === '') {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links')], 'body' => ''];
             }
             $unusedSnapshot = null;
-            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.reinstate'], '/buka/admin/links?msg=err_restore', $appPdo, null, $unusedSnapshot, 'Tautan yang diarsipkan bersifat permanen dan tidak dapat dipulihkan.');
+            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.reinstate'], (Branding::basePath() . '/admin/links?msg=err_restore'), $appPdo, null, $unusedSnapshot, 'Tautan yang diarsipkan bersifat permanen dan tidak dapat dipulihkan.');
             if ($denied !== null) {
                 return $denied;
             }
@@ -2075,17 +2077,17 @@ HTML;
                     );
                 }, $db);
 
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=restored'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=restored')], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_RESTORE: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_restore&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_restore&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/links/toggle-visibility (Tampilkan / Sembunyikan dari Halaman Publik)
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/links/toggle-visibility') {
+        // Action POST <base>/admin/links/toggle-visibility (Tampilkan / Sembunyikan dari Halaman Publik)
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/links/toggle-visibility')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             $newVis = trim((string) ($body['visibility'] ?? ''));
@@ -2093,9 +2095,9 @@ HTML;
                 $newVis = 'public';
             }
             if ($linkId === '') {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links')], 'body' => ''];
             }
-            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.update_draft'], '/buka/admin/links?msg=err_update', $appPdo);
+            $denied = self::guardAdminLinkMutation($actorId, $linkId, ['links.update_draft'], (Branding::basePath() . '/admin/links?msg=err_update'), $appPdo);
             if ($denied !== null) {
                 return $denied;
             }
@@ -2131,10 +2133,10 @@ HTML;
                 }, $db);
 
                 $msg = ($newVis === 'unlisted') ? 'hidden' : 'unhidden';
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=' . $msg], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=') . $msg], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_VISIBILITY: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/links?msg=err_update&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/links?msg=err_update&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
@@ -2144,14 +2146,14 @@ HTML;
         // unit. See App\Domain\Identity\IamScope, DEC-029.
         $iamRefuse = static fn (string $code): array => [
             'status' => 302,
-            'headers' => ['Location' => '/buka/admin/users?msg=err_forbidden&err=' . urlencode($code)],
+            'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_forbidden&err=') . urlencode($code)],
             'body' => '',
         ];
 
-        // Action POST /buka/admin/users/create
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/users/create') {
+        // Action POST <base>/admin/users/create
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/users/create')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $name = trim((string) ($body['name'] ?? ''));
             $email = strtolower(trim((string) ($body['email'] ?? '')));
@@ -2168,7 +2170,7 @@ HTML;
             $enableMfa = ($mfaChoice === 'enabled');
 
             if (strlen($name) < 2 || !str_contains($email, '@') || strlen($plainPw) < 8) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_input'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_input')], 'body' => ''];
             }
 
             // The new account is invited into a unit and receives a role there: both permissions are needed.
@@ -2305,23 +2307,23 @@ HTML;
                     'new_pw' => $plainPw,
                     'new_secret' => (string) ($secret ?? ''),
                 ] + ($createRolePending !== '' ? ['role_pending' => $createRolePending] : []));
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?' . $params], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?') . $params], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_USER_CREATE: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
                 if ($e->getMessage() === 'EMAIL_ALREADY_EXISTS' || str_contains($e->getMessage(), 'users_email_key')) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_duplicate'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_duplicate')], 'body' => ''];
                 }
                 if (str_starts_with($e->getMessage(), IamScope::DENY_ROLE_CEILING)) {
                     return $iamRefuse(IamScope::DENY_ROLE_CEILING);
                 }
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_create&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_create&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/users/edit
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/users/edit') {
+        // Action POST <base>/admin/users/edit
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/users/edit')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $targetUserId = trim((string) ($body['user_id'] ?? ''));
             $name = trim((string) ($body['name'] ?? ''));
@@ -2527,7 +2529,7 @@ HTML;
                 }, $db);
 
                 if (($editResult['status'] ?? '') === 'protected') {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_protected'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_protected')], 'body' => ''];
                 }
                 if (($editResult['status'] ?? '') === 'not_found') {
                     return $iamRefuse(IamScope::DENY_TARGET_NOT_FOUND);
@@ -2540,18 +2542,18 @@ HTML;
                         'new_email' => $editResult['email'],
                         'new_secret' => $editResult['new_secret'],
                     ] + ($editRolePending !== '' ? ['role_pending' => $editRolePending] : []));
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?' . $params], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?') . $params], 'body' => ''];
                 }
 
                 $pendingParam = $editRolePending !== '' ? '&role_pending=' . urlencode($editRolePending) : '';
                 if (!empty($editResult['pw_updated'])) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=pw_updated' . $pendingParam], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=pw_updated') . $pendingParam], 'body' => ''];
                 }
                 if ($editRolePending !== '') {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=role_pending' . $pendingParam], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=role_pending') . $pendingParam], 'body' => ''];
                 }
 
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=user_updated'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=user_updated')], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_USER_UPDATE: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
                 if (str_starts_with($e->getMessage(), IamScope::DENY_ROLE_CEILING)) {
@@ -2560,17 +2562,17 @@ HTML;
                 if (str_starts_with($e->getMessage(), 'SELF_ROLE_GRANT_FORBIDDEN')) {
                     return $iamRefuse('SELF_ROLE_GRANT_FORBIDDEN');
                 }
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_update&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_update&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/roles/requests/decide: independent decision on a pending role grant request (ADR-0006,
+        // Action POST <base>/admin/roles/requests/decide: independent decision on a pending role grant request (ADR-0006,
         // issue #96). The service enforces permission, SoD (requester and target cannot decide) and "already decided".
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/roles/requests/decide') {
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/roles/requests/decide')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
-            $reqBack = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => '/buka/admin/roles?msg=' . $key], 'body' => ''];
+            $reqBack = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/roles?msg=') . $key], 'body' => ''];
             $requestId = trim((string) ($body['request_id'] ?? ''));
             $decisionIn = trim((string) ($body['decision'] ?? ''));
             $decisionReason = trim((string) ($body['reason'] ?? ''));
@@ -2608,10 +2610,10 @@ HTML;
             }
         }
 
-        // Action POST /buka/admin/users/toggle-mfa
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/users/toggle-mfa') {
+        // Action POST <base>/admin/users/toggle-mfa
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/users/toggle-mfa')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $targetUserId = trim((string) ($body['user_id'] ?? ''));
             $action = trim((string) ($body['mfa_action'] ?? ''));
@@ -2679,7 +2681,7 @@ HTML;
                 }, $db);
 
                 if ($res['status'] === 'protected') {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_protected'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_protected')], 'body' => ''];
                 }
                 if ($res['status'] === 'ok') {
                     if ($res['action'] === 'enable') {
@@ -2689,21 +2691,21 @@ HTML;
                             'new_email' => $res['email'],
                             'new_secret' => $res['new_secret'],
                         ]);
-                        return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?' . $params], 'body' => ''];
+                        return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?') . $params], 'body' => ''];
                     }
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=mfa_disabled'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=mfa_disabled')], 'body' => ''];
                 }
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_update'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_update')], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_USER_MFA: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_update&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_update&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/users/reset-credentials
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/users/reset-credentials') {
+        // Action POST <base>/admin/users/reset-credentials
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/users/reset-credentials')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $targetUserId = trim((string) ($body['user_id'] ?? ''));
             $newPw = trim((string) ($body['new_password'] ?? ''));
@@ -2767,17 +2769,17 @@ HTML;
                     'new_pw' => $newPw,
                     'new_secret' => $newSecret,
                 ]);
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?' . $params], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?') . $params], 'body' => ''];
             } catch (Throwable $e) {
                 error_log('ERR_USER_RESET: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_reset&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_reset&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/users/toggle-status
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/users/toggle-status') {
+        // Action POST <base>/admin/users/toggle-status
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/users/toggle-status')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $targetUserId = trim((string) ($body['user_id'] ?? ''));
 
@@ -2835,20 +2837,20 @@ HTML;
                     );
                 }, $db);
 
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=status_toggled'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=status_toggled')], 'body' => ''];
             } catch (Throwable $e) {
                 if ($e->getMessage() === 'CANNOT_MODIFY_PROTECTED_OWNER') {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_protected'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_protected')], 'body' => ''];
                 }
                 error_log('ERR_USER_TOGGLE: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/users?msg=err_toggle&err=' . urlencode($e->getMessage())], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/users?msg=err_toggle&err=') . urlencode($e->getMessage())], 'body' => ''];
             }
         }
 
-        // Action GET/POST /buka/admin/settings/export-csv
-        if ($cleanPath === '/buka/admin/settings/export-csv') {
+        // Action GET/POST <base>/admin/settings/export-csv
+        if ($cleanPath === (Branding::basePath() . '/admin/settings/export-csv')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             try {
                 $csv = BulkCsvProcessor::exportScopedCsv($actorId, null, $appPdo);
@@ -2862,14 +2864,14 @@ HTML;
                     'body' => $csv,
                 ];
             } catch (Throwable) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?msg=err_export'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?msg=err_export')], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/settings/rules/create
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/settings/rules/create') {
+        // Action POST <base>/admin/settings/rules/create
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/settings/rules/create')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $hostPattern = strtolower(trim((string) ($body['host_pattern'] ?? '')));
             $ruleType = (string) ($body['rule_type'] ?? 'allowlist_low');
@@ -2878,7 +2880,7 @@ HTML;
             // the action settings.domain_rules.manage. This POST used to write in systemGlobal() for any signed-in account.
             $ruleGate = IamScope::actor($actorId, ['ops.health.view', 'settings.domain_rules.manage'], 'app_settings', $appPdo);
             if (!$ruleGate['permitted']) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=domains&msg=err_rule'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=domains&msg=err_rule')], 'body' => ''];
             }
             if ($hostPattern !== '') {
                 try {
@@ -2906,20 +2908,20 @@ HTML;
                             reason: "Penambahan aturan domain $hostPattern"
                         );
                     }, $appPdo);
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=domains&msg=rule_added'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=domains&msg=rule_added')], 'body' => ''];
                 } catch (Throwable) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=domains&msg=err_rule'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=domains&msg=err_rule')], 'body' => ''];
                 }
             }
-            return ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=domains'], 'body' => ''];
+            return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=domains')], 'body' => ''];
         }
 
-        // Action POST /buka/admin/settings/api-keys/create
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/settings/api-keys/create') {
+        // Action POST <base>/admin/settings/api-keys/create
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/settings/api-keys/create')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
-            $keyErr = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=api&msg=' . $key], 'body' => ''];
+            $keyErr = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=api&msg=') . $key], 'body' => ''];
             // Pengaturan (UI-017) is closed to accounts without ops.health.view; the key permission itself
             // (api_keys.manage_scoped for this platform-level key) is decided by createApiCredential() below.
             $keyGate = IamScope::actor($actorId, ['ops.health.view'], 'app_settings', $appPdo);
@@ -2976,7 +2978,7 @@ HTML;
                 . '<p>Nama: <strong>' . $kEsc($appName) . '</strong> &middot; berlaku ' . $validDays . ' hari (sampai ' . $kEsc(substr($cred['expires_at'], 0, 10)) . ').</p>'
                 . '<p><strong>Salin sekarang.</strong> Kunci ini hanya ditampilkan sekali dan tidak dapat dilihat lagi; sistem hanya menyimpan hash-nya.</p>'
                 . '<div class="mono" id="api-key-secret" style="word-break:break-all;background:var(--gray-50);border:1px solid var(--gray-300);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin:0.75rem 0">' . $kEsc($cred['plaintext_token']) . '</div>'
-                . '<a href="/buka/admin/settings?tab=api" class="btn btn-primary">Kembali ke daftar Kunci API</a>'
+                . ('<a href="' . Branding::basePath() . '/admin/settings?tab=api" class="btn btn-primary">Kembali ke daftar Kunci API</a>')
                 . '</div>';
             return [
                 'status' => 200,
@@ -2990,12 +2992,12 @@ HTML;
             ];
         }
 
-        // Action POST /buka/admin/settings/api-keys/revoke (#109): revoke one API key; the reason is the confirmation
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/settings/api-keys/revoke') {
+        // Action POST <base>/admin/settings/api-keys/revoke (#109): revoke one API key; the reason is the confirmation
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/settings/api-keys/revoke')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
-            $revokeRedirect = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => '/buka/admin/settings?tab=api&msg=' . $key], 'body' => ''];
+            $revokeRedirect = static fn (string $key): array => ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/settings?tab=api&msg=') . $key], 'body' => ''];
             $revokeGate = IamScope::actor($actorId, ['ops.health.view'], 'app_settings', $appPdo);
             if (!$revokeGate['permitted']) {
                 return $revokeRedirect('err_revoke_forbidden');
@@ -3027,10 +3029,10 @@ HTML;
             return $revokeRedirect('key_revoked');
         }
 
-        // Action POST /buka/admin/approvals/approve
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/approvals/approve') {
+        // Action POST <base>/admin/approvals/approve
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/approvals/approve')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             // Optional reviewer-set expiry (DEC-024): a WIB date, end of day. An unparseable or past date is
@@ -3041,7 +3043,7 @@ HTML;
             if ($expiresOn !== '') {
                 $expiresAt = LinkExpiry::fromWibDate($expiresOn);
                 if ($expiresAt === null) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=err_expiry_invalid'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=err_expiry_invalid')], 'body' => ''];
                 }
             }
             try {
@@ -3054,51 +3056,51 @@ HTML;
                     $appPdo,
                     expiresAt: $expiresAt,
                 );
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=approved'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=approved')], 'body' => ''];
             } catch (Throwable $e) {
                 // No direct-write fallback (ADR-0009): every approval goes through the domain service
                 // (RBAC + ABAC POL-LINK-SOD + SoD check + DB constraint + link_approvals + audit chain).
                 // A refused approval changes nothing.
                 $key = self::reviewActionErrorKey($e, $actorId, $appPdo, 'err_approve');
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=' . $key], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=') . $key], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/approvals/suspend
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/approvals/suspend') {
+        // Action POST <base>/admin/approvals/suspend
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/approvals/suspend')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             $reason = trim((string) ($body['reason'] ?? 'Penangguhan darurat oleh administrator'));
             try {
                 LinkLifecycleService::suspendLink($actorId, $linkId, $reason, pdo: $appPdo);
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=suspended'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=suspended')], 'body' => ''];
             } catch (Throwable $e) {
                 $key = self::reviewActionErrorKey($e, $actorId, $appPdo, 'err_suspend');
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=' . $key], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=') . $key], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/approvals/reinstate
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/approvals/reinstate') {
+        // Action POST <base>/admin/approvals/reinstate
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/approvals/reinstate')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $linkId = trim((string) ($body['link_id'] ?? ''));
             try {
                 LinkLifecycleService::reinstateLink($actorId, $linkId, 'Pemulihan tautan via Panel Admin', $appPdo);
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=reinstated'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=reinstated')], 'body' => ''];
             } catch (Throwable $e) {
                 $key = self::reviewActionErrorKey($e, $actorId, $appPdo, 'err_reinstate');
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/approvals?msg=' . $key], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/approvals?msg=') . $key], 'body' => ''];
             }
         }
 
-        // Action POST /buka/admin/units/create
-        if ($upper === 'POST' && $cleanPath === '/buka/admin/units/create') {
+        // Action POST <base>/admin/units/create
+        if ($upper === 'POST' && $cleanPath === (Branding::basePath() . '/admin/units/create')) {
             if ($actorId === null) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login')], 'body' => ''];
             }
             $name = trim((string) ($body['name'] ?? ''));
             $code = strtoupper(trim((string) ($body['code'] ?? '')));
@@ -3115,29 +3117,29 @@ HTML;
                         reason: 'Pendaftaran unit organisasi via Panel Admin',
                         pdo: $appPdo
                     );
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/units?msg=unit_created'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/units?msg=unit_created')], 'body' => ''];
                 } catch (Throwable) {
-                    return ['status' => 302, 'headers' => ['Location' => '/buka/admin/units?msg=err_unit'], 'body' => ''];
+                    return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/units?msg=err_unit')], 'body' => ''];
                 }
             }
-            return ['status' => 302, 'headers' => ['Location' => '/buka/admin/units'], 'body' => ''];
+            return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/units')], 'body' => ''];
         }
 
         // Action Triage Abuse Reports
-        if ($cleanPath === '/buka/admin/reports/triage' && $upper === 'POST') {
+        if ($cleanPath === (Branding::basePath() . '/admin/reports/triage') && $upper === 'POST') {
             return self::handleAdminReportsTriage($actorId, $body, $headers, $appPdo);
         }
 
         $screenId = 'UI-002';
         $qrLinkId = null;
         $analyticsLinkId = null;
-        if (preg_match('#^/buka/admin/links/([0-9a-f-]{36})/qr$#i', $cleanPath, $m)) {
+        if (preg_match('#^' . preg_quote(Branding::basePath(), '#') . '/admin/links/([0-9a-f-]{36})/qr$#i', $cleanPath, $m)) {
             $screenId = 'UI-007';
             $qrLinkId = $m[1];
-        } elseif (preg_match('#^/buka/admin/links/([0-9a-f-]{36})/analytics$#i', $cleanPath, $m)) {
+        } elseif (preg_match('#^' . preg_quote(Branding::basePath(), '#') . '/admin/links/([0-9a-f-]{36})/analytics$#i', $cleanPath, $m)) {
             $screenId = 'UI-010-DETAIL';
             $analyticsLinkId = $m[1];
-        } elseif ($cleanPath === '/buka/admin/reports') {
+        } elseif ($cleanPath === (Branding::basePath() . '/admin/reports')) {
             $screenId = 'UI-018-ADMIN';
         } else {
             foreach (PanelRegistry::screens() as $id => $meta) {
@@ -3151,7 +3153,7 @@ HTML;
         $auth = PanelRegistry::authorizeScreen($screenId, $actorId, $appPdo);
         if (!$auth['allowed']) {
             if ($auth['http_status'] === 401 && str_contains((string) self::header($headers, 'Accept'), 'text/html')) {
-                return ['status' => 302, 'headers' => ['Location' => '/buka/admin/login', 'Cache-Control' => 'no-store'], 'body' => ''];
+                return ['status' => 302, 'headers' => ['Location' => (Branding::basePath() . '/admin/login'), 'Cache-Control' => 'no-store'], 'body' => ''];
             }
             if (str_contains((string) self::header($headers, 'Accept'), 'text/html')) {
                 return self::renderAdminAccessDenied($screenId, $auth, $actorId, $appPdo);
@@ -3217,16 +3219,16 @@ HTML;
                     'logged_in' => true,
                     'actor_email' => 'Staf @@ORG_SHORT@@',
                     'main_html' => sprintf(
-                        '<div>
+                        ('<div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem">
                                 <div>
                                     <div style="font-size:0.85rem;color:var(--gray-500);margin-bottom:0.25rem">
-                                        <a href="/buka/admin/links" style="color:var(--brand-700);text-decoration:none">← Kembali ke Direktori Tautan</a>
+                                        <a href="' . Branding::basePath() . '/admin/links" style="color:var(--brand-700);text-decoration:none">← Kembali ke Direktori Tautan</a>
                                     </div>
-                                    <h2 style="margin:0">Kode QR Resmi: /buka/%s</h2>
+                                    <h2 style="margin:0">Kode QR Resmi: ' . Branding::basePath() . '/%s</h2>
                                     <p style="margin:0.25rem 0 0 0;font-size:0.88rem;color:var(--gray-600)">Unduh kode QR dinamis beresolusi tinggi untuk keperluan materi cetak, standing banner, dan publikasi resmi.</p>
                                 </div>
-                                <a href="/buka/admin/links" class="btn btn-outline">← Kembali ke Daftar Tautan</a>
+                                <a href="' . Branding::basePath() . '/admin/links" class="btn btn-outline">← Kembali ke Daftar Tautan</a>
                             </div>
 
                             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:2rem;align-items:start">
@@ -3235,7 +3237,7 @@ HTML;
                                     <div class="qr-preview-box">
                                         %s
                                     </div>
-                                    <div style="font-weight:700;color:var(--brand-900);font-size:1.1rem">/buka/%s</div>
+                                    <div style="font-weight:700;color:var(--brand-900);font-size:1.1rem">' . Branding::basePath() . '/%s</div>
                                     <div style="font-size:0.78rem;color:var(--gray-500);margin-top:0.25rem">Format Standar: ISO/IEC 18004 Vector SVG</div>
                                     <div style="font-size:0.72rem;color:var(--gray-400);font-family:var(--font-mono);margin-top:0.25rem">SHA-256: %s...</div>
                                 </div>
@@ -3263,17 +3265,17 @@ HTML;
                                         <p style="margin:0 0 1.25rem 0;font-size:0.85rem;color:var(--brand-800)">Gunakan format PNG untuk dokumen Word/PPT dan media sosial, atau format SVG untuk percetakan baliho/banner ukuran besar tanpa pecah.</p>
                                         
                                         <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
-                                            <a href="/buka/admin/links/%s/qr?download=png" class="btn btn-primary" download style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;font-size:0.95rem">
+                                            <a href="' . Branding::basePath() . '/admin/links/%s/qr?download=png" class="btn btn-primary" download style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;font-size:0.95rem">
                                                 <span>⬇ Unduh Gambar PNG</span>
                                             </a>
-                                            <a href="/buka/admin/links/%s/qr?download=svg" class="btn btn-outline" download style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;font-size:0.95rem;background:#ffffff">
+                                            <a href="' . Branding::basePath() . '/admin/links/%s/qr?download=svg" class="btn btn-outline" download style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;font-size:0.95rem;background:#ffffff">
                                                 <span>⬇ Unduh Vektor SVG</span>
                                             </a>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>',
+                        </div>'),
                         $slugEsc,
                         $inlineSvg,
                         $slugEsc,
@@ -3302,12 +3304,12 @@ HTML;
                     'logged_in' => true,
                     'actor_email' => 'Staf @@ORG_SHORT@@',
                     'main_html' => sprintf(
-                        '<div style="max-width:640px;margin:3rem auto;background:#ffffff;border:1px solid var(--danger-300);border-radius:var(--radius-lg);padding:2rem;text-align:center;box-shadow:var(--shadow-sm)">
+                        ('<div style="max-width:640px;margin:3rem auto;background:#ffffff;border:1px solid var(--danger-300);border-radius:var(--radius-lg);padding:2rem;text-align:center;box-shadow:var(--shadow-sm)">
                             <div style="font-size:3rem;margin-bottom:0.75rem">⚠️</div>
                             <h2 style="color:var(--danger-700);margin:0 0 0.5rem 0">Tidak Dapat Menampilkan Kode QR</h2>
                             <p style="color:var(--gray-600);font-size:0.9rem;margin-bottom:1.5rem">%s</p>
-                            <a href="/buka/admin/links" class="btn btn-primary">← Kembali ke Direktori Tautan</a>
-                        </div>',
+                            <a href="' . Branding::basePath() . '/admin/links" class="btn btn-primary">← Kembali ke Direktori Tautan</a>
+                        </div>'),
                         htmlspecialchars('Terjadi kendala saat memuat kode QR: ' . $e->getMessage(), ENT_QUOTES, 'UTF-8')
                     ),
                 ];
@@ -3489,7 +3491,7 @@ HTML;
             $reportBanner = '';
             if ($openReportsCount > 0) {
                 $reportBanner = sprintf(
-                    '<div style="background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid #e11d48;padding:0.9rem 1.25rem;border-radius:var(--radius-md);margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+                    ('<div style="background:#fff1f2;border:1px solid #fecdd3;border-left:4px solid #e11d48;padding:0.9rem 1.25rem;border-radius:var(--radius-md);margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
                         <div style="display:flex;align-items:center;gap:0.75rem">
                             <span style="font-size:1.5rem">⚠️</span>
                             <div>
@@ -3497,8 +3499,8 @@ HTML;
                                 <div style="font-size:0.82rem;color:#be123c">Masyarakat atau pengguna melaporkan kendala tautan yang memerlukan investigasi atau triase penanganan.</div>
                             </div>
                         </div>
-                        <a href="/buka/admin/reports" class="btn btn-danger btn-sm" style="white-space:nowrap;font-weight:700">Triase Laporan Sekarang →</a>
-                    </div>',
+                        <a href="' . Branding::basePath() . '/admin/reports" class="btn btn-danger btn-sm" style="white-space:nowrap;font-weight:700">Triase Laporan Sekarang →</a>
+                    </div>'),
                     $openReportsCount
                 );
             }
@@ -3563,15 +3565,15 @@ HTML;
                         : '<span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-size:0.7rem;margin-left:0.35rem" title="Tampil di direktori & pencarian publik">🌐 Publik</span>';
 
                     $tableRows .= sprintf(
-                        '<tr>
-                            <td><span class="mono">/buka/%s</span></td>
+                        ('<tr>
+                            <td><span class="mono">' . Branding::basePath() . '/%s</span></td>
                             <td><strong>%s</strong></td>
                             <td><span class="mono" style="color:var(--gray-600);font-size:0.82em">%s</span></td>
                             <td><span class="badge badge-success">Aktif</span>%s</td>
                             <td style="text-align:right">
-                                <a href="/buka/%s" target="_blank" class="btn btn-outline btn-sm">Buka ↗</a>
+                                <a href="' . Branding::basePath() . '/%s" target="_blank" class="btn btn-outline btn-sm">Buka ↗</a>
                             </td>
-                        </tr>',
+                        </tr>'),
                         $slug,
                         $t,
                         $target,
@@ -3581,16 +3583,16 @@ HTML;
                 }
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin', $search, 'Cari tautan aktif (slug, judul, URL)...');
-            $paginationHtml = self::renderPagination('/buka/admin', $page, $totalFiltered, $perPage, ['q' => $search], 'tautan aktif');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin'), $search, 'Cari tautan aktif (slug, judul, URL)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin'), $page, $totalFiltered, $perPage, ['q' => $search], 'tautan aktif');
 
-            $tableSection = '
+            $tableSection = ('
             <div style="margin: 1.5rem 0;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem;">
                     <h2>Tautan Aktif Terverifikasi</h2>
-                    <a href="/buka/admin/links" class="btn btn-outline btn-sm">Buka Direktori Lengkap →</a>
+                    <a href="' . Branding::basePath() . '/admin/links" class="btn btn-outline btn-sm">Buka Direktori Lengkap →</a>
                 </div>
-                ' . $searchBarHtml . '
+                ') . $searchBarHtml . '
                 <div class="table-wrap">
                     <table>
                         <thead>
@@ -3625,11 +3627,11 @@ HTML;
                 );
             }
             $navCards .= sprintf(
-                '<a href="/buka/admin/reports" class="hub-card" style="border-left:3px solid #f43f5e">
+                ('<a href="' . Branding::basePath() . '/admin/reports" class="hub-card" style="border-left:3px solid #f43f5e">
                     <div class="hub-group">Tautan</div>
                     <div class="hub-title">Laporan Tautan Masuk &amp; Triase ⚠️</div>
                     <div class="hub-desc">Investigasi laporan kendala deadlink, tautan rahasia, dan insiden</div>
-                </a>'
+                </a>')
             );
 
             $hubSection = '
@@ -3644,7 +3646,7 @@ HTML;
             foreach ($navItems as $item) {
                 $compatList .= sprintf('<li><a href="%s">%s</a></li>', htmlspecialchars((string) $item['route'], ENT_QUOTES, 'UTF-8'), htmlspecialchars((string) $item['title'], ENT_QUOTES, 'UTF-8'));
             }
-            $compatList .= '<li><a href="/buka/admin/logout">Keluar</a></li></ul>';
+            $compatList .= ('<li><a href="' . Branding::basePath() . '/admin/logout">Keluar</a></li></ul>');
 
             $chartsHtml = self::renderDashboardCharts($db, $actorId, $dashCtx, $dashFullScope);
             $ctx['main_html'] = $reportBanner . $statHtml . $chartsHtml . $tableSection . $hubSection . $compatList;
@@ -3663,11 +3665,11 @@ HTML;
             $msgKey = (string) ($query['msg'] ?? '');
             if ($msgKey === 'created') {
                 $slugCreated = htmlspecialchars((string) ($query['slug'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $ctx['status_banner'] = "Tautan /buka/{$slugCreated} berhasil dibuat dan langsung terbit.";
+                $ctx['status_banner'] = "Tautan @@BASE_PATH@@/{$slugCreated} berhasil dibuat dan langsung terbit.";
             } elseif ($msgKey === 'created_pending') {
                 $slugCreated = htmlspecialchars((string) ($query['slug'] ?? ''), ENT_QUOTES, 'UTF-8');
                 $hostCreated = htmlspecialchars((string) ($query['host'] ?? 'eksternal'), ENT_QUOTES, 'UTF-8');
-                $ctx['status_banner'] = "Tautan /buka/{$slugCreated} berhasil dibuat! Karena domain tujuan ({$hostCreated}) memerlukan peninjauan independen (Separation of Duties), draf tautan berada di antrean persetujuan sebelum dapat diakses publik.";
+                $ctx['status_banner'] = "Tautan @@BASE_PATH@@/{$slugCreated} berhasil dibuat! Karena domain tujuan ({$hostCreated}) memerlukan peninjauan independen (Separation of Duties), draf tautan berada di antrean persetujuan sebelum dapat diakses publik.";
             } elseif ($msgKey === 'updated') {
                 $ctx['status_banner'] = "Perubahan tautan berhasil disimpan ke database dan log audit.";
             } elseif ($msgKey === 'updated_pending') {
@@ -3677,9 +3679,9 @@ HTML;
             } elseif ($msgKey === 'restored') {
                 $ctx['status_banner'] = "Tautan berhasil dipulihkan kembali ke status Aktif.";
             } elseif ($msgKey === 'hidden') {
-                $ctx['status_banner'] = "Tautan berhasil disembunyikan. Tautan kini tidak akan muncul dalam daftar direktori maupun pencarian di halaman publik (/buka/).";
+                $ctx['status_banner'] = ("Tautan berhasil disembunyikan. Tautan kini tidak akan muncul dalam daftar direktori maupun pencarian di halaman publik (" . Branding::basePath() . "/).");
             } elseif ($msgKey === 'unhidden') {
-                $ctx['status_banner'] = "Tautan berhasil ditampilkan kembali di direktori dan hasil pencarian halaman publik (/buka/).";
+                $ctx['status_banner'] = ("Tautan berhasil ditampilkan kembali di direktori dan hasil pencarian halaman publik (" . Branding::basePath() . "/).");
             } elseif ($msgKey === 'err_delete') {
                 $err = htmlspecialchars((string) ($query['err'] ?? 'Operasi penghapusan gagal.'), ENT_QUOTES, 'UTF-8');
                 $ctx['status_banner'] = "Perhatian: " . $err;
@@ -3765,8 +3767,8 @@ HTML;
             $selVisUnlisted = $visibilityFilter === 'unlisted' ? ' selected' : '';
 
             $filterHtml = sprintf(
-                '<div class="filter-card">
-                    <form method="GET" action="/buka/admin/links" class="filter-row" role="search" aria-label="Pencarian Tautan Admin">
+                ('<div class="filter-card">
+                    <form method="GET" action="' . Branding::basePath() . '/admin/links" class="filter-row" role="search" aria-label="Pencarian Tautan Admin">
                         <div class="filter-col">
                             <label for="admin-q">Kata Kunci Pencarian</label>
                             <input type="search" id="admin-q" name="q" value="%s" placeholder="Cari slug, judul, atau URL tujuan...">
@@ -3792,10 +3794,10 @@ HTML;
                         </div>
                         <div style="display:flex;gap:0.5rem">
                             <button type="submit" class="btn btn-primary">Cari &amp; Filter</button>
-                            <a href="/buka/admin/links" class="btn btn-outline">Reset</a>
+                            <a href="' . Branding::basePath() . '/admin/links" class="btn btn-outline">Reset</a>
                         </div>
                     </form>
-                </div>',
+                </div>'),
                 $qEsc,
                 $statusFilter === 'all' ? ' selected' : '',
                 $statusFilter === 'active' ? ' selected' : '',
@@ -3866,22 +3868,22 @@ HTML;
                     if ($visVal === 'unlisted') {
                         $visBadge = '<span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;font-weight:600" title="Disembunyikan dari direktori/pencarian publik (hanya bisa diakses via URL langsung)">🔒 Tersembunyi</span>';
                         $visToggle = sprintf(
-                            '<form method="POST" action="/buka/admin/links/toggle-visibility" style="display:inline" onsubmit="return confirm(\'Tampilkan tautan /buka/%s di direktori dan pencarian halaman publik?\')">
+                            ('<form method="POST" action="' . Branding::basePath() . '/admin/links/toggle-visibility" style="display:inline" onsubmit="return confirm(\'Tampilkan tautan ' . Branding::basePath() . '/%s di direktori dan pencarian halaman publik?\')">
                                 <input type="hidden" name="link_id" value="%s">
                                 <input type="hidden" name="visibility" value="public">
                                 <button type="submit" class="btn btn-outline btn-sm" style="font-size:0.7rem;padding:0.15rem 0.45rem;color:var(--brand-700);border-color:var(--brand-300);background:#f0fdfa" title="Klik untuk menampilkan di halaman publik">👁️ Tampilkan</button>
-                            </form>',
+                            </form>'),
                             $slug,
                             $lid
                         );
                     } else {
-                        $visBadge = '<span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-weight:600" title="Tampil di direktori dan pencarian halaman publik /buka/">🌐 Publik (Tampil)</span>';
+                        $visBadge = ('<span class="badge" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;font-weight:600" title="Tampil di direktori dan pencarian halaman publik ' . Branding::basePath() . '/">🌐 Publik (Tampil)</span>');
                         $visToggle = sprintf(
-                            '<form method="POST" action="/buka/admin/links/toggle-visibility" style="display:inline" onsubmit="return confirm(\'Sembunyikan tautan /buka/%s dari direktori dan pencarian halaman publik?\')">
+                            ('<form method="POST" action="' . Branding::basePath() . '/admin/links/toggle-visibility" style="display:inline" onsubmit="return confirm(\'Sembunyikan tautan ' . Branding::basePath() . '/%s dari direktori dan pencarian halaman publik?\')">
                                 <input type="hidden" name="link_id" value="%s">
                                 <input type="hidden" name="visibility" value="unlisted">
                                 <button type="submit" class="btn btn-outline btn-sm" style="font-size:0.7rem;padding:0.15rem 0.45rem;color:var(--gray-600)" title="Klik untuk menyembunyikan dari halaman publik">🔒 Sembunyikan</button>
-                            </form>',
+                            </form>'),
                             $slug,
                             $lid
                         );
@@ -3891,18 +3893,18 @@ HTML;
                     // "Pulihkan" is for suspended rows only and only when the actor holds links.reinstate (the server
                     // stays authoritative).
                     $archiveButtonHtml = sprintf(
-                        '<form method="POST" action="/buka/admin/links/delete" style="display:inline" onsubmit="return confirm(\'Arsipkan/Hapus tautan /buka/%s? Tautan akan mengembalikan 410 Gone dan tidak dapat dipulihkan.\')">
+                        ('<form method="POST" action="' . Branding::basePath() . '/admin/links/delete" style="display:inline" onsubmit="return confirm(\'Arsipkan/Hapus tautan ' . Branding::basePath() . '/%s? Tautan akan mengembalikan 410 Gone dan tidak dapat dipulihkan.\')">
                             <input type="hidden" name="link_id" value="%s">
                             <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger-600);border-color:var(--gray-300)" title="Arsipkan tautan ini">Hapus</button>
-                        </form>',
+                        </form>'),
                         $slug,
                         $lid
                     );
                     $restoreButtonHtml = sprintf(
-                        '<form method="POST" action="/buka/admin/links/restore" style="display:inline" onsubmit="return confirm(\'Pulihkan tautan /buka/%s ke status Aktif?\')">
+                        ('<form method="POST" action="' . Branding::basePath() . '/admin/links/restore" style="display:inline" onsubmit="return confirm(\'Pulihkan tautan ' . Branding::basePath() . '/%s ke status Aktif?\')">
                             <input type="hidden" name="link_id" value="%s">
                             <button type="submit" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:var(--brand-300)" title="Aktifkan kembali tautan ini">Pulihkan</button>
-                        </form>',
+                        </form>'),
                         $slug,
                         $lid
                     );
@@ -3953,15 +3955,15 @@ HTML;
                         <tr>
                             <td style="color:var(--gray-500)">{$idx}</td>
                             <td>
-                                <div><a href="/buka/{$slug}" target="_blank" class="mono" style="font-weight:700">/buka/{$slug}</a></div>
+                                <div><a href="@@BASE_PATH@@/{$slug}" target="_blank" class="mono" style="font-weight:700">@@BASE_PATH@@/{$slug}</a></div>
                                 <div style="font-size:0.75rem;color:var(--gray-500);display:flex;gap:0.35rem;align-items:center;margin-top:0.3rem;flex-wrap:wrap">
-                                    <a href="/buka/admin/links/{$lid}/qr" target="_blank" style="color:var(--brand-700);font-weight:600;text-decoration:none" title="Buka Pratinjau QR">📱 Lihat QR</a>
+                                    <a href="@@BASE_PATH@@/admin/links/{$lid}/qr" target="_blank" style="color:var(--brand-700);font-weight:600;text-decoration:none" title="Buka Pratinjau QR">📱 Lihat QR</a>
                                     <span style="color:var(--gray-400)">•</span>
-                                    <a href="/buka/admin/links/{$lid}/qr?download=png" style="color:var(--brand-700);text-decoration:none;font-weight:600" download title="Unduh gambar PNG">⬇ PNG</a>
+                                    <a href="@@BASE_PATH@@/admin/links/{$lid}/qr?download=png" style="color:var(--brand-700);text-decoration:none;font-weight:600" download title="Unduh gambar PNG">⬇ PNG</a>
                                     <span style="color:var(--gray-400)">•</span>
-                                    <a href="/buka/admin/links/{$lid}/qr?download=svg" style="color:var(--brand-700);text-decoration:none;font-weight:600" download title="Unduh vektor SVG">⬇ SVG</a>
+                                    <a href="@@BASE_PATH@@/admin/links/{$lid}/qr?download=svg" style="color:var(--brand-700);text-decoration:none;font-weight:600" download title="Unduh vektor SVG">⬇ SVG</a>
                                     <span style="color:var(--gray-400)">•</span>
-                                    <a href="/buka/admin/links/{$lid}/analytics" style="color:var(--brand-700);text-decoration:none;font-weight:600" title="Analitik Detail Pengunjung & Telemetri Akses">📊 Analitik Detail</a>
+                                    <a href="@@BASE_PATH@@/admin/links/{$lid}/analytics" style="color:var(--brand-700);text-decoration:none;font-weight:600" title="Analitik Detail Pengunjung & Telemetri Akses">📊 Analitik Detail</a>
                                 </div>
                             </td>
                             <td><strong>{$t}</strong></td>
@@ -3973,8 +3975,8 @@ HTML;
                             </td>
                             <td style="text-align:right">
                                 <div style="display:inline-flex;gap:0.35rem;flex-wrap:wrap">
-                                    <a href="/buka/admin/links/{$lid}/analytics" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" title="Lihat Analitik Detail Pengunjung">📊 Analitik</a>
-                                    <a href="/buka/{$slug}" target="_blank" class="btn btn-outline btn-sm" title="Buka tautan">Buka ↗</a>
+                                    <a href="@@BASE_PATH@@/admin/links/{$lid}/analytics" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" title="Lihat Analitik Detail Pengunjung">📊 Analitik</a>
+                                    <a href="@@BASE_PATH@@/{$slug}" target="_blank" class="btn btn-outline btn-sm" title="Buka tautan">Buka ↗</a>
                                     {$editButtonHtml}
                                     {$actionButtonHtml}
                                 </div>
@@ -3982,14 +3984,14 @@ HTML;
                         </tr>
                         <tr id="edit-row-{$lid}" style="display:none;background:var(--brand-50)">
                             <td colspan="7" style="padding:1.25rem">
-                                <form method="POST" action="/buka/admin/links/edit">
+                                <form method="POST" action="@@BASE_PATH@@/admin/links/edit">
                                     <input type="hidden" name="link_id" value="{$lid}">
-                                    <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;color:var(--brand-900)">Edit Tautan Resmi: /buka/{$slug}</h4>
+                                    <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;color:var(--brand-900)">Edit Tautan Resmi: @@BASE_PATH@@/{$slug}</h4>
                                     <div style="display:grid;grid-template-columns:1fr 1.1fr 1.3fr 120px 175px;gap:0.75rem;margin-bottom:0.75rem">
                                         <div>
-                                            <label style="font-size:0.75rem">Slug Pendek (/buka/...)</label>
+                                            <label style="font-size:0.75rem">Slug Pendek (@@BASE_PATH@@/...)</label>
                                             <div style="display:flex;align-items:center;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius-sm);overflow:hidden">
-                                                <span style="padding:0.45rem 0.5rem;background:var(--gray-100);font-size:0.78rem;color:var(--gray-600);border-right:1px solid var(--gray-300);font-family:var(--font-mono)">/buka/</span>
+                                                <span style="padding:0.45rem 0.5rem;background:var(--gray-100);font-size:0.78rem;color:var(--gray-600);border-right:1px solid var(--gray-300);font-family:var(--font-mono)">@@BASE_PATH@@/</span>
                                                 <input type="text" name="slug" value="{$slug}" style="border:none;box-shadow:none;padding:0.45rem 0.5rem;width:100%" required>
                                             </div>
                                         </div>
@@ -4033,8 +4035,8 @@ HTML;
             // Pagination Controls
             $prevDisabled = $page <= 1 ? ' disabled' : '';
             $nextDisabled = $page >= $totalPages ? ' disabled' : '';
-            $prevUrl = sprintf('/buka/admin/links?q=%s&status=%s&visibility=%s&page=%d', urlencode($search), urlencode($statusFilter), urlencode($visibilityFilter), max(1, $page - 1));
-            $nextUrl = sprintf('/buka/admin/links?q=%s&status=%s&visibility=%s&page=%d', urlencode($search), urlencode($statusFilter), urlencode($visibilityFilter), min($totalPages, $page + 1));
+            $prevUrl = sprintf((Branding::basePath() . '/admin/links?q=%s&status=%s&visibility=%s&page=%d'), urlencode($search), urlencode($statusFilter), urlencode($visibilityFilter), max(1, $page - 1));
+            $nextUrl = sprintf((Branding::basePath() . '/admin/links?q=%s&status=%s&visibility=%s&page=%d'), urlencode($search), urlencode($statusFilter), urlencode($visibilityFilter), min($totalPages, $page + 1));
 
             $pageNumbersHtml = '';
             for ($p = 1; $p <= $totalPages; $p++) {
@@ -4042,7 +4044,7 @@ HTML;
                     $pageNumbersHtml .= sprintf('<span class="page-btn active">%d</span>', $p);
                 } elseif ($p <= 5 || $p === $totalPages || abs($p - $page) <= 1) {
                     $pageNumbersHtml .= sprintf(
-                        '<a href="/buka/admin/links?q=%s&status=%s&visibility=%s&page=%d" class="page-btn">%d</a>',
+                        ('<a href="' . Branding::basePath() . '/admin/links?q=%s&status=%s&visibility=%s&page=%d" class="page-btn">%d</a>'),
                         urlencode($search),
                         urlencode($statusFilter),
                         urlencode($visibilityFilter),
@@ -4072,13 +4074,13 @@ HTML;
             );
 
             $ctx['main_html'] = sprintf(
-                '<div style="margin-bottom:1.5rem">
+                ('<div style="margin-bottom:1.5rem">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem">
                         <div>
                             <h2 style="margin:0 0 0.25rem 0">Direktori &amp; Manajemen Tautan</h2>
                             <p style="margin:0;font-size:0.85rem">Pencarian, pemantauan, pengeditan dan pengarsipan tautan pendek resmi.</p>
                         </div>
-                        <a href="/buka/admin/links/create" class="btn btn-primary">➕ Tambah Tautan Baru</a>
+                        <a href="' . Branding::basePath() . '/admin/links/create" class="btn btn-primary">➕ Tambah Tautan Baru</a>
                     </div>
                     %s
                     <div class="table-wrap">
@@ -4106,7 +4108,7 @@ HTML;
                         el.style.display = (el.style.display === "none" || el.style.display === "") ? "table-row" : "none";
                     }
                 }
-                </script>',
+                </script>'),
                 $filterHtml,
                 $rowsHtml,
                 $paginationHtml
@@ -4118,7 +4120,7 @@ HTML;
             $msgKey = (string) ($query['msg'] ?? '');
             if ($msgKey === 'err_duplicate_slug') {
                 $dupSlug = htmlspecialchars((string) ($query['slug'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $ctx['status_banner'] = "Perhatian: Slug '/buka/{$dupSlug}' sudah digunakan atau terdaftar dalam sistem. Silakan pilih slug lain.";
+                $ctx['status_banner'] = "Perhatian: Slug '@@BASE_PATH@@/{$dupSlug}' sudah digunakan atau terdaftar dalam sistem. Silakan pilih slug lain.";
             } elseif ($msgKey === 'err_slug') {
                 $ctx['status_banner'] = 'Gagal: Format slug tidak valid (hanya huruf kecil a-z, angka 0-9, dan tanda hubung -).';
             } elseif ($msgKey === 'err_empty_slug') {
@@ -4138,13 +4140,13 @@ HTML;
             $initialAutoSlug = 'dk-' . $randHex;
 
             $ctx['main_html'] = sprintf(
-                '<div style="max-width:860px;margin:0 auto">
+                ('<div style="max-width:860px;margin:0 auto">
                     <div style="margin-bottom:1.5rem">
                         <h2 style="margin:0 0 0.25rem 0">Pendaftaran Tautan Pendek Resmi</h2>
                         <p style="margin:0;font-size:0.85rem">Layanan resmi pembuatan tautan pendek @@ORG_NAME@@.</p>
                     </div>
 
-                    <form method="POST" action="/buka/admin/links/create" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.75rem;box-shadow:var(--shadow-sm)">
+                    <form method="POST" action="' . Branding::basePath() . '/admin/links/create" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.75rem;box-shadow:var(--shadow-sm)">
                         <div class="form-group">
                             <label for="create-title">Judul Tautan Resmi <span style="color:var(--danger-600)">*</span></label>
                             <input type="text" id="create-title" name="title" placeholder="Contoh: Pendaftaran Webinar Pelanggan Maret 2026" required autofocus style="width:100%%;box-sizing:border-box">
@@ -4168,7 +4170,7 @@ HTML;
                             <div id="slug-auto-wrap" style="display:block">
                                 <label for="auto-slug-preview">Pratinjau Slug Otomatis:</label>
                                 <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-                                    <span class="mono" style="color:var(--gray-600);font-size:1.05rem;font-weight:700">/buka/</span>
+                                    <span class="mono" style="color:var(--gray-600);font-size:1.05rem;font-weight:700">' . Branding::basePath() . '/</span>
                                     <input type="text" id="auto-slug-preview" name="auto_slug" readonly value="%s" style="background:var(--gray-100);font-family:var(--font-mono);font-weight:700;max-width:260px">
                                     <button type="button" class="btn btn-outline btn-sm" onclick="regenerateAutoSlug()">🔄 Acak Ulang</button>
                                 </div>
@@ -4178,7 +4180,7 @@ HTML;
                             <div id="slug-manual-wrap" style="display:none">
                                 <label for="manual-slug-input">Ketik Slug Kustom Pilihan:</label>
                                 <div style="display:flex;gap:0.5rem;align-items:center;width:100%%">
-                                    <span class="mono" style="color:var(--gray-600);font-size:1.05rem;font-weight:700;white-space:nowrap">/buka/</span>
+                                    <span class="mono" style="color:var(--gray-600);font-size:1.05rem;font-weight:700;white-space:nowrap">' . Branding::basePath() . '/</span>
                                     <input type="text" id="manual-slug-input" name="manual_slug" placeholder="contoh: promo-akhir-tahun, info-webinar" style="font-family:var(--font-mono);width:100%%;box-sizing:border-box" oninput="checkSlugAvailability(this.value)">
                                 </div>
                                 <div id="slug-check-feedback" style="margin-top:0.4rem;font-size:0.82rem;font-weight:600"></div>
@@ -4199,20 +4201,20 @@ HTML;
                         </div>
 
                         <div class="form-group" style="background:var(--gray-50);padding:1.25rem;border-radius:var(--radius-md);border:1px solid var(--gray-200);margin:1.5rem 0">
-                            <label style="font-weight:700;font-size:0.92rem;margin-bottom:0.75rem;display:block">Visibilitas di Direktori &amp; Pencarian Halaman Publik (/buka/):</label>
+                            <label style="font-weight:700;font-size:0.92rem;margin-bottom:0.75rem;display:block">Visibilitas di Direktori &amp; Pencarian Halaman Publik (' . Branding::basePath() . '/):</label>
                             <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
                                 <label style="display:flex;align-items:flex-start;gap:0.5rem;cursor:pointer;font-weight:600">
                                     <input type="radio" name="visibility" value="public" checked style="margin-top:0.25rem">
                                     <div>
                                         <div>🌐 Publik (Ditampilkan)</div>
-                                        <div style="font-size:0.75rem;color:var(--gray-500);font-weight:normal">Dapat dicari masyarakat dan muncul di direktori beranda publik <code>/buka/</code>.</div>
+                                        <div style="font-size:0.75rem;color:var(--gray-500);font-weight:normal">Dapat dicari masyarakat dan muncul di direktori beranda publik <code>' . Branding::basePath() . '/</code>.</div>
                                     </div>
                                 </label>
                                 <label style="display:flex;align-items:flex-start;gap:0.5rem;cursor:pointer;font-weight:600">
                                     <input type="radio" name="visibility" value="unlisted" style="margin-top:0.25rem">
                                     <div>
                                         <div>🔒 Tersembunyi (Hidden / Unlisted)</div>
-                                        <div style="font-size:0.75rem;color:var(--gray-500);font-weight:normal">Disembunyikan dari pencarian publik. Tautan tetap aktif dan hanya dapat diakses melalui URL langsung <code>/buka/{slug}</code>.</div>
+                                        <div style="font-size:0.75rem;color:var(--gray-500);font-weight:normal">Disembunyikan dari pencarian publik. Tautan tetap aktif dan hanya dapat diakses melalui URL langsung <code>' . Branding::basePath() . '/{slug}</code>.</div>
                                     </div>
                                 </label>
                             </div>
@@ -4227,7 +4229,7 @@ HTML;
 
                         <div style="display:flex;gap:0.75rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid var(--gray-200)">
                             <button type="submit" id="btn-submit-link" class="btn btn-primary">Simpan &amp; Terbitkan Tautan</button>
-                            <a href="/buka/admin/links" class="btn btn-outline">Kembali ke Daftar</a>
+                            <a href="' . Branding::basePath() . '/admin/links" class="btn btn-outline">Kembali ke Daftar</a>
                         </div>
                     </form>
                 </div>
@@ -4272,7 +4274,7 @@ HTML;
                     }
                     fb.innerHTML = "<span style=\"color:var(--brand-700)\">⏳ Memeriksa ketersediaan slug...</span>";
                     slugCheckTimer = setTimeout(function() {
-                        fetch("/buka/admin/links/check-slug?slug=" + encodeURIComponent(s))
+                        fetch("' . Branding::basePath() . '/admin/links/check-slug?slug=" + encodeURIComponent(s))
                             .then(function(res) { return res.json(); })
                             .then(function(data) {
                                 if (data.available) {
@@ -4289,7 +4291,7 @@ HTML;
                             });
                     }, 250);
                 }
-                </script>',
+                </script>'),
                 $initialAutoSlug,
                 LinkExpiry::todayWib()
             );
@@ -4583,8 +4585,8 @@ HTML;
             }
 
             $filterHtml = sprintf(
-                '<div class="filter-card">
-                    <form method="GET" action="/buka/admin/users" class="filter-row" role="search" aria-label="Pencarian Petugas">
+                ('<div class="filter-card">
+                    <form method="GET" action="' . Branding::basePath() . '/admin/users" class="filter-row" role="search" aria-label="Pencarian Petugas">
                         <div class="filter-col">
                             <label for="user-q">Pencarian Petugas</label>
                             <input type="search" id="user-q" name="q" value="%s" placeholder="Cari nama atau email kerja petugas...">
@@ -4604,10 +4606,10 @@ HTML;
                         </div>
                         <div style="display:flex;gap:0.5rem">
                             <button type="submit" class="btn btn-primary">Filter</button>
-                            <a href="/buka/admin/users" class="btn btn-outline">Reset</a>
+                            <a href="' . Branding::basePath() . '/admin/users" class="btn btn-outline">Reset</a>
                         </div>
                     </form>
-                </div>',
+                </div>'),
                 $qEsc,
                 $roleFilterHtml,
                 $statusFilter === 'all' ? ' selected' : '',
@@ -4697,29 +4699,29 @@ HTML;
                     } else {
                         $mfaToggleBtn = $hasMfa
                             ? sprintf(
-                                '<form method="POST" action="/buka/admin/users/toggle-mfa" style="display:inline" onsubmit="return confirm(\'Nonaktifkan autentikasi MFA untuk %s? Petugas dapat login hanya menggunakan password.\')">
+                                ('<form method="POST" action="' . Branding::basePath() . '/admin/users/toggle-mfa" style="display:inline" onsubmit="return confirm(\'Nonaktifkan autentikasi MFA untuk %s? Petugas dapat login hanya menggunakan password.\')">
                                     <input type="hidden" name="user_id" value="%s">
                                     <input type="hidden" name="mfa_action" value="disable">
                                     <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger-700);border-color:#fca5a5" title="Nonaktifkan MFA sehingga pengguna cukup login dengan password">Nonaktifkan MFA</button>
-                                </form>',
+                                </form>'),
                                 $email,
                                 $uid
                             )
                             : sprintf(
-                                '<form method="POST" action="/buka/admin/users/toggle-mfa" style="display:inline" onsubmit="return confirm(\'Aktifkan autentikasi MFA untuk %s? Kunci baru akan diterbitkan.\')">
+                                ('<form method="POST" action="' . Branding::basePath() . '/admin/users/toggle-mfa" style="display:inline" onsubmit="return confirm(\'Aktifkan autentikasi MFA untuk %s? Kunci baru akan diterbitkan.\')">
                                     <input type="hidden" name="user_id" value="%s">
                                     <input type="hidden" name="mfa_action" value="enable">
                                     <button type="submit" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#93c5fd" title="Aktifkan MFA dan terbitkan kunci Authenticator">Aktifkan MFA</button>
-                                </form>',
+                                </form>'),
                                 $email,
                                 $uid
                             );
 
                         $statusToggleBtn = sprintf(
-                            '<form method="POST" action="/buka/admin/users/toggle-status" style="display:inline" onsubmit="return confirm(\'Ubah status akun %s?\')">
+                            ('<form method="POST" action="' . Branding::basePath() . '/admin/users/toggle-status" style="display:inline" onsubmit="return confirm(\'Ubah status akun %s?\')">
                                 <input type="hidden" name="user_id" value="%s">
                                 <button type="submit" class="btn btn-outline btn-sm" style="%s">%s</button>
-                            </form>',
+                            </form>'),
                             $email,
                             $uid,
                             $toggleBtnColor,
@@ -4848,9 +4850,9 @@ HTML;
 
                     if ($canEditThisUser) {
                         $rowsHtml .= sprintf(
-                            '<tr id="edit-user-%s" style="display:none;background:var(--brand-50)">
+                            ('<tr id="edit-user-%s" style="display:none;background:var(--brand-50)">
                                 <td colspan="8" style="padding:1.25rem">
-                                    <form method="POST" action="/buka/admin/users/edit">
+                                    <form method="POST" action="' . Branding::basePath() . '/admin/users/edit">
                                         <input type="hidden" name="user_id" value="%s">
                                         <h4 style="margin:0 0 0.75rem 0;font-size:0.95rem;color:var(--brand-900)">Edit Akun &amp; Kredensial Petugas: %s</h4>
                                         %s
@@ -4860,7 +4862,7 @@ HTML;
                                         </div>
                                     </form>
                                 </td>
-                            </tr>',
+                            </tr>'),
                             $uid,
                             $uid,
                             $email,
@@ -4874,8 +4876,8 @@ HTML;
             // Pagination Controls
             $prevDisabled = $page <= 1 ? ' disabled' : '';
             $nextDisabled = $page >= $totalPages ? ' disabled' : '';
-            $prevUrl = sprintf('/buka/admin/users?q=%s&role=%s&status=%s&page=%d', urlencode($search), urlencode($roleFilter), urlencode($statusFilter), max(1, $page - 1));
-            $nextUrl = sprintf('/buka/admin/users?q=%s&role=%s&status=%s&page=%d', urlencode($search), urlencode($roleFilter), urlencode($statusFilter), min($totalPages, $page + 1));
+            $prevUrl = sprintf((Branding::basePath() . '/admin/users?q=%s&role=%s&status=%s&page=%d'), urlencode($search), urlencode($roleFilter), urlencode($statusFilter), max(1, $page - 1));
+            $nextUrl = sprintf((Branding::basePath() . '/admin/users?q=%s&role=%s&status=%s&page=%d'), urlencode($search), urlencode($roleFilter), urlencode($statusFilter), min($totalPages, $page + 1));
 
             $pageNumbersHtml = '';
             for ($p = 1; $p <= $totalPages; $p++) {
@@ -4883,7 +4885,7 @@ HTML;
                     $pageNumbersHtml .= sprintf('<span class="page-btn active">%d</span>', $p);
                 } elseif ($p <= 5 || $p === $totalPages || abs($p - $page) <= 1) {
                     $pageNumbersHtml .= sprintf(
-                        '<a href="/buka/admin/users?q=%s&role=%s&status=%s&page=%d" class="page-btn">%d</a>',
+                        ('<a href="' . Branding::basePath() . '/admin/users?q=%s&role=%s&status=%s&page=%d" class="page-btn">%d</a>'),
                         urlencode($search),
                         urlencode($roleFilter),
                         urlencode($statusFilter),
@@ -4914,12 +4916,12 @@ HTML;
 
             // Create form modal / collapsible card
             $createCardHtml = sprintf(
-                '<div id="create-user-card" style="display:none;background:#ffffff;border:1px solid var(--brand-500);border-radius:var(--radius-lg);padding:1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow-md)">
+                ('<div id="create-user-card" style="display:none;background:#ffffff;border:1px solid var(--brand-500);border-radius:var(--radius-lg);padding:1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow-md)">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid var(--gray-200);padding-bottom:0.75rem">
                         <h3 style="margin:0;color:var(--brand-900)">➕ Daftarkan Akun Petugas Baru</h3>
                         <button type="button" class="btn btn-outline btn-sm" onclick="toggleCreateCard()">Tutup ✕</button>
                     </div>
-                    <form method="POST" action="/buka/admin/users/create">
+                    <form method="POST" action="' . Branding::basePath() . '/admin/users/create">
                         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:1rem;margin-bottom:1rem">
                             <div class="form-group" style="margin:0">
                                 <label for="nu-name">Nama Lengkap Petugas <span style="color:var(--danger-600)">*</span></label>
@@ -4960,7 +4962,7 @@ HTML;
                             <button type="button" class="btn btn-outline" onclick="toggleCreateCard()">Batal</button>
                         </div>
                     </form>
-                </div>',
+                </div>'),
                 $unitSelectHtml,
                 $roleSelectHtml
             );
@@ -5069,7 +5071,7 @@ HTML;
 
             $mfaNoticeHtml = '';
             if (!$hasMfa) {
-                $mfaNoticeHtml = '
+                $mfaNoticeHtml = ('
                 <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;border-radius:8px;padding:0.9rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">
                     <div style="display:flex;align-items:center;gap:0.85rem">
                         <span style="font-size:1.5rem">🛡️</span>
@@ -5078,8 +5080,8 @@ HTML;
                             <div style="font-size:0.82rem;color:#15803d;margin-top:0.2rem">Anda dapat melihat dan memantau seluruh antrean draf tautan, tautan aktif, dan tautan ditangguhkan secara real-time. Untuk keamanan maksimum sesuai standar ABAC (POL-PRIV-MFA), persetujuan tautan berisiko tinggi (*High-Risk*) dilindungi oleh verifikasi ganda (MFA).</div>
                         </div>
                     </div>
-                    <a href="/buka/admin/users" class="btn btn-sm btn-outline" style="background:#ffffff;color:#166534;border-color:#86efac;font-weight:600;white-space:nowrap">🔐 Pengaturan MFA Akun</a>
-                </div>';
+                    <a href="' . Branding::basePath() . '/admin/users" class="btn btn-sm btn-outline" style="background:#ffffff;color:#166534;border-color:#86efac;font-weight:600;white-space:nowrap">🔐 Pengaturan MFA Akun</a>
+                </div>');
             }
 
             $pendingCount = 0;
@@ -5190,20 +5192,20 @@ HTML;
                                             . '<div id="expires-on-help-' . $pid . '" style="font-size:0.7rem;color:var(--gray-500);margin-top:0.2rem">Berlaku sampai pukul 23.59 WIB pada tanggal ini.</div>'
                                             . '</div>';
                                     }
-                                    $actionHtml = '<form method="POST" action="/buka/admin/approvals/approve" style="display:inline-block;text-align:right">'
+                                    $actionHtml = ('<form method="POST" action="' . Branding::basePath() . '/admin/approvals/approve" style="display:inline-block;text-align:right">')
                                         . '<input type="hidden" name="link_id" value="' . $pid . '">'
                                         . $expiryField
                                         . '<button type="submit" class="btn btn-primary btn-sm">Setujui &amp; Terbitkan</button>'
                                         . '</form>';
                                 }
                                 $tableRows .= sprintf(
-                                    '<tr>
-                                        <td><span class="mono" style="font-weight:700">/buka/%s</span></td>
+                                    ('<tr>
+                                        <td><span class="mono" style="font-weight:700">' . Branding::basePath() . '/%s</span></td>
                                         <td><strong>%s</strong></td>
                                         <td><span class="mono" style="font-size:0.8rem;color:var(--gray-600)">%s</span></td>
                                         <td><span class="badge badge-warning">%s</span></td>
                                         <td style="text-align:right">%s</td>
-                                    </tr>',
+                                    </tr>'),
                                     htmlspecialchars((string) $p['slug'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) $p['title'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) $p['url_canonical'], ENT_QUOTES, 'UTF-8'),
@@ -5246,18 +5248,18 @@ HTML;
                         } else {
                             foreach ($rows as $a) {
                                 $tableRows .= sprintf(
-                                    '<tr>
-                                        <td><span class="mono" style="font-weight:700">/buka/%s</span></td>
+                                    ('<tr>
+                                        <td><span class="mono" style="font-weight:700">' . Branding::basePath() . '/%s</span></td>
                                         <td><strong>%s</strong></td>
                                         <td><span class="mono" style="font-size:0.8rem;color:var(--gray-600)">%s</span></td>
                                         <td>%s</td>
                                         <td style="text-align:right">
-                                            <form method="POST" action="/buka/admin/approvals/suspend" style="display:inline" onsubmit="return confirm(\'Tangguhkan darurat tautan /buka/%s?\')">
+                                            <form method="POST" action="' . Branding::basePath() . '/admin/approvals/suspend" style="display:inline" onsubmit="return confirm(\'Tangguhkan darurat tautan ' . Branding::basePath() . '/%s?\')">
                                                 <input type="hidden" name="link_id" value="%s">
                                                 <button type="submit" class="btn btn-outline btn-sm" style="color:var(--danger-600);border-color:var(--danger-300)">Tangguhkan Darurat</button>
                                             </form>
                                         </td>
-                                    </tr>',
+                                    </tr>'),
                                     htmlspecialchars((string) $a['slug'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) $a['title'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) ($a['url_canonical'] ?? '-'), ENT_QUOTES, 'UTF-8'),
@@ -5301,18 +5303,18 @@ HTML;
                         } else {
                             foreach ($rows as $s) {
                                 $tableRows .= sprintf(
-                                    '<tr>
-                                        <td><span class="mono" style="font-weight:700">/buka/%s</span></td>
+                                    ('<tr>
+                                        <td><span class="mono" style="font-weight:700">' . Branding::basePath() . '/%s</span></td>
                                         <td><strong>%s</strong></td>
                                         <td><span class="mono" style="font-size:0.8rem;color:var(--gray-600)">%s</span></td>
                                         <td><span class="badge badge-warning">Ditangguhkan</span></td>
                                         <td style="text-align:right">
-                                            <form method="POST" action="/buka/admin/approvals/reinstate" style="display:inline">
+                                            <form method="POST" action="' . Branding::basePath() . '/admin/approvals/reinstate" style="display:inline">
                                                 <input type="hidden" name="link_id" value="%s">
                                                 <button type="submit" class="btn btn-primary btn-sm">Pulihkan Tautan</button>
                                             </form>
                                         </td>
-                                    </tr>',
+                                    </tr>'),
                                     htmlspecialchars((string) $s['slug'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) $s['title'], ENT_QUOTES, 'UTF-8'),
                                     htmlspecialchars((string) ($s['url_canonical'] ?? '-'), ENT_QUOTES, 'UTF-8'),
@@ -5327,11 +5329,11 @@ HTML;
             }
 
             $tabNav = sprintf(
-                '<div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--gray-200);padding-bottom:0.75rem;flex-wrap:wrap">
-                    <a href="/buka/admin/approvals?tab=pending" class="btn %s btn-sm">⏳ Antrean Menunggu (%d)</a>
-                    <a href="/buka/admin/approvals?tab=active" class="btn %s btn-sm">✓ Tautan Aktif (%d)</a>
-                    <a href="/buka/admin/approvals?tab=suspended" class="btn %s btn-sm">⚠️ Tautan Ditangguhkan (%d)</a>
-                </div>',
+                ('<div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--gray-200);padding-bottom:0.75rem;flex-wrap:wrap">
+                    <a href="' . Branding::basePath() . '/admin/approvals?tab=pending" class="btn %s btn-sm">⏳ Antrean Menunggu (%d)</a>
+                    <a href="' . Branding::basePath() . '/admin/approvals?tab=active" class="btn %s btn-sm">✓ Tautan Aktif (%d)</a>
+                    <a href="' . Branding::basePath() . '/admin/approvals?tab=suspended" class="btn %s btn-sm">⚠️ Tautan Ditangguhkan (%d)</a>
+                </div>'),
                 $tab === 'pending' ? 'btn-primary' : 'btn-outline',
                 $pendingCount,
                 $tab === 'active' ? 'btn-primary' : 'btn-outline',
@@ -5340,8 +5342,8 @@ HTML;
                 $suspendedCount
             );
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/approvals', $search, 'Cari tautan (slug, judul, URL tujuan)...', '', ['tab' => $tab]);
-            $paginationHtml = self::renderPagination('/buka/admin/approvals', $page, $totalFiltered, $perPage, ['tab' => $tab, 'q' => $search], 'tautan');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/approvals'), $search, 'Cari tautan (slug, judul, URL tujuan)...', '', ['tab' => $tab]);
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/approvals'), $page, $totalFiltered, $perPage, ['tab' => $tab, 'q' => $search], 'tautan');
 
             $colActionTitle = $tab === 'pending' ? 'Tindakan SoD' : ($tab === 'active' ? 'Tindakan Darurat' : 'Pemulihan');
             $col4Title = $tab === 'pending' ? 'Klasifikasi Risiko' : 'Status';
@@ -5469,17 +5471,17 @@ HTML;
                     foreach ($rows as $r) {
                         $lid = htmlspecialchars((string) ($r['link_id'] ?? ''), ENT_QUOTES, 'UTF-8');
                         $statsRows .= sprintf(
-                            '<tr>
+                            ('<tr>
                                 <td>%s</td>
-                                <td><a href="/buka/%s" target="_blank" class="mono" style="font-weight:600;color:var(--brand-700)">/buka/%s ↗</a></td>
+                                <td><a href="' . Branding::basePath() . '/%s" target="_blank" class="mono" style="font-weight:600;color:var(--brand-700)">' . Branding::basePath() . '/%s ↗</a></td>
                                 <td>%s</td>
                                 <td><strong>%d</strong></td>
                                 <td><span style="color:var(--success-700);font-weight:650">%d</span></td>
                                 <td><span style="color:var(--gray-500)">%d</span></td>
                                 <td style="text-align:right">
-                                    <a href="/buka/admin/links/%s/analytics" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" title="Buka Analitik Detail Pengunjung">📊 Analitik Detail</a>
+                                    <a href="' . Branding::basePath() . '/admin/links/%s/analytics" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" title="Buka Analitik Detail Pengunjung">📊 Analitik Detail</a>
                                 </td>
-                            </tr>',
+                            </tr>'),
                             htmlspecialchars((string) $r['date_utc'], ENT_QUOTES, 'UTF-8'),
                             htmlspecialchars((string) $r['slug'], ENT_QUOTES, 'UTF-8'),
                             htmlspecialchars((string) $r['slug'], ENT_QUOTES, 'UTF-8'),
@@ -5499,8 +5501,8 @@ HTML;
                 $statsRows = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--gray-500)">Belum ada data agregat klik yang sesuai kriteria pencarian.</td></tr>';
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/analytics', $search, 'Cari statistik (slug, judul, tanggal)...');
-            $paginationHtml = self::renderPagination('/buka/admin/analytics', $page, $totalFiltered, $perPage, ['q' => $search], 'catatan statistik');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/analytics'), $search, 'Cari statistik (slug, judul, tanggal)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/analytics'), $page, $totalFiltered, $perPage, ['q' => $search], 'catatan statistik');
 
             $ctx['main_html'] = sprintf(
                 '<div>
@@ -5675,11 +5677,11 @@ HTML;
                 $auditRows = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--gray-500)">Belum ada event mutasi yang sesuai kriteria pencarian.</td></tr>';
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/audit', $search, 'Cari log audit (aksi, tipe subjek, hash)...');
-            $paginationHtml = self::renderPagination('/buka/admin/audit', $page, $totalFiltered, $perPage, ['q' => $search], 'event audit');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/audit'), $search, 'Cari log audit (aksi, tipe subjek, hash)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/audit'), $page, $totalFiltered, $perPage, ['q' => $search], 'event audit');
 
             $ctx['main_html'] = sprintf(
-                '<div>
+                ('<div>
                     <div style="margin-bottom:1.5rem">
                         <h2>Log Audit Rantai Hash SHA-256 &amp; Integritas Kriptografis</h2>
                         <p>Seluruh aksi mutasi data terhubung dalam rantai hash SHA-256 tamper-evident yang tidak dapat diubah atau dimanipulasi.</p>
@@ -5690,7 +5692,7 @@ HTML;
                             <div style="font-weight:750;color:%s;font-size:1.05rem">Status Integritas: %s</div>
                             <div style="font-size:0.85rem;color:var(--gray-700)">%s</div>
                         </div>
-                        <a href="/buka/admin/audit" class="btn btn-primary btn-sm">🔄 Verifikasi Ulang Rantai</a>
+                        <a href="' . Branding::basePath() . '/admin/audit" class="btn btn-primary btn-sm">🔄 Verifikasi Ulang Rantai</a>
                     </div>
 
                     %s
@@ -5712,7 +5714,7 @@ HTML;
                     </div>
 
                     %s
-                </div>',
+                </div>'),
                 $chainStatus ?? 'UNVERIFIED',
                 $chainStatus === 'VALID' ? 'var(--success-50)' : ($chainStatus === null ? 'var(--gray-50)' : 'var(--danger-50)'),
                 $chainStatus === 'VALID' ? '#bbf7d0' : ($chainStatus === null ? 'var(--gray-300)' : '#fecaca'),
@@ -5810,12 +5812,12 @@ HTML;
                 }
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/units', $search, 'Cari unit (nama atau kode unit)...');
-            $paginationHtml = self::renderPagination('/buka/admin/units', $page, $totalFiltered, $perPage, ['q' => $search], 'unit kerja');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/units'), $search, 'Cari unit (nama atau kode unit)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/units'), $page, $totalFiltered, $perPage, ['q' => $search], 'unit kerja');
 
-            $createUnitHtml = $canCreateUnit ? '                    <div style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;margin-top:2rem">
+            $createUnitHtml = $canCreateUnit ? ('                    <div style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;margin-top:2rem">
                         <h3>Tambah Unit Organisasi Baru</h3>
-                        <form method="POST" action="/buka/admin/units/create">
+                        <form method="POST" action="' . Branding::basePath() . '/admin/units/create">
                             <div style="display:grid;grid-template-columns:1fr 200px;gap:1rem;margin-bottom:1rem">
                                 <div>
                                     <label>Nama Unit Organisasi</label>
@@ -5828,7 +5830,7 @@ HTML;
                             </div>
                             <button type="submit" class="btn btn-primary">Simpan Unit Organisasi</button>
                         </form>
-                    </div>' : '';
+                    </div>') : '';
 
             $ctx['main_html'] = sprintf(
                 '<div>
@@ -5922,7 +5924,7 @@ HTML;
                             $actionCell = '<em>' . ($pr['requested_by'] === $actorId ? 'Anda pemohon: tidak dapat memutuskan.' : 'Anda pengguna target: tidak dapat memutuskan.') . '</em>';
                         } else {
                             $actionCell = sprintf(
-                                '<form method="POST" action="/buka/admin/roles/requests/decide" style="display:grid;gap:0.35rem">
+                                ('<form method="POST" action="' . Branding::basePath() . '/admin/roles/requests/decide" style="display:grid;gap:0.35rem">
                                     <input type="hidden" name="request_id" value="%1$s">
                                     <label for="rq-reason-%1$s" style="font-size:0.75rem;font-weight:700">Alasan (wajib bila menolak)</label>
                                     <input type="text" id="rq-reason-%1$s" name="reason" maxlength="500">
@@ -5930,7 +5932,7 @@ HTML;
                                         <button type="submit" name="decision" value="approve" class="btn btn-primary">Setujui</button>
                                         <button type="submit" name="decision" value="deny" class="btn btn-secondary">Tolak</button>
                                     </div>
-                                </form>',
+                                </form>'),
                                 $rid
                             );
                         }
@@ -6040,8 +6042,8 @@ HTML;
                 }
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/roles', $search, 'Cari peran (nama peran atau permission key)...');
-            $paginationHtml = self::renderPagination('/buka/admin/roles', $page, $totalFiltered, $perPage, ['q' => $search], 'peran');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/roles'), $search, 'Cari peran (nama peran atau permission key)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/roles'), $page, $totalFiltered, $perPage, ['q' => $search], 'peran');
 
             $ctx['main_html'] = sprintf(
                 '<div>
@@ -6226,8 +6228,8 @@ HTML;
                 }
             }
 
-            $searchBarHtml = self::renderSearchBar('/buka/admin/policies', $search, 'Cari kebijakan ABAC (kode, resource, atau aksi)...');
-            $paginationHtml = self::renderPagination('/buka/admin/policies', $page, $totalFiltered, $perPage, ['q' => $search], 'kebijakan ABAC');
+            $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/policies'), $search, 'Cari kebijakan ABAC (kode, resource, atau aksi)...');
+            $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/policies'), $page, $totalFiltered, $perPage, ['q' => $search], 'kebijakan ABAC');
 
             $simulator = self::buildPolicySimulatorSection((string) $actorId, $upper, $body, $appPdo);
 
@@ -6427,12 +6429,12 @@ HTML;
 
             // Tab Buttons
             $tabNav = sprintf(
-                '<div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--gray-200);padding-bottom:0.75rem;flex-wrap:wrap">
-                    <a href="/buka/admin/settings?tab=domains" class="btn %s btn-sm">🌐 Aturan Domain Tujuan</a>
-                    <a href="/buka/admin/settings?tab=csv" class="btn %s btn-sm">📥 Impor &amp; Ekspor CSV</a>
-                    <a href="/buka/admin/settings?tab=api" class="btn %s btn-sm">🔑 Kunci API REST v1</a>
-                    <a href="/buka/admin/settings?tab=health" class="btn %s btn-sm">🩺 Kesehatan Sistem &amp; RLS</a>
-                </div>',
+                ('<div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--gray-200);padding-bottom:0.75rem;flex-wrap:wrap">
+                    <a href="' . Branding::basePath() . '/admin/settings?tab=domains" class="btn %s btn-sm">🌐 Aturan Domain Tujuan</a>
+                    <a href="' . Branding::basePath() . '/admin/settings?tab=csv" class="btn %s btn-sm">📥 Impor &amp; Ekspor CSV</a>
+                    <a href="' . Branding::basePath() . '/admin/settings?tab=api" class="btn %s btn-sm">🔑 Kunci API REST v1</a>
+                    <a href="' . Branding::basePath() . '/admin/settings?tab=health" class="btn %s btn-sm">🩺 Kesehatan Sistem &amp; RLS</a>
+                </div>'),
                 $tab === 'domains' ? 'btn-primary' : 'btn-outline',
                 $tab === 'csv' ? 'btn-primary' : 'btn-outline',
                 $tab === 'api' ? 'btn-primary' : 'btn-outline',
@@ -6477,11 +6479,11 @@ HTML;
                     }
                 }
 
-                $searchBarHtml = self::renderSearchBar('/buka/admin/settings', $search, 'Cari pola domain atau keterangan...', '', ['tab' => 'domains']);
-                $paginationHtml = self::renderPagination('/buka/admin/settings', $page, $totalRulesFiltered, $perPage, ['tab' => 'domains', 'q' => $search], 'aturan domain');
+                $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/settings'), $search, 'Cari pola domain atau keterangan...', '', ['tab' => 'domains']);
+                $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/settings'), $page, $totalRulesFiltered, $perPage, ['tab' => 'domains', 'q' => $search], 'aturan domain');
 
                 $tabBody = sprintf(
-                    '<div>
+                    ('<div>
                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem">
                             <div>
                                 <h3 style="margin:0 0 0.25rem 0">Aturan Domain Tujuan &amp; Whitelist Keamanan</h3>
@@ -6510,7 +6512,7 @@ HTML;
 
                         <div style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;margin-top:2rem">
                             <h4>Tambah Pola Domain Baru</h4>
-                            <form method="POST" action="/buka/admin/settings/rules/create">
+                            <form method="POST" action="' . Branding::basePath() . '/admin/settings/rules/create">
                                 <div style="display:grid;grid-template-columns:1fr 200px;gap:1rem;margin-bottom:1rem">
                                     <div>
                                         <label>Pola Host / Domain (contoh: *.contoh.go.id)</label>
@@ -6531,14 +6533,14 @@ HTML;
                                 <button type="submit" class="btn btn-primary">Simpan Aturan Domain</button>
                             </form>
                         </div>
-                    </div>',
+                    </div>'),
                     $totalRulesFiltered,
                     $searchBarHtml,
                     $ruleRows,
                     $paginationHtml
                 );
             } elseif ($tab === 'csv') {
-                $tabBody = '
+                $tabBody = ('
                 <div>
                     <h3>Impor &amp; Ekspor Tautan Berkas CSV</h3>
                     <p style="font-size:0.85rem;color:var(--gray-600)">Ekspor data cadangan atau lakukan migrasi massal tautan dengan sanitasi anti-formula injection.</p>
@@ -6549,7 +6551,7 @@ HTML;
                         <p style="font-size:0.85rem;color:var(--gray-600);max-width:540px;margin:0 auto 1.25rem auto">
                             Unduh seluruh daftar tautan aktif, riwayat tujuan akhir, status, dan versi dalam format berkas CSV terenkode UTF-8.
                         </p>
-                        <a href="/buka/admin/settings/export-csv" class="btn btn-primary">Unduh Berkas CSV Sekarang →</a>
+                        <a href="' . Branding::basePath() . '/admin/settings/export-csv" class="btn btn-primary">Unduh Berkas CSV Sekarang →</a>
                     </div>
 
                     <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1.25rem">
@@ -6558,7 +6560,7 @@ HTML;
                             slug,title,destination_url,visibility,campaign_id
                         </div>
                     </div>
-                </div>';
+                </div>');
             } elseif ($tab === 'api') {
                 $apiRows = '';
                 $apiE = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
@@ -6572,7 +6574,7 @@ HTML;
                         if ($isOwnKey || $apiCanScoped) {
                             // Confirmation is the mandatory reason (no JS confirm/alert). The input has its own visible label
                             // naming the key; the server re-checks who may revoke.
-                            $action = '<form method="POST" action="/buka/admin/settings/api-keys/revoke" style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:flex-end">'
+                            $action = ('<form method="POST" action="' . Branding::basePath() . '/admin/settings/api-keys/revoke" style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:flex-end">')
                                 . '<input type="hidden" name="credential_id" value="' . $kId . '">'
                                 . '<div><label for="revoke-reason-' . $kId . '" style="font-size:0.78rem;display:block">Alasan mencabut kunci ' . $kPrefix . '</label>'
                                 . '<input type="text" id="revoke-reason-' . $kId . '" name="reason" minlength="5" maxlength="300" required autocomplete="off" placeholder="Mis. kunci bocor atau tidak dipakai lagi" style="min-width:12rem"></div>'
@@ -6600,11 +6602,11 @@ HTML;
                     }
                 }
 
-                $searchBarHtml = self::renderSearchBar('/buka/admin/settings', $search, 'Cari kunci API (nama atau prefix)...', '', ['tab' => 'api']);
-                $paginationHtml = self::renderPagination('/buka/admin/settings', $page, $totalApiFiltered, $perPage, ['tab' => 'api', 'q' => $search], 'kunci API');
+                $searchBarHtml = self::renderSearchBar((Branding::basePath() . '/admin/settings'), $search, 'Cari kunci API (nama atau prefix)...', '', ['tab' => 'api']);
+                $paginationHtml = self::renderPagination((Branding::basePath() . '/admin/settings'), $page, $totalApiFiltered, $perPage, ['tab' => 'api', 'q' => $search], 'kunci API');
 
                 $tabBody = sprintf(
-                    '<div>
+                    ('<div>
                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem">
                             <div>
                                 <h3 style="margin:0 0 0.25rem 0">Kunci API REST v1 (Integrasi Mesin ke Mesin)</h3>
@@ -6635,7 +6637,7 @@ HTML;
 
                         <div style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem;margin-top:2rem">
                             <h4>Buat Kunci API Baru</h4>
-                            <form method="POST" action="/buka/admin/settings/api-keys/create">
+                            <form method="POST" action="' . Branding::basePath() . '/admin/settings/api-keys/create">
                                 <div style="display:grid;grid-template-columns:1fr 140px 180px;gap:1rem;margin-bottom:1rem">
                                     <div>
                                         <label>Nama Sistem / Aplikasi Terintegrasi</label>
@@ -6651,7 +6653,7 @@ HTML;
                                 </div>
                             </form>
                         </div>
-                    </div>',
+                    </div>'),
                     $totalApiFiltered,
                     $searchBarHtml,
                     $apiRows,
@@ -6720,7 +6722,7 @@ HTML;
                     $checkRows = '<div class="table-wrap" style="margin-top:1rem"><table><thead><tr><th>Pemeriksaan postur</th><th>Hasil</th></tr></thead><tbody>' . $checkRows . '</tbody></table></div>';
                 }
                 $tabBody = sprintf(
-                    '<div>
+                    ('<div>
                         <h3>Kesehatan Sistem &amp; Postur Keamanan PostgreSQL 18 RLS</h3>
                         <p style="font-size:0.85rem;color:var(--gray-600)">Introspeksi integritas fail-closed, separasi hak akses peran database, dan arsitektur non-owner runtime. Seluruh nilai dibaca langsung dari database saat halaman dibuka.</p>
 
@@ -6733,10 +6735,10 @@ HTML;
                                 <li><code>awshortlink_owner</code>: Pemilik skema DDL; dinonaktifkan untuk koneksi runtime aplikasi.</li>
                                 <li><code>awshortlink_migrator</code>: Peran migrasi skema tabel dan kebijakan RLS (deploy time).</li>
                                 <li><code>awshortlink_app</code>: Peran operasional aplikasi staf; wajib menetapkan RLS local context.</li>
-                                <li><code>awshortlink_resolver</code>: Peran publik terisolasi untuk resolusi <code>/buka/{slug}</code> (read-only view).</li>
+                                <li><code>awshortlink_resolver</code>: Peran publik terisolasi untuk resolusi <code>' . Branding::basePath() . '/{slug}</code> (read-only view).</li>
                             </ul>
                         </div>
-                    </div>',
+                    </div>'),
                     $cards,
                     $checkRows
                 );
@@ -6783,7 +6785,7 @@ HTML;
         $ifMatch = $headers['If-Match'] ?? $headers['if-match'] ?? null;
 
         try {
-            // GET /buka/api/v1/ops/health (API-058)
+            // GET <base>/api/v1/ops/health (API-058)
             // Admin-only (x-permission ops.health.view): the report discloses the DB version and role names.
             if ($upper === 'GET' && $apiRoute === '/ops/health') {
                 if ($actorId === '') {
@@ -6802,7 +6804,7 @@ HTML;
                 return self::json($posture['healthy'] ? 200 : 503, $posture);
             }
 
-            // POST /buka/api/v1/telemetry/beacon (visit beacon: screen resolution + consented device location).
+            // POST <base>/api/v1/telemetry/beacon (visit beacon: screen resolution + consented device location).
             // Public, authorised only by an HMAC capability token bound to one access-log row (ClientTelemetry).
             if ($upper === 'POST' && $apiRoute === '/telemetry/beacon') {
                 $beacon = ClientTelemetry::applyBeacon($body, $resolverPdo);
@@ -6818,12 +6820,12 @@ HTML;
                 ];
             }
 
-            // GET /buka/api/v1/captcha/new (Anti-Spam Challenge Generator)
+            // GET <base>/api/v1/captcha/new (Anti-Spam Challenge Generator)
             if ($upper === 'GET' && $apiRoute === '/captcha/new') {
                 return self::json(200, GovCaptcha::generate());
             }
 
-            // POST /buka/api/v1/destinations/evaluate (implementation route, not an openapi.yaml operation; see x-non-api-routes)
+            // POST <base>/api/v1/destinations/evaluate (implementation route, not an openapi.yaml operation; see x-non-api-routes)
             // x-permission destinations.propose (PERM-012, same as API-004 validateDestination). The verdict carries the
             // `reason` text of domain rules, so it is never anonymous (issue #106).
             if ($upper === 'POST' && $apiRoute === '/destinations/evaluate') {
@@ -6849,7 +6851,7 @@ HTML;
                 return self::json($verdict['allowed'] ? 200 : 422, $verdict);
             }
 
-            // POST /buka/api/v1/links (API-002)
+            // POST <base>/api/v1/links (API-002)
             if ($upper === 'POST' && $apiRoute === '/links') {
                 $created = LinkLifecycleService::createDraft(
                     actorId: $actorId,
@@ -6866,7 +6868,7 @@ HTML;
                 return self::json(201, $created, ['ETag' => '"v' . $created['version'] . '"']);
             }
 
-            // PATCH /buka/api/v1/links/{id} (API-006)
+            // PATCH <base>/api/v1/links/{id} (API-006)
             if ($upper === 'PATCH' && preg_match('#^/links/([0-9a-f-]{36})$#i', $apiRoute, $m)) {
                 if ($ifMatch === null || !preg_match('/^"?v?(\d+)"?$/', trim($ifMatch), $vm)) {
                     return self::problem(428, 'PRECONDITION_REQUIRED', 'If-Match header with expected version is required.');
@@ -6882,7 +6884,7 @@ HTML;
                 return self::json(200, $updated, ['ETag' => '"v' . $updated['version'] . '"']);
             }
 
-            // GET /buka/api/v1/links/{id}/qr.{svg|png} (API-017)
+            // GET <base>/api/v1/links/{id}/qr.{svg|png} (API-017)
             if ($upper === 'GET' && preg_match('#^/links/([0-9a-f-]{36})/qr\.(svg|png)$#i', $apiRoute, $m)) {
                 $qr = RenderQr::generate($actorId, $m[1], $m[2], 320, $appPdo);
                 return [
@@ -6897,7 +6899,7 @@ HTML;
                 ];
             }
 
-            // GET /buka/api/v1/analytics/daily (implementation route, not an openapi.yaml operation; see x-non-api-routes)
+            // GET <base>/api/v1/analytics/daily (implementation route, not an openapi.yaml operation; see x-non-api-routes)
             if ($upper === 'GET' && $apiRoute === '/analytics/daily') {
                 $stats = AnalyticsService::queryDailyStats(
                     actorId: $actorId,
@@ -6908,7 +6910,7 @@ HTML;
                 return self::json(200, $stats);
             }
 
-            // POST /buka/api/v1/audit/verify-chain (API-024)
+            // POST <base>/api/v1/audit/verify-chain (API-024)
             // x-permission audit.verify_chain (PERM-024, SA/AU global): a full-chain recomputation is O(n) and discloses
             // integrity state and row counts, so it is never anonymous (issue #93).
             if ($upper === 'POST' && $apiRoute === '/audit/verify-chain') {
@@ -6929,7 +6931,7 @@ HTML;
                 return self::json(200, $ver);
             }
 
-            // POST /buka/api/v1/access-inspector/evaluate (x-non-api-routes, UI-016; bukan API-050)
+            // POST <base>/api/v1/access-inspector/evaluate (x-non-api-routes, UI-016; bukan API-050)
             if ($upper === 'POST' && $apiRoute === '/access-inspector/evaluate') {
                 $inspected = EffectiveAccessInspector::inspect(
                     inspectorActorId: $actorId,
@@ -6942,7 +6944,7 @@ HTML;
                 return self::json(200, $inspected);
             }
 
-            // POST /buka/api/v1/csv/import (implementation route, not an openapi.yaml operation; see x-non-api-routes)
+            // POST <base>/api/v1/csv/import (implementation route, not an openapi.yaml operation; see x-non-api-routes)
             if ($upper === 'POST' && $apiRoute === '/csv/import') {
                 $res = BulkCsvProcessor::importRows(
                     actorId: $actorId,
@@ -6974,7 +6976,7 @@ HTML;
     /**
      * UI-016 Inspektur Akses Efektif Teredaksi: real, read-only, server-side form (issue #84).
      * GET shows the form; POST evaluates through `EffectiveAccessInspector::inspect()` (same scope rule and audit as
-     * the x-non-api-routes entry for /buka/api/v1/access-inspector/evaluate) and renders the result. Subject choices are limited to the inspector's own scope.
+     * the x-non-api-routes entry for <base>/api/v1/access-inspector/evaluate) and renders the result. Subject choices are limited to the inspector's own scope.
      *
      * @param array<string, mixed> $body
      * @return array{status: int, html: string}
@@ -7067,10 +7069,10 @@ HTML;
                 <h2>Inspektur Akses Efektif Teredaksi (RBAC + ABAC + RLS)</h2>
                 <p>Periksa mengapa seorang pengguna diizinkan atau ditolak pada suatu izin. Hasil dievaluasi langsung oleh mesin otorisasi yang sama dengan sistem, bersifat hanya-baca, dan setiap pemeriksaan tercatat di log audit.</p>
             </div>
-            ' . $messageHtml . '
-            <form method="post" action="/buka/admin/access-inspector" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.75rem;margin-bottom:1.5rem">
+            ' . $messageHtml . ('
+            <form method="post" action="' . Branding::basePath() . '/admin/access-inspector" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.75rem;margin-bottom:1.5rem">
                 <h3 style="margin-top:0">Pemeriksaan Hak Akses Efektif</h3>
-                <p style="font-size:0.85rem;color:var(--gray-600);margin:0 0 1rem 0">' . $h($scopeNote) . '</p>
+                <p style="font-size:0.85rem;color:var(--gray-600);margin:0 0 1rem 0">') . $h($scopeNote) . '</p>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:1rem;margin:1rem 0">
                     <div>
                         <label for="insp-subject">Pengguna subjek</label>
@@ -7263,10 +7265,10 @@ HTML;
 
         return [
             'status' => $status,
-            'html' => $head . '<form method="post" action="/buka/admin/policies#sim-heading">
+            'html' => $head . ('<form method="post" action="' . Branding::basePath() . '/admin/policies#sim-heading">
                 <label for="sim-url">URL tujuan yang diuji</label>
                 <div style="display:grid;grid-template-columns:1fr 140px;gap:0.75rem">
-                    <input type="text" inputmode="url" id="sim-url" name="sim_url" maxlength="2048" autocomplete="off" placeholder="https://ahliweb.com/layanan" value="' . $h($rawUrl) . '" required>
+                    <input type="text" inputmode="url" id="sim-url" name="sim_url" maxlength="2048" autocomplete="off" placeholder="https://ahliweb.com/layanan" value="') . $h($rawUrl) . '" required>
                     <button type="submit" class="btn btn-primary">Uji Simulasi</button>
                 </div>
             </form>' . $resultHtml . '</section>',
@@ -7573,7 +7575,7 @@ HTML;
      */
     private static function dashboardAuditIntegrity(string $actorId, PDO $db, int $visibleEntries): array
     {
-        $link = ' <a href="/buka/admin/audit">Buka Log Audit</a>';
+        $link = (' <a href="' . Branding::basePath() . '/admin/audit">Buka Log Audit</a>');
         $permitted = false;
         try {
             $eval = AuthorizationPipeline::evaluate(
@@ -8014,11 +8016,11 @@ HTML;
             $badge = $rankBadges[$rank] ?? sprintf('<span style="display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%%; background:var(--gray-100); color:var(--gray-600); font-weight:700; font-size:0.75rem;">%d</span>', $rank);
 
             $topLinksRowsHtml .= sprintf(
-                '<div style="display:grid; grid-template-columns: 28px 1fr 180px 150px; align-items:center; gap:0.75rem; padding:0.65rem 0; border-bottom:1px solid var(--gray-100);">
+                ('<div style="display:grid; grid-template-columns: 28px 1fr 180px 150px; align-items:center; gap:0.75rem; padding:0.65rem 0; border-bottom:1px solid var(--gray-100);">
                     <div>%s</div>
                     <div style="min-width:0;">
                         <div style="font-weight:600; font-size:0.85rem; color:var(--gray-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                            <span class="mono" style="color:var(--brand-700); margin-right:0.35rem;">/buka/%s</span> %s
+                            <span class="mono" style="color:var(--brand-700); margin-right:0.35rem;">' . Branding::basePath() . '/%s</span> %s
                         </div>
                         <div style="font-size:0.72rem; color:var(--gray-500); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">%s</div>
                     </div>
@@ -8032,10 +8034,10 @@ HTML;
                         </div>
                     </div>
                     <div style="text-align:right; display:flex; gap:0.35rem; justify-content:flex-end;">
-                        <a href="/buka/admin/links/%s/analytics" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.25rem 0.5rem;" title="Analitik Pengakses Lengkap">Analitik 📊</a>
-                        <a href="/buka/%s" target="_blank" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.25rem 0.5rem;">Buka ↗</a>
+                        <a href="' . Branding::basePath() . '/admin/links/%s/analytics" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.25rem 0.5rem;" title="Analitik Pengakses Lengkap">Analitik 📊</a>
+                        <a href="' . Branding::basePath() . '/%s" target="_blank" class="btn btn-outline btn-sm" style="font-size:0.72rem; padding:0.25rem 0.5rem;">Buka ↗</a>
                     </div>
-                </div>',
+                </div>'),
                 $badge,
                 $lSlug,
                 $lTitle,
@@ -8062,7 +8064,7 @@ HTML;
         }
 
         // Assemble Final HTML
-        $html = '
+        $html = ('
         <div style="margin: 1.5rem 0 2rem 0;">
             <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 0.85rem; flex-wrap:wrap; gap:0.5rem;">
                 <div>
@@ -8071,7 +8073,7 @@ HTML;
                 </div>
                 <div style="display:flex; align-items:center; gap:0.5rem;">
                     <span class="badge badge-info" style="font-size:0.72rem; padding:0.25rem 0.55rem; font-weight:600;">Cakupan: tautan yang dapat Anda lihat</span>
-                    <a href="/buka/admin/analytics" class="btn btn-outline btn-sm" style="font-size:0.75rem;">Semua Laporan Analitik →</a>
+                    <a href="' . Branding::basePath() . '/admin/analytics" class="btn btn-outline btn-sm" style="font-size:0.75rem;">Semua Laporan Analitik →</a>
                 </div>
             </div>
 
@@ -8096,7 +8098,7 @@ HTML;
                         </div>
                     </div>
                     <div style="margin: 0.5rem 0 0.85rem 0;">
-                        ' . $trendSvg . '
+                        ') . $trendSvg . '
                     </div>
                     <div style="display:flex; gap:1.25rem; border-top:1px solid var(--gray-100); padding-top:0.75rem; flex-wrap:wrap;">
                         <div style="font-size:0.75rem;">
@@ -8130,7 +8132,7 @@ HTML;
                     </div>
                     <div style="border-top:1px solid var(--gray-100); padding-top:0.75rem;">
                         <div style="font-size:0.75rem; font-weight:650; color:var(--gray-700); margin-bottom:0.5rem; text-transform:uppercase; letter-spacing:0.04em;">Sistem Operasi Terbanyak</div>
-                        ' . $osBarsHtml . '
+                        ' . $osBarsHtml . ('
                     </div>
                 </div>
             </div>
@@ -8142,10 +8144,10 @@ HTML;
                         <div class="chart-title">5 Tautan Resmi Terpopuler</div>
                         <div class="chart-sub">Peringkat tautan organisasi dengan interaksi dan pemindaian tertinggi</div>
                     </div>
-                    <a href="/buka/admin/links" class="btn btn-outline btn-sm" style="font-size:0.72rem;">Lihat Semua Tautan →</a>
+                    <a href="' . Branding::basePath() . '/admin/links" class="btn btn-outline btn-sm" style="font-size:0.72rem;">Lihat Semua Tautan →</a>
                 </div>
                 <div>
-                    ' . $topLinksRowsHtml . '
+                    ') . $topLinksRowsHtml . '
                 </div>
             </div>
         </div>';
@@ -8603,27 +8605,27 @@ ROW;
         $ctx = [
             'logged_in' => true,
             'actor_email' => $actorEmail,
-            'title' => "Analitik Detail: /buka/{$slugEsc}",
+            'title' => "Analitik Detail: @@BASE_PATH@@/{$slugEsc}",
             'main_html' => <<<MAIN
 <div>
     <!-- Top Action & Navigation Bar -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem">
         <div>
             <div style="font-size:0.82rem;color:var(--gray-500);margin-bottom:0.35rem">
-                <a href="/buka/admin" style="color:var(--gray-500);text-decoration:none">Panel Admin</a>
+                <a href="@@BASE_PATH@@/admin" style="color:var(--gray-500);text-decoration:none">Panel Admin</a>
                 <span style="margin:0 0.25rem">/</span>
-                <a href="/buka/admin/links" style="color:var(--brand-700);text-decoration:none;font-weight:600">Daftar &amp; Pencarian Tautan</a>
+                <a href="@@BASE_PATH@@/admin/links" style="color:var(--brand-700);text-decoration:none;font-weight:600">Daftar &amp; Pencarian Tautan</a>
                 <span style="margin:0 0.25rem">/</span>
-                <span style="color:var(--gray-800);font-weight:600">Analitik Detail: /buka/{$slugEsc}</span>
+                <span style="color:var(--gray-800);font-weight:600">Analitik Detail: @@BASE_PATH@@/{$slugEsc}</span>
             </div>
-            <h2 style="margin:0;font-size:1.35rem;color:var(--gray-900)">📊 Analitik Pengunjung &amp; Telemetri Akses: /buka/{$slugEsc}</h2>
+            <h2 style="margin:0;font-size:1.35rem;color:var(--gray-900)">📊 Analitik Pengunjung &amp; Telemetri Akses: @@BASE_PATH@@/{$slugEsc}</h2>
             <p style="margin:0.25rem 0 0 0;font-size:0.85rem;color:var(--gray-600)">Informasi pengakses lengkap mencakup waktu akses (WIB), alamat IP, lokasi geografis (kota &amp; koordinat peta), perangkat, sistem operasi, browser, dan sumber rujukan.</p>
         </div>
         <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-            <a href="/buka/admin/links" class="btn btn-outline btn-sm">← Kembali ke Daftar</a>
-            <a href="/buka/admin/links/{$analyticsLinkId}/qr" class="btn btn-outline btn-sm" title="Lihat dan Unduh Kode QR Resmi">📱 Kode QR</a>
-            <a href="/buka/{$slugEsc}" target="_blank" class="btn btn-outline btn-sm" title="Uji Coba Buka Tautan">Buka Tautan ↗</a>
-            <a href="/buka/admin/links/{$analyticsLinkId}/analytics?export=csv" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" download title="Unduh data log telemetri ke berkas CSV">📥 Ekspor CSV</a>
+            <a href="@@BASE_PATH@@/admin/links" class="btn btn-outline btn-sm">← Kembali ke Daftar</a>
+            <a href="@@BASE_PATH@@/admin/links/{$analyticsLinkId}/qr" class="btn btn-outline btn-sm" title="Lihat dan Unduh Kode QR Resmi">📱 Kode QR</a>
+            <a href="@@BASE_PATH@@/{$slugEsc}" target="_blank" class="btn btn-outline btn-sm" title="Uji Coba Buka Tautan">Buka Tautan ↗</a>
+            <a href="@@BASE_PATH@@/admin/links/{$analyticsLinkId}/analytics?export=csv" class="btn btn-outline btn-sm" style="color:var(--brand-700);border-color:#99f6e4;background:#f0fdfa;font-weight:600" download title="Unduh data log telemetri ke berkas CSV">📥 Ekspor CSV</a>
         </div>
     </div>
 
@@ -8633,7 +8635,7 @@ ROW;
             <div>
                 <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--brand-700);margin-bottom:0.25rem">Tautan Pendek Resmi</div>
                 <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap">
-                    <span class="mono" style="font-size:1.2rem;font-weight:750;color:var(--brand-900)">/buka/{$slugEsc}</span>
+                    <span class="mono" style="font-size:1.2rem;font-weight:750;color:var(--brand-900)">@@BASE_PATH@@/{$slugEsc}</span>
                     {$statusBadge}
                 </div>
                 <div style="font-size:0.95rem;font-weight:600;color:var(--gray-800);margin-top:0.35rem">{$titleEsc}</div>
@@ -8721,7 +8723,7 @@ ROW;
     </div>
 
     <!-- Filter & Search Controls Form -->
-    <form method="GET" action="/buka/admin/links/{$analyticsLinkId}/analytics" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1rem;box-shadow:var(--shadow-sm)">
+    <form method="GET" action="@@BASE_PATH@@/admin/links/{$analyticsLinkId}/analytics" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1rem;box-shadow:var(--shadow-sm)">
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)) auto;gap:0.75rem;align-items:flex-end">
             <div>
                 <label style="font-size:0.75rem;font-weight:650;color:var(--gray-700);margin-bottom:0.25rem">Tipe Pengakses</label>
@@ -8746,7 +8748,7 @@ ROW;
             </div>
             <div style="display:flex;gap:0.5rem">
                 <button type="submit" class="btn btn-primary" style="min-height:38px;padding:0.45rem 1rem">Terapkan Filter</button>
-                <a href="/buka/admin/links/{$analyticsLinkId}/analytics" class="btn btn-outline" style="min-height:38px;padding:0.45rem 0.85rem">Reset</a>
+                <a href="@@BASE_PATH@@/admin/links/{$analyticsLinkId}/analytics" class="btn btn-outline" style="min-height:38px;padding:0.45rem 0.85rem">Reset</a>
             </div>
         </div>
     </form>
@@ -8962,7 +8964,7 @@ MAIN
 
         $search = trim((string) ($query['q'] ?? ''));
         $prefilledSlug = trim((string) ($query['slug'] ?? ''));
-        $prefilledSlug = preg_replace('#^/buka/#i', '', $prefilledSlug);
+        $prefilledSlug = preg_replace('#^' . preg_quote(Branding::basePath(), '#') . '/#i', '', $prefilledSlug);
         $prefilledSlug = trim($prefilledSlug, '/');
 
         $msg = trim((string) ($query['msg'] ?? ''));
@@ -9022,17 +9024,17 @@ MAIN
             $slugEsc = htmlspecialchars($reportedSlug, ENT_QUOTES, 'UTF-8');
             $repIdEsc = htmlspecialchars(substr($repId, 0, 8), ENT_QUOTES, 'UTF-8');
             $alertHtml = sprintf(
-                '<div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:var(--radius-md);padding:1.15rem 1.35rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
+                ('<div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:var(--radius-md);padding:1.15rem 1.35rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
                     <div style="display:flex;align-items:flex-start;gap:0.75rem">
                         <span style="font-size:1.6rem;line-height:1">✅</span>
                         <div>
                             <strong style="color:#065f46;font-size:1.02rem">Laporan Pengaduan Berhasil Dikirim!</strong>
                             <p style="margin:0.25rem 0 0 0;font-size:0.87rem;color:#047857;line-height:1.5">
-                                Terima kasih atas peran serta Anda dalam menjaga keamanan dan keterbukaan informasi @@ORG_SHORT@@. Laporan untuk tautan <strong>/buka/%s</strong> (ID: <code style="font-size:0.85em;background:#d1fae5;padding:0.15rem 0.4rem;border-radius:3px">#%s</code>) telah berhasil dicatat dan masuk ke antrean triase tim administrator untuk segera diinvestigasi.
+                                Terima kasih atas peran serta Anda dalam menjaga keamanan dan keterbukaan informasi @@ORG_SHORT@@. Laporan untuk tautan <strong>' . Branding::basePath() . '/%s</strong> (ID: <code style="font-size:0.85em;background:#d1fae5;padding:0.15rem 0.4rem;border-radius:3px">#%s</code>) telah berhasil dicatat dan masuk ke antrean triase tim administrator untuk segera diinvestigasi.
                             </p>
                         </div>
                     </div>
-                </div>',
+                </div>'),
                 $slugEsc,
                 $repIdEsc
             );
@@ -9056,7 +9058,7 @@ MAIN
 
         $searchEsc = htmlspecialchars($search, ENT_QUOTES, 'UTF-8');
         $resetSearchBtn = ($search !== '' || $prefilledSlug !== '')
-            ? '<a href="/buka/laporan" class="btn btn-outline" style="white-space:nowrap" title="Hapus Filter Pencarian">✕ Reset</a>'
+            ? ('<a href="' . Branding::basePath() . '/laporan" class="btn btn-outline" style="white-space:nowrap" title="Hapus Filter Pencarian">✕ Reset</a>')
             : '';
 
         // Search Results Cards
@@ -9069,7 +9071,7 @@ MAIN
                 $tAttr = htmlspecialchars((string) ($row['title'] ?? ''), ENT_QUOTES, 'UTF-8');
 
                 $cardsHtml .= sprintf(
-                    '<div class="public-link-card" style="margin-bottom:0.75rem">
+                    ('<div class="public-link-card" style="margin-bottom:0.75rem">
                         <div class="public-link-info">
                             <div class="public-link-meta">
                                 <span class="badge badge-success">● Aktif Terverifikasi</span>
@@ -9077,7 +9079,7 @@ MAIN
                             </div>
                             <h3 class="public-link-title">%s</h3>
                             <div class="public-link-slug">
-                                <span class="public-link-prefix">@@PUBLIC_HOST@@</span><a href="/buka/%s" class="mono public-slug-highlight">/buka/%s</a>
+                                <span class="public-link-prefix">@@PUBLIC_HOST@@</span><a href="' . Branding::basePath() . '/%s" class="mono public-slug-highlight">' . Branding::basePath() . '/%s</a>
                             </div>
                             <div class="public-link-target">
                                 <span class="target-title">Target Tujuan:</span>
@@ -9085,10 +9087,10 @@ MAIN
                             </div>
                         </div>
                         <div class="public-link-action" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-                            <a href="/buka/%s" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Buka Tautan ↗</a>
+                            <a href="' . Branding::basePath() . '/%s" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Buka Tautan ↗</a>
                             <button type="button" class="btn btn-danger btn-sm" onclick="selectReportSlug(\'%s\', \'%s\')" style="font-weight:600">⚠️ Laporkan Tautan Ini</button>
                         </div>
-                    </div>',
+                    </div>'),
                     $t,
                     $s,
                     $s,
@@ -9118,7 +9120,7 @@ MAIN
 
         <!-- 1. Search Box -->
         <div style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:1.5rem 1.75rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
-            <form method="GET" action="/buka/laporan" role="search" aria-label="Pencarian Tautan yang Ingin Dilaporkan">
+            <form method="GET" action="@@BASE_PATH@@/laporan" role="search" aria-label="Pencarian Tautan yang Ingin Dilaporkan">
                 <label for="search-slug" style="font-size:0.95rem;font-weight:750;color:var(--gray-900);margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem">
                     <span>🔍</span> Langkah 1: Cari &amp; Pilih Tautan yang Bermasalah
                 </label>
@@ -9157,7 +9159,7 @@ MAIN
                 </p>
             </div>
 
-            <form method="POST" action="/buka/laporan">
+            <form method="POST" action="@@BASE_PATH@@/laporan">
                 <input type="hidden" name="_form" value="1">
 
                 <div class="form-group">
@@ -9166,7 +9168,7 @@ MAIN
                     </label>
                     <div style="display:flex;align-items:center;background:#ffffff;border:1px solid var(--gray-300);border-radius:var(--radius-sm);overflow:hidden">
                         <span style="padding:0.6rem 0.85rem;background:var(--gray-100);color:var(--gray-700);font-size:0.88rem;border-right:1px solid var(--gray-300);font-family:var(--font-mono);font-weight:600">
-                            @@PUBLIC_HOST@@/buka/
+                            @@PUBLIC_HOST@@@@BASE_PATH@@/
                         </span>
                         <input type="text" id="form_slug_reported" name="slug_reported" value="{$activeSlugEsc}" placeholder="Contoh: panduan atau promo" style="border:none;box-shadow:none;padding:0.6rem 0.85rem;width:100%" required>
                     </div>
@@ -9263,7 +9265,7 @@ MAIN
                 </div>
 
                 <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--gray-200);flex-wrap:wrap">
-                    <a href="/buka/" class="btn btn-outline">Batal</a>
+                    <a href="@@BASE_PATH@@/" class="btn btn-outline">Batal</a>
                     <button type="submit" class="btn btn-danger" style="font-weight:700;padding:0.65rem 1.75rem">
                         🚨 Kirim Laporan Pengaduan
                     </button>
@@ -9298,7 +9300,7 @@ MAIN
             btnRefresh.addEventListener('click', function() {
                 btnRefresh.disabled = true;
                 btnRefresh.innerText = 'Memuat...';
-                fetch('/buka/api/v1/captcha/new')
+                fetch('@@BASE_PATH@@/api/v1/captcha/new')
                     .then(function(r) { return r.json(); })
                     .then(function(data) {
                         if (data && data.question && data.token) {
@@ -9326,7 +9328,7 @@ HTML;
             'status' => 200,
             'headers' => ['Content-Type' => 'text/html; charset=utf-8', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'no-store'],
             'body' => PanelRegistry::renderHtml('UI-018', [
-                'heading' => 'Layanan Pelaporan Kendala & Penyalahgunaan Tautan Pendek (/buka/laporan)',
+                'heading' => ('Layanan Pelaporan Kendala & Penyalahgunaan Tautan Pendek (' . Branding::basePath() . '/laporan)'),
                 'message' => 'Laporkan tautan rusak (deadlink), dokumen yang tidak untuk publik/rahasia, atau potensi ancaman siber untuk ditinjau oleh tim administrator @@ORG_SHORT@@.',
                 'main_html' => $mainHtml,
             ]),
@@ -9514,11 +9516,11 @@ HTML;
         $actSlug = htmlspecialchars((string) ($query['slug'] ?? ''), ENT_QUOTES, 'UTF-8');
         if ($msgType === 'triaged') {
             $actionTexts = [
-                'investigating' => "Laporan untuk tautan <strong>/buka/{$actSlug}</strong> berhasil ditandai <em>Dalam Investigasi</em>.",
-                'hidden' => "Tautan <strong>/buka/{$actSlug}</strong> berhasil <em>disembunyikan dari direktori &amp; pencarian publik (unlisted)</em> dan status laporan diselesaikan.",
-                'suspended' => "Tautan <strong>/buka/{$actSlug}</strong> berhasil <em>ditangguhkan (suspended)</em> dan status laporan diselesaikan.",
-                'archived' => "Tautan <strong>/buka/{$actSlug}</strong> berhasil <em>diarsipkan</em> dan status laporan diselesaikan.",
-                'dismissed' => "Laporan untuk tautan <strong>/buka/{$actSlug}</strong> telah <em>ditolak / diabaikan</em>.",
+                'investigating' => "Laporan untuk tautan <strong>@@BASE_PATH@@/{$actSlug}</strong> berhasil ditandai <em>Dalam Investigasi</em>.",
+                'hidden' => "Tautan <strong>@@BASE_PATH@@/{$actSlug}</strong> berhasil <em>disembunyikan dari direktori &amp; pencarian publik (unlisted)</em> dan status laporan diselesaikan.",
+                'suspended' => "Tautan <strong>@@BASE_PATH@@/{$actSlug}</strong> berhasil <em>ditangguhkan (suspended)</em> dan status laporan diselesaikan.",
+                'archived' => "Tautan <strong>@@BASE_PATH@@/{$actSlug}</strong> berhasil <em>diarsipkan</em> dan status laporan diselesaikan.",
+                'dismissed' => "Laporan untuk tautan <strong>@@BASE_PATH@@/{$actSlug}</strong> telah <em>ditolak / diabaikan</em>.",
             ];
             $txt = $actionTexts[$actType] ?? "Tindakan triase laporan berhasil diproses.";
             $flashMsg = sprintf(
@@ -9609,7 +9611,7 @@ HTML;
 
         $searchPlaceholder = $fullView ? 'Cari slug, deskripsi, atau kontak pelapor...' : 'Cari slug, judul, atau deskripsi...';
         $filterBarHtml = <<<HTML
-        <form method="GET" action="/buka/admin/reports" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm)">
+        <form method="GET" action="@@BASE_PATH@@/admin/reports" style="background:#ffffff;border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow-sm)">
             <div style="display:grid;grid-template-columns:1.8fr 1.2fr 1.2fr auto auto;gap:0.75rem;align-items:flex-end">
                 <div>
                     <label style="font-size:0.78rem;font-weight:700;margin-bottom:0.35rem;display:block">Kata Kunci Pencarian</label>
@@ -9627,7 +9629,7 @@ HTML;
                     <button type="submit" class="btn btn-primary" style="min-height:42px;padding:0.6rem 1.25rem;font-weight:650">Cari &amp; Filter</button>
                 </div>
                 <div>
-                    <a href="/buka/admin/reports" class="btn btn-outline" style="min-height:42px;padding:0.6rem 1rem">Reset</a>
+                    <a href="@@BASE_PATH@@/admin/reports" class="btn btn-outline" style="min-height:42px;padding:0.6rem 1rem">Reset</a>
                 </div>
             </div>
         </form>
@@ -9717,7 +9719,7 @@ ACT;
                     <td style="color:var(--gray-500)">{$idx}</td>
                     <td style="font-size:0.8rem;white-space:nowrap;color:var(--gray-600)">{$createdFormatted}</td>
                     <td>
-                        <div><a href="/buka/{$slug}" target="_blank" class="mono" style="font-weight:700">/buka/{$slug}</a> <a href="/buka/{$slug}" target="_blank" class="btn-link" style="font-size:0.75rem" title="Uji tautan di tab baru">↗</a></div>
+                        <div><a href="@@BASE_PATH@@/{$slug}" target="_blank" class="mono" style="font-weight:700">@@BASE_PATH@@/{$slug}</a> <a href="@@BASE_PATH@@/{$slug}" target="_blank" class="btn-link" style="font-size:0.75rem" title="Uji tautan di tab baru">↗</a></div>
                         <div style="font-size:0.82rem;font-weight:600;color:var(--gray-800);margin-top:0.2rem">{$linkTitle}</div>
                         <div style="font-size:0.75rem;color:var(--navy-800);font-family:var(--font-mono);word-break:break-all;max-width:280px">{$targetUrl}</div>
                         {$linkStateBadge}
@@ -9735,11 +9737,11 @@ TR;
                     $tableRows .= <<<TR
                 <tr id="triage-row-{$repId}" style="display:none;background:#f8fafc">
                     <td colspan="7" style="padding:1.25rem 1.5rem;border-left:3px solid var(--brand-600)">
-                        <form method="POST" action="/buka/admin/reports/triage">
+                        <form method="POST" action="@@BASE_PATH@@/admin/reports/triage">
                             <input type="hidden" name="report_id" value="{$repId}">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
                                 <h4 style="margin:0;font-size:0.92rem;color:var(--brand-900)">
-                                    Pilih Tindakan Triase untuk Laporan Tautan <strong>/buka/{$slug}</strong>
+                                    Pilih Tindakan Triase untuk Laporan Tautan <strong>@@BASE_PATH@@/{$slug}</strong>
                                 </h4>
                                 <button type="button" class="btn btn-outline btn-sm" onclick="toggleTriageForm('{$repId}')">✕ Batal</button>
                             </div>
@@ -9773,7 +9775,7 @@ TR;
         }
 
         $paginationHtml = self::renderPagination(
-            '/buka/admin/reports',
+            (Branding::basePath() . '/admin/reports'),
             $page,
             $totalFiltered,
             $perPage,
@@ -9802,7 +9804,7 @@ TR;
                     </p>
                 </div>
                 <div style="display:flex;gap:0.5rem">
-                    <a href="/buka/laporan" target="_blank" class="btn btn-outline btn-sm">Buka Halaman Laporan Publik ↗</a>
+                    <a href="@@BASE_PATH@@/laporan" target="_blank" class="btn btn-outline btn-sm">Buka Halaman Laporan Publik ↗</a>
                 </div>
             </div>
             <div class="table-wrap">
@@ -9880,14 +9882,14 @@ HTML;
         // Triage is a reviewer action: owner accounts and `abuse_reports.triage` holders only. Link creators
         // outside that group are read-only. Refused before anything is read or written; no mutation audit.
         if (!self::canViewAllAbuseReports($actorId, $appPdo)) {
-            return $redirect('/buka/admin/reports?err=' . urlencode('Anda tidak berwenang melakukan triase laporan.'));
+            return $redirect((Branding::basePath() . '/admin/reports?err=') . urlencode('Anda tidak berwenang melakukan triase laporan.'));
         }
 
         if ($reportId === '' || !in_array($action, ['investigate', 'hide', 'suspend', 'archive', 'dismiss'], true)) {
-            return $redirect('/buka/admin/reports?err=invalid_action');
+            return $redirect((Branding::basePath() . '/admin/reports?err=invalid_action'));
         }
         if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $reportId) !== 1) {
-            return $redirect('/buka/admin/reports?err=not_found');
+            return $redirect((Branding::basePath() . '/admin/reports?err=not_found'));
         }
 
         try {
@@ -9900,7 +9902,7 @@ HTML;
                 $st->execute([':id' => $reportId] + $scopeBinds);
                 $rep = $st->fetch(PDO::FETCH_ASSOC);
                 if (!is_array($rep)) {
-                    return $redirect('/buka/admin/reports?err=not_found');
+                    return $redirect((Branding::basePath() . '/admin/reports?err=not_found'));
                 }
 
                 $slug = (string) $rep['slug_reported'];
@@ -9980,10 +9982,10 @@ HTML;
                     reason: 'Admin triage action: ' . $action
                 );
 
-                return $redirect('/buka/admin/reports?msg=triaged&type=' . urlencode($type) . '&slug=' . urlencode($slug));
+                return $redirect((Branding::basePath() . '/admin/reports?msg=triaged&type=') . urlencode($type) . '&slug=' . urlencode($slug));
             }, $db);
         } catch (Throwable $e) {
-            return $redirect('/buka/admin/reports?err=' . urlencode($e->getMessage()));
+            return $redirect((Branding::basePath() . '/admin/reports?err=') . urlencode($e->getMessage()));
         }
     }
 

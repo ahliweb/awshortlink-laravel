@@ -14,5 +14,6 @@ ADRs are versioned architecture decisions. **ADR-0001..0003 and ADR-0005..0007 w
 - [ADR-0009 Link creator-ownership scope (ACL-OWN-001..006) — Accepted 2026-11-06 by the product owner](0009-link-creator-ownership-scope.md).
 
 - [ADR-0011 Maintenance condition for owner stand-in policies on single-user hosting — Accepted 2026-12-06 by the product owner](0011-single-user-rls-maintenance-condition.md).
+- [ADR-0012 Base path from `APP_URL`, domain root by default — Accepted 2026-12-08 by the product owner](0012-base-path-from-app-url-root-default.md).
 
 Process: proposed -> reviewed -> accepted/rejected/superseded. Material changes require new ADR, cross-spec review and traceability recheck, not silent text replacement.

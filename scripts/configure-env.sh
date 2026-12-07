@@ -73,8 +73,14 @@ fi
 
 # 3. Application Settings
 echo ""
-read -rp "6. Masukkan APP_URL [Default: https://s.ahliweb.com/buka]: " APP_URL_INPUT
-APP_URL="${APP_URL_INPUT:-https://s.ahliweb.com/buka}"
+echo "   Path pada APP_URL menjadi base path aplikasi: kosong = akar domain (bawaan);"
+echo "   instalasi di subfolder memakai path, mis. https://example.org/buka."
+read -rp "6. Masukkan APP_URL [Default: https://s.ahliweb.com]: " APP_URL_INPUT
+APP_URL="${APP_URL_INPUT:-https://s.ahliweb.com}"
+APP_URL="${APP_URL%/}"
+APP_HOST="${APP_URL#*://}"
+APP_HOST="${APP_HOST%%/*}"
+APP_HOST="${APP_HOST%%:*}"
 
 # 4. APP_KEY: pakai ulang kunci .env yang sudah ada (token CAPTCHA/telemetri ditandatangani dengannya);
 #    buat kunci baru hanya bila tidak ada, kosong, atau kurang dari 32 byte.
@@ -159,8 +165,7 @@ LOG_LEVEL=info
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 SESSION_ENCRYPT=false
-SESSION_PATH=/buka
-SESSION_DOMAIN=s.ahliweb.com
+SESSION_DOMAIN=${APP_HOST}
 SESSION_SECURE_COOKIE=true
 SESSION_HTTP_ONLY=true
 SESSION_SAME_SITE=lax
@@ -171,7 +176,7 @@ SESSION_SAME_SITE=lax
 # Cloudflare edge ranges so the real visitor IP is used by the login throttle (see scripts/cloudflare-ips.sh).
 # Leave EMPTY if the site is not behind a proxy you control. Forged forwarding headers are ignored either way.
 TRUSTED_PROXIES=
-# Per-visitor telemetry (/buka/admin/links/{id}/analytics): off by default; IP is truncated unless FULL_IP=true.
+# Per-visitor telemetry (<base>/admin/links/{id}/analytics): off by default; IP is truncated unless FULL_IP=true.
 ANALYTICS_RAW_EVENTS_ENABLED=false
 ANALYTICS_STORE_FULL_IP=false
 ANALYTICS_ACCESS_LOG_RETENTION_DAYS=90

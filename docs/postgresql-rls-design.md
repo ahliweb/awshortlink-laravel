@@ -126,7 +126,7 @@ A nested `RlsContext::run()` (a service that already holds a transaction and cal
 - **Single-user shared hosting:** the patch detects that `awshortlink_app` does not exist and creates the policies `TO PUBLIC`, with objects owned by the running user. The SECURITY DEFINER function then runs as that user and must be able to read `users`, `user_role_assignments` and `roles` under the policies that exist there. If it cannot, owner accounts are treated as ordinary creators at the database layer (**fail closed**, a narrower scope, never a wider one); the application-layer owner check is unchanged. Because the single user also resolves public redirects, the resolver path is not affected: it never sets `app.link_scope`.
 
 ### Posture check
-`PostgreSql::introspectSecurityPosture()` (`php artisan rls:verify`, authenticated `GET /buka/api/v1/ops/health`, which returns `503` when unhealthy) now also reports:
+`PostgreSql::introspectSecurityPosture()` (`php artisan rls:verify`, authenticated `GET /api/v1/ops/health`, which returns `503` when unhealthy) now also reports:
 - `link_scope_policies`: count of `RESTRICTIVE` policies in schema `shortlink` named `rls_030_%_creator_scope` (expected `6`, `PostgreSql::LINK_SCOPE_POLICIES_EXPECTED`);
 - `link_scope_enforced`: `true` only when at least six such policies exist **and** both `ctx_link_scope_is_own` and `ctx_actor_is_owner_account` exist.
 

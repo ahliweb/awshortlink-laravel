@@ -120,7 +120,7 @@ $mkLink = static function (string $tag, string $creator) use ($mig, $root, &$ids
     $mig->prepare(
         "INSERT INTO shortlink.link_qr_assets (id, link_id, unit_id, output_format, encoded_url, checksum, generated_by)
          VALUES (:id, :lid, :unit, 'svg', :url, :sum, :actor)"
-    )->execute([':id' => UuidV7::generate(), ':lid' => $linkId, ':unit' => $root, ':url' => 'https://example.org/buka/' . $slug, ':sum' => hash('sha256', $slug), ':actor' => $creator]);
+    )->execute([':id' => UuidV7::generate(), ':lid' => $linkId, ':unit' => $root, ':url' => 'https://example.org/halaman/' . $slug, ':sum' => hash('sha256', $slug), ':actor' => $creator]);
     $mig->prepare(
         "INSERT INTO shortlink.abuse_reports (id, slug_reported, link_id, unit_id, category, description)
          VALUES (:id, :slug, :lid, :unit, 'deadlink', :d)"

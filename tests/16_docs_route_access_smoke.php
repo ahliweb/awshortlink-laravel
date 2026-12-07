@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/bootstrap/autoload.php';
 
+use App\Support\Branding;
 use App\Database\Migrator;
 use App\Domain\Identity\IdentityService;
 use App\Http\Kernel;
@@ -11,7 +12,7 @@ use App\Support\Totp;
 use Tests\TestAssert;
 
 /*
- * TST-DOCS-001 - `/buka/docs/*` public allowlist and admin-only internal documents (THR-023).
+ * TST-DOCS-001 - `<base>/docs/*` public allowlist and admin-only internal documents (THR-023).
  *
  * Only the formal system guide, the SOP and the operational video page (top level, exact names, optional version
  * suffix) and the versioned guide video `video-panduan-operasional-vX.Y.Z.mp4` (HTTP Range) are public. Everything else below the docs roots needs an authenticated admin; an unauthenticated
@@ -83,15 +84,15 @@ try {
     // 1. Public allowlist: served without any credential
     // -----------------------------------------------------------------------------------------------------
     foreach ([
-        ['/buka/docs/sop-pengelolaan-tautan.pdf', 'application/pdf'],
-        ['/buka/docs/sop-pengelolaan-tautan.html', 'text/html'],
-        ['/buka/docs/sop-pengelolaan-tautan-v1.1.0.pdf', 'application/pdf'],
-        ['/buka/docs/panduan-sistem-lengkap.pdf', 'application/pdf'],
-        ['/buka/docs/panduan-sistem-lengkap.html', 'text/html'],
-        ['/buka/docs/panduan-sistem-lengkap-v1.2.0.pdf', 'application/pdf'],
-        ['/buka/docs/video-operasional.html', 'text/html'],
-        ['/buka/docs/sop-pengelolaan-tautan-resmi.pdf', 'application/pdf'],
-        ['/buka/docs/sop-terbaru.pdf', 'application/pdf'],
+        [(Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf'), 'application/pdf'],
+        [(Branding::basePath() . '/docs/sop-pengelolaan-tautan.html'), 'text/html'],
+        [(Branding::basePath() . '/docs/sop-pengelolaan-tautan-v1.1.0.pdf'), 'application/pdf'],
+        [(Branding::basePath() . '/docs/panduan-sistem-lengkap.pdf'), 'application/pdf'],
+        [(Branding::basePath() . '/docs/panduan-sistem-lengkap.html'), 'text/html'],
+        [(Branding::basePath() . '/docs/panduan-sistem-lengkap-v1.2.0.pdf'), 'application/pdf'],
+        [(Branding::basePath() . '/docs/video-operasional.html'), 'text/html'],
+        [(Branding::basePath() . '/docs/sop-pengelolaan-tautan-resmi.pdf'), 'application/pdf'],
+        [(Branding::basePath() . '/docs/sop-terbaru.pdf'), 'application/pdf'],
     ] as [$path, $type]) {
         $r = $get($path);
         TestAssert::same(200, $r['status'], "Public document is served without credentials: {$path}");
@@ -102,17 +103,17 @@ try {
     }
     // Aliases serve the canonical SOP PDF bytes.
     TestAssert::same(
-        $get('/buka/docs/sop-pengelolaan-tautan.pdf')['body'],
-        $get('/buka/docs/sop-terbaru.pdf')['body'],
+        $get((Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf'))['body'],
+        $get((Branding::basePath() . '/docs/sop-terbaru.pdf'))['body'],
         'Alias sop-terbaru.pdf maps to sop-pengelolaan-tautan.pdf'
     );
     // A bogus or forged credential never matters for public documents.
-    TestAssert::same(200, $get('/buka/docs/sop-pengelolaan-tautan.pdf', ['Cookie' => 'aw_session=' . str_repeat('a', 48)])['status'], 'Public document ignores a forged cookie');
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf'), ['Cookie' => 'aw_session=' . str_repeat('a', 48)])['status'], 'Public document ignores a forged cookie');
 
     // -----------------------------------------------------------------------------------------------------
     // 1b. Versioned guide video: public, video/mp4, HTTP Range, streamed (THR-023)
     // -----------------------------------------------------------------------------------------------------
-    $videoPath = '/buka/docs/video-panduan-operasional-v1.5.3.mp4';
+    $videoPath = (Branding::basePath() . '/docs/video-panduan-operasional-v1.5.3.mp4');
     $sent = static function (array $r): string {
         $tmp = tempnam(sys_get_temp_dir(), 'vid');
         Kernel::emitBody($r, $tmp);
@@ -175,10 +176,10 @@ try {
     }
     $fixtures[$big] = $bigBytes;
     file_put_contents($big, $bigBytes);
-    $rb = $get('/buka/docs/video-panduan-operasional-v9.9.9.mp4', ['Range' => 'bytes=100-699990']);
+    $rb = $get((Branding::basePath() . '/docs/video-panduan-operasional-v9.9.9.mp4'), ['Range' => 'bytes=100-699990']);
     TestAssert::same(206, $rb['status'], 'Multi-chunk range is 206');
     TestAssert::same(substr($bigBytes, 100, 699891), $sent($rb), 'Multi-chunk range body is byte-exact');
-    TestAssert::same($bigBytes, $sent($get('/buka/docs/video-panduan-operasional-v9.9.9.mp4')), 'Multi-chunk full body is byte-exact');
+    TestAssert::same($bigBytes, $sent($get((Branding::basePath() . '/docs/video-panduan-operasional-v9.9.9.mp4'))), 'Multi-chunk full body is byte-exact');
 
     // Unsatisfiable: 416 with Content-Range bytes */size and no body
     foreach (['bytes=1000-', 'bytes=1000-1010', 'bytes=5000-', 'bytes=-0', 'bytes=99999999999999999999999-'] as $bad) {
@@ -208,20 +209,20 @@ try {
         putenv('APP_ENV=testing');
     }
     // No other mp4 is reachable, not even by an authenticated admin (extension list unchanged for them)
-    foreach (['/buka/docs/foo.mp4', '/buka/docs/video-panduan-operasional.mp4', '/buka/docs/zz-sub/video-panduan-operasional-v1.5.3.mp4'] as $other) {
+    foreach ([(Branding::basePath() . '/docs/foo.mp4'), (Branding::basePath() . '/docs/video-panduan-operasional.mp4'), (Branding::basePath() . '/docs/zz-sub/video-panduan-operasional-v1.5.3.mp4')] as $other) {
         TestAssert::same(404, $get($other, ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], "Admin does not get other mp4 files: {$other}");
         TestAssert::same(404, $get($other, ['Range' => 'bytes=0-9'])['status'], "Range does not bypass the allowlist: {$other}");
     }
-    TestAssert::same(404, $get('/buka/docs/video-panduan-operasional-v2.0.0.mp4')['status'], 'A missing versioned mp4 is the same 404');
+    TestAssert::same(404, $get((Branding::basePath() . '/docs/video-panduan-operasional-v2.0.0.mp4'))['status'], 'A missing versioned mp4 is the same 404');
 
     // 1c. Versioned WebVTT caption sidecar of the guide video: public, text/vtt (accessibility)
-    $vtt = $get('/buka/docs/video-panduan-operasional-v9.8.7.vtt');
+    $vtt = $get((Branding::basePath() . '/docs/video-panduan-operasional-v9.8.7.vtt'));
     TestAssert::same(200, $vtt['status'], 'Versioned guide-video caption is served anonymously');
     TestAssert::same('text/vtt; charset=utf-8', $mime($vtt), 'Caption is served as text/vtt');
     TestAssert::true(str_starts_with((string) $vtt['body'], 'WEBVTT'), 'Caption body is the WebVTT file');
     TestAssert::same('nosniff', (string) ($vtt['headers']['X-Content-Type-Options'] ?? ''), 'Caption carries nosniff');
-    $vttMissing = $get('/buka/docs/zz-does-not-exist.md');
-    foreach (['/buka/docs/foo.vtt', '/buka/docs/video-panduan-operasional-v1.vtt', '/buka/docs/zz-sub/video-panduan-operasional-v9.8.7.vtt', '/buka/docs/video-panduan-operasional-v9.8.7.VTT', '/buka/docs/video-panduan-operasional-v2.0.0.vtt'] as $other) {
+    $vttMissing = $get((Branding::basePath() . '/docs/zz-does-not-exist.md'));
+    foreach ([(Branding::basePath() . '/docs/foo.vtt'), (Branding::basePath() . '/docs/video-panduan-operasional-v1.vtt'), (Branding::basePath() . '/docs/zz-sub/video-panduan-operasional-v9.8.7.vtt'), (Branding::basePath() . '/docs/video-panduan-operasional-v9.8.7.VTT'), (Branding::basePath() . '/docs/video-panduan-operasional-v2.0.0.vtt')] as $other) {
         $r = $get($other);
         TestAssert::same(404, $r['status'], "Other vtt names stay hidden: {$other}");
         TestAssert::same($vttMissing['body'], $r['body'], "Other vtt names give the identical 404 body: {$other}");
@@ -231,43 +232,43 @@ try {
     // -----------------------------------------------------------------------------------------------------
     // 2. Everything else is hidden from anonymous callers, with an identical 404
     // -----------------------------------------------------------------------------------------------------
-    $missing = $get('/buka/docs/zz-does-not-exist.md');
+    $missing = $get((Branding::basePath() . '/docs/zz-does-not-exist.md'));
     TestAssert::same(404, $missing['status'], 'Baseline: a missing document is 404');
 
     foreach ([
-        '/buka/docs/threat-model-privacy.md',
-        '/buka/docs/postgresql-rls-design.md',
-        '/buka/docs/operations-runbook.md',
-        '/buka/docs/panduan-sistem-lengkap.md',
-        '/buka/docs/sop-pengelolaan-tautan.md',
-        '/buka/docs/zz-internal-check.md',
-        '/buka/docs/zz-internal-check.html',
-        '/buka/docs/sop-preview-page-1.png',
-        '/buka/docs/screenshots/UI-001-login.png',
-        '/buka/docs/adr/0009-link-creator-ownership-scope.md',
-        '/buka/docs/adr/README.md',
-        '/buka/docs/api/openapi.yaml',
-        '/buka/docs/zz-sub/sop-pengelolaan-tautan.pdf',
-        '/buka/docs/zz-sub/video-operasional.html',
+        (Branding::basePath() . '/docs/threat-model-privacy.md'),
+        (Branding::basePath() . '/docs/postgresql-rls-design.md'),
+        (Branding::basePath() . '/docs/operations-runbook.md'),
+        (Branding::basePath() . '/docs/panduan-sistem-lengkap.md'),
+        (Branding::basePath() . '/docs/sop-pengelolaan-tautan.md'),
+        (Branding::basePath() . '/docs/zz-internal-check.md'),
+        (Branding::basePath() . '/docs/zz-internal-check.html'),
+        (Branding::basePath() . '/docs/sop-preview-page-1.png'),
+        (Branding::basePath() . '/docs/screenshots/UI-001-login.png'),
+        (Branding::basePath() . '/docs/adr/0009-link-creator-ownership-scope.md'),
+        (Branding::basePath() . '/docs/adr/README.md'),
+        (Branding::basePath() . '/docs/api/openapi.yaml'),
+        (Branding::basePath() . '/docs/zz-sub/sop-pengelolaan-tautan.pdf'),
+        (Branding::basePath() . '/docs/zz-sub/video-operasional.html'),
         // lookalike names are not on the allowlist
-        '/buka/docs/panduan-sistem-lengkap-v1.pdf.md',
-        '/buka/docs/sop-pengelolaan-tautan-v1.1.0.pdf.md',
-        '/buka/docs/sop-pengelolaan-tautan-v1.1.0.html.txt',
-        '/buka/docs/panduan-sistem-lengkap-v1.1.pdf',
-        '/buka/docs/SOP-PENGELOLAAN-TAUTAN.PDF',
-        '/buka/docs/sop-pengelolaan-tautan.pdf%0A',
-        '/buka/docs/video-operasional.mp4',
-        '/buka/docs/video-panduan-operasional.mp4',
-        '/buka/docs/foo.mp4',
-        '/buka/docs/video-panduan-operasional-v1.mp4',
-        '/buka/docs/video-panduan-operasional-v1.5.3.mp4.txt',
-        '/buka/docs/zz-sub/video-panduan-operasional-v1.5.3.mp4',
-        '/buka/docs/sub/video-panduan-operasional-v1.5.3.mp4',
-        '/buka/docs/VIDEO-PANDUAN-OPERASIONAL-V1.5.3.MP4',
-        '/buka/docs/video-panduan-operasional-v1.5.3.mp4%0A',
-        '/buka/docs/..%2fvideo-panduan-operasional-v1.5.3.mp4',
-        '/buka/docs/zz-sub/../foo.mp4',
-        '/buka/docs/zz-sub/..\\video-panduan-operasional-v1.5.3.mp4',
+        (Branding::basePath() . '/docs/panduan-sistem-lengkap-v1.pdf.md'),
+        (Branding::basePath() . '/docs/sop-pengelolaan-tautan-v1.1.0.pdf.md'),
+        (Branding::basePath() . '/docs/sop-pengelolaan-tautan-v1.1.0.html.txt'),
+        (Branding::basePath() . '/docs/panduan-sistem-lengkap-v1.1.pdf'),
+        (Branding::basePath() . '/docs/SOP-PENGELOLAAN-TAUTAN.PDF'),
+        (Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf%0A'),
+        (Branding::basePath() . '/docs/video-operasional.mp4'),
+        (Branding::basePath() . '/docs/video-panduan-operasional.mp4'),
+        (Branding::basePath() . '/docs/foo.mp4'),
+        (Branding::basePath() . '/docs/video-panduan-operasional-v1.mp4'),
+        (Branding::basePath() . '/docs/video-panduan-operasional-v1.5.3.mp4.txt'),
+        (Branding::basePath() . '/docs/zz-sub/video-panduan-operasional-v1.5.3.mp4'),
+        (Branding::basePath() . '/docs/sub/video-panduan-operasional-v1.5.3.mp4'),
+        (Branding::basePath() . '/docs/VIDEO-PANDUAN-OPERASIONAL-V1.5.3.MP4'),
+        (Branding::basePath() . '/docs/video-panduan-operasional-v1.5.3.mp4%0A'),
+        (Branding::basePath() . '/docs/..%2fvideo-panduan-operasional-v1.5.3.mp4'),
+        (Branding::basePath() . '/docs/zz-sub/../foo.mp4'),
+        (Branding::basePath() . '/docs/zz-sub/..\\video-panduan-operasional-v1.5.3.mp4'),
     ] as $path) {
         $r = $get($path);
         TestAssert::same(404, $r['status'], "Anonymous caller gets 404 for non-public document: {$path}");
@@ -276,19 +277,19 @@ try {
     }
 
     // Other docs paths that exist or not give an indistinguishable answer, and nothing leaks into the body.
-    $internal = $get('/buka/docs/zz-internal-check.md');
+    $internal = $get((Branding::basePath() . '/docs/zz-internal-check.md'));
     TestAssert::true(!str_contains($internal['body'], '# internal'), 'Anonymous 404 does not carry the document body');
 
     // Traversal and encoded variants stay unreachable (confinement is unchanged), with and without credentials.
     foreach ([
-        '/buka/docs/../composer.json',
-        '/buka/docs/../.env',
-        '/buka/docs/%2e%2e/composer.json',
-        '/buka/docs/..%2fcomposer.json',
-        '/buka/docs/..\\composer.json',
-        '/buka/docs/sop-pengelolaan-tautan.pdf/../../composer.json',
-        '/buka/docs/zz-sub/../zz-internal-check.md',
-        '/buka/docs/not-a-doc.php',
+        (Branding::basePath() . '/docs/../composer.json'),
+        (Branding::basePath() . '/docs/../.env'),
+        (Branding::basePath() . '/docs/%2e%2e/composer.json'),
+        (Branding::basePath() . '/docs/..%2fcomposer.json'),
+        (Branding::basePath() . '/docs/..\\composer.json'),
+        (Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf/../../composer.json'),
+        (Branding::basePath() . '/docs/zz-sub/../zz-internal-check.md'),
+        (Branding::basePath() . '/docs/not-a-doc.php'),
     ] as $evil) {
         $r = $get($evil);
         TestAssert::true(!in_array($r['status'], [200, 206], true), "Traversal not served anonymously: {$evil} (got {$r['status']})");
@@ -304,14 +305,14 @@ try {
     // -----------------------------------------------------------------------------------------------------
     putenv('APP_ENV=production');
     try {
-        $spoof = $get('/buka/docs/zz-internal-check.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+        $spoof = $get((Branding::basePath() . '/docs/zz-internal-check.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
         TestAssert::same(404, $spoof['status'], 'Production: X-Actor-Id without a session does not unlock an internal document');
         TestAssert::same($missing['body'], $spoof['body'], 'Production: spoofed header gets the generic 404 body');
-        TestAssert::same(404, $get('/buka/docs/adr/README.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Production: X-Actor-Id does not unlock adr/*');
-        TestAssert::same(404, $get('/buka/docs/zz-internal-check.md', ['Cookie' => 'aw_session=' . str_repeat('a', 48)])['status'], 'Production: forged session cookie does not unlock');
-        TestAssert::same(404, $get('/buka/docs/zz-internal-check.md', ['Cookie' => 'aw_session=' . str_repeat('a', 48), 'X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Production: forged cookie plus header does not unlock');
-        TestAssert::same(200, $get('/buka/docs/sop-pengelolaan-tautan.pdf')['status'], 'Production: public SOP stays public');
-        TestAssert::same(200, $get('/buka/docs/video-operasional.html')['status'], 'Production: public video page stays public');
+        TestAssert::same(404, $get((Branding::basePath() . '/docs/adr/README.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Production: X-Actor-Id does not unlock adr/*');
+        TestAssert::same(404, $get((Branding::basePath() . '/docs/zz-internal-check.md'), ['Cookie' => 'aw_session=' . str_repeat('a', 48)])['status'], 'Production: forged session cookie does not unlock');
+        TestAssert::same(404, $get((Branding::basePath() . '/docs/zz-internal-check.md'), ['Cookie' => 'aw_session=' . str_repeat('a', 48), 'X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Production: forged cookie plus header does not unlock');
+        TestAssert::same(200, $get((Branding::basePath() . '/docs/sop-pengelolaan-tautan.pdf'))['status'], 'Production: public SOP stays public');
+        TestAssert::same(200, $get((Branding::basePath() . '/docs/video-operasional.html'))['status'], 'Production: public video page stays public');
     } finally {
         putenv('APP_ENV=testing');
     }
@@ -319,18 +320,18 @@ try {
     // -----------------------------------------------------------------------------------------------------
     // 4. Authenticated admin keeps access to internal documents (and gets noindex)
     // -----------------------------------------------------------------------------------------------------
-    $viaHeader = $get('/buka/docs/zz-internal-check.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+    $viaHeader = $get((Branding::basePath() . '/docs/zz-internal-check.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
     TestAssert::same(200, $viaHeader['status'], 'Non-production: actor header reaches an internal .md');
     TestAssert::same('# internal', $viaHeader['body'], 'Authenticated body is the document');
     TestAssert::contains('text/markdown', $mime($viaHeader), 'Internal .md content type');
     TestAssert::same('noindex', (string) ($viaHeader['headers']['X-Robots-Tag'] ?? ''), 'Non-public response carries X-Robots-Tag: noindex');
     TestAssert::contains('no-store', (string) $viaHeader['headers']['Cache-Control'], 'Non-public response keeps no-store');
     TestAssert::same('nosniff', (string) $viaHeader['headers']['X-Content-Type-Options'], 'Non-public response keeps nosniff');
-    TestAssert::same(200, $get('/buka/docs/zz-internal-check.html', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: internal .html');
-    TestAssert::same(200, $get('/buka/docs/screenshots/UI-001-login.png', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: screenshot png');
-    TestAssert::same(200, $get('/buka/docs/adr/0009-link-creator-ownership-scope.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: adr/* document');
-    TestAssert::same(200, $get('/buka/docs/zz-sub/sop-pengelolaan-tautan.pdf', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: sub-directory file with a public-looking name');
-    $authMissing = $get('/buka/docs/zz-does-not-exist.md', ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/zz-internal-check.html'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: internal .html');
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/screenshots/UI-001-login.png'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: screenshot png');
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/adr/0009-link-creator-ownership-scope.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: adr/* document');
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/zz-sub/sop-pengelolaan-tautan.pdf'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER])['status'], 'Authenticated: sub-directory file with a public-looking name');
+    $authMissing = $get((Branding::basePath() . '/docs/zz-does-not-exist.md'), ['X-Actor-Id' => Migrator::USER_PLATFORM_OWNER]);
     TestAssert::same(404, $authMissing['status'], 'Authenticated: a missing document is still 404');
 
     // Real MFA-verified session cookie, also in production mode.
@@ -340,19 +341,19 @@ try {
         Totp::codeAt('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', time())
     );
     $cookieHdr = ['Cookie' => 'aw_session=' . $auth['session_id']];
-    TestAssert::same(200, $get('/buka/docs/zz-internal-check.md', $cookieHdr)['status'], 'Session cookie reaches an internal .md');
+    TestAssert::same(200, $get((Branding::basePath() . '/docs/zz-internal-check.md'), $cookieHdr)['status'], 'Session cookie reaches an internal .md');
     putenv('APP_ENV=production');
     try {
-        TestAssert::same(200, $get('/buka/docs/zz-internal-check.md', $cookieHdr)['status'], 'Production: MFA-verified session cookie reaches an internal .md');
-        TestAssert::same(200, $get('/buka/docs/operations-runbook.md', $cookieHdr)['status'], 'Production: session reaches the runbook');
+        TestAssert::same(200, $get((Branding::basePath() . '/docs/zz-internal-check.md'), $cookieHdr)['status'], 'Production: MFA-verified session cookie reaches an internal .md');
+        TestAssert::same(200, $get((Branding::basePath() . '/docs/operations-runbook.md'), $cookieHdr)['status'], 'Production: session reaches the runbook');
     } finally {
         putenv('APP_ENV=testing');
     }
 
     // After logout the revoked session is just another anonymous caller.
-    $out = Kernel::handle('POST', '/buka/admin/logout', $cookieHdr);
+    $out = Kernel::handle('POST', (Branding::basePath() . '/admin/logout'), $cookieHdr);
     TestAssert::same(303, $out['status'], 'Logout redirects');
-    $after = $get('/buka/docs/zz-internal-check.md', $cookieHdr);
+    $after = $get((Branding::basePath() . '/docs/zz-internal-check.md'), $cookieHdr);
     TestAssert::same(404, $after['status'], 'Revoked session no longer reaches internal documents');
     TestAssert::same($missing['body'], $after['body'], 'Revoked session gets the generic 404 body');
 } finally {

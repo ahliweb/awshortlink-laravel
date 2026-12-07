@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "ahliweb/awshortlink-laravel",
     "type": "project",
-    "version": "1.5.8",
+    "version": "1.5.9",
     "description": "AW Shortlink — Security-first self-hosted short URL, dynamic QR, managed RBAC/ABAC and privacy-preserving analytics on Laravel 13, Filament 5 and PostgreSQL RLS.",
     "keywords": [
         "awshortlink",

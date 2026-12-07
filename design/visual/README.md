@@ -50,7 +50,7 @@
 | 44 | Masuk (UI-008) | [PNG](desktop-1440/44-masuk.png) | [PNG](mobile-360/44-masuk.png) |
 | 45 | Verifikasi dua langkah (MFA) | [PNG](desktop-1440/45-masuk-mfa.png) | [PNG](mobile-360/45-masuk-mfa.png) |
 | 46 | Akun terkunci | [PNG](desktop-1440/46-masuk-terkunci.png) | [PNG](mobile-360/46-masuk-terkunci.png) |
-| 47 | Halaman publik /buka/ — beranda | [PNG](desktop-1440/47-publik-beranda.png) | [PNG](mobile-360/47-publik-beranda.png) |
+| 47 | Halaman publik / — beranda | [PNG](desktop-1440/47-publik-beranda.png) | [PNG](mobile-360/47-publik-beranda.png) |
 | 48 | Publik — 404 tidak ditemukan | [PNG](desktop-1440/48-publik-404.png) | [PNG](mobile-360/48-publik-404.png) |
 | 49 | Publik — 410 tautan berakhir | [PNG](desktop-1440/49-publik-410.png) | [PNG](mobile-360/49-publik-410.png) |
 | 50 | Publik — 503 sementara tidak tersedia | [PNG](desktop-1440/50-publik-503.png) | [PNG](mobile-360/50-publik-503.png) |
