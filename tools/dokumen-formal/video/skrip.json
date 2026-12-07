@@ -1,0 +1,2361 @@
+{
+ "versi_skrip": 1,
+ "catatan": "Sumber tunggal isi video panduan: bab, adegan, kalimat narasi, dan aksi visual per kalimat. Koordinat TIDAK ditulis di sini: 'fokus' memakai label kotak dari docs/screenshots/manifest.json (dibaca saat build). Narasi menjelaskan perilaku v1.5.7 dan tidak menyebut angka dari tangkapan layar. Angka ditulis dengan huruf atau diberi 'bacaan' (aturan naskah awvd).",
+ "bab": [
+  {
+   "id": "b00",
+   "judul": "Pembuka",
+   "grup": "a"
+  },
+  {
+   "id": "b01",
+   "judul": "Apa itu Portal Tautan Resmi?",
+   "ringkas": "Tautan pendek untuk layanan resmi organisasi",
+   "grup": "a"
+  },
+  {
+   "id": "b02",
+   "judul": "Siapa melakukan apa",
+   "ringkas": "Peran warga dan petugas",
+   "grup": "a"
+  },
+  {
+   "id": "b03",
+   "judul": "Masuk dengan aman",
+   "ringkas": "Email, kata sandi, dan kode MFA",
+   "grup": "a"
+  },
+  {
+   "id": "b04",
+   "judul": "Mengenal dasbor",
+   "ringkas": "Halaman ringkasan petugas",
+   "grup": "a"
+  },
+  {
+   "id": "b05",
+   "judul": "Membuat tautan, langkah demi langkah",
+   "ringkas": "Dari judul sampai tombol simpan",
+   "grup": "a"
+  },
+  {
+   "id": "b06",
+   "judul": "Persetujuan tautan",
+   "ringkas": "Dua orang memeriksa, lebih aman",
+   "grup": "a"
+  },
+  {
+   "id": "b07",
+   "judul": "Mengelola tautan",
+   "ringkas": "Mencari, mengedit, dan menangguhkan",
+   "grup": "a"
+  },
+  {
+   "id": "b08",
+   "judul": "Kode QR",
+   "ringkas": "Untuk poster, spanduk, dan brosur",
+   "grup": "a"
+  },
+  {
+   "id": "b09",
+   "judul": "Melihat analitik",
+   "ringkas": "Seberapa sering tautan dibuka",
+   "grup": "a"
+  },
+  {
+   "id": "b10",
+   "judul": "Laporan masyarakat",
+   "ringkas": "Warga melapor, petugas menindaklanjuti",
+   "grup": "a"
+  },
+  {
+   "id": "b11",
+   "judul": "Yang dilihat warga",
+   "ringkas": "Beranda, pencarian, dan pengalihan",
+   "grup": "a"
+  },
+  {
+   "id": "b12",
+   "judul": "Akun petugas dan cakupan unit",
+   "ringkas": "Mendaftar, mengubah, dan menangguhkan",
+   "grup": "b"
+  },
+  {
+   "id": "b13",
+   "judul": "Peran sensitif dan persetujuan",
+   "ringkas": "Dua orang berbeda memutuskan",
+   "grup": "b"
+  },
+  {
+   "id": "b14",
+   "judul": "Unit Organisasi",
+   "ringkas": "Susunan unit kerja organisasi",
+   "grup": "b"
+  },
+  {
+   "id": "b15",
+   "judul": "Kebijakan Akses dan simulator",
+   "ringkas": "Aturan otomatis dan uji alamat tujuan",
+   "grup": "b"
+  },
+  {
+   "id": "b16",
+   "judul": "Inspektur Akses",
+   "ringkas": "Memeriksa mengapa akses diizinkan atau ditolak",
+   "grup": "b"
+  },
+  {
+   "id": "b17",
+   "judul": "Aturan domain dan CSV",
+   "ringkas": "Domain yang diizinkan sebagai tujuan",
+   "grup": "b"
+  },
+  {
+   "id": "b18",
+   "judul": "Kunci API",
+   "ringkas": "Membuat, membaca daftar, dan mencabut",
+   "grup": "b"
+  },
+  {
+   "id": "b19",
+   "judul": "Kesehatan sistem",
+   "ringkas": "Arti setiap status",
+   "grup": "b"
+  },
+  {
+   "id": "b20",
+   "judul": "Log Audit",
+   "ringkas": "Catatan yang disegel rantai hash",
+   "grup": "b"
+  },
+  {
+   "id": "b21",
+   "judul": "Tips keamanan",
+   "ringkas": "Enam kebiasaan baik",
+   "grup": "c"
+  },
+  {
+   "id": "b22",
+   "judul": "Ringkasan dan bantuan",
+   "ringkas": "Yang perlu diingat dan ke mana bertanya",
+   "grup": "c"
+  }
+ ],
+ "adegan": [
+  {
+   "id": "b00-a1",
+   "bab": "b00",
+   "jenis": "pembuka",
+   "durasiMin": 8,
+   "kalimat": [
+    {
+     "teks": "Selamat datang di video panduan Portal Tautan Resmi."
+    },
+    {
+     "teks": "Portal ini adalah layanan tautan pendek."
+    },
+    {
+     "teks": "Layanan ini milik organisasi pemilik deployment, contohnya AhliWeb."
+    },
+    {
+     "teks": "Video ini menjelaskan cara memakainya, langkah demi langkah, dengan bahasa yang sederhana."
+    }
+   ]
+  },
+  {
+   "id": "b00-a2",
+   "bab": "b00",
+   "jenis": "peta",
+   "durasiMin": 10,
+   "butir": [
+    {
+     "huruf": "A",
+     "grup": "a",
+     "judul": "Untuk Petugas dan Warga",
+     "rentang": "Bab 1 sampai 11",
+     "isi": "Membuat, menyetujui, dan mengelola tautan, kode QR, statistik, dan laporan.",
+     "kalimat": 1
+    },
+    {
+     "huruf": "B",
+     "grup": "b",
+     "judul": "Untuk Administrator",
+     "rentang": "Bab 12 sampai 20",
+     "isi": "Akun, peran, kebijakan, pengaturan, kesehatan sistem, dan log audit.",
+     "kalimat": 2
+    },
+    {
+     "huruf": "C",
+     "grup": "c",
+     "judul": "Penutup",
+     "rentang": "Bab 21 dan 22",
+     "isi": "Tips keamanan, ringkasan, dan bantuan.",
+     "kalimat": 3
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Video ini terdiri dari tiga bagian."
+    },
+    {
+     "teks": "Bagian A untuk petugas dan warga: dari membuat tautan sampai laporan masyarakat."
+    },
+    {
+     "teks": "Bagian B untuk administrator: akun, peran, kebijakan, pengaturan, dan log audit."
+    },
+    {
+     "teks": "Bagian C berisi tips keamanan, ringkasan, dan bantuan."
+    },
+    {
+     "teks": "Di halaman pemutar, Anda dapat melompat ke bab yang dibutuhkan."
+    }
+   ]
+  },
+  {
+   "id": "ga",
+   "bab": "b01",
+   "jenis": "bagian",
+   "grup": "a",
+   "durasiMin": 7,
+   "kalimat": [
+    {
+     "teks": "Bagian A. Untuk petugas dan warga."
+    },
+    {
+     "teks": "Sebelas bab pertama menjelaskan pemakaian sehari-hari."
+    }
+   ]
+  },
+  {
+   "id": "b01-k",
+   "bab": "b01",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab satu. Apa itu Portal Tautan Resmi?"
+    }
+   ]
+  },
+  {
+   "id": "b01-a1",
+   "bab": "b01",
+   "jenis": "diagram-tautan",
+   "diagram": {
+    "panjang": "https://ahliweb.com/layanan/pelanggan/webinar/pendaftaran-webinar-layanan-pelanggan?sumber=poster",
+    "awalPendek": "s.ahliweb.com/buka/",
+    "slug": "webinar-pelanggan"
+   },
+   "kalimat": [
+    {
+     "teks": "Tautan adalah alamat sebuah halaman di internet.",
+     "tahap": 1
+    },
+    {
+     "teks": "Tautan pendek mengganti alamat panjang itu dengan alamat yang singkat.",
+     "tahap": 2
+    },
+    {
+     "teks": "Orang yang membukanya tetap sampai di halaman tujuan yang sama.",
+     "tahap": 3
+    },
+    {
+     "teks": "Bagian paling akhir dari alamat pendek disebut slug.",
+     "bacaan": "Bagian paling akhir dari alamat pendek disebut slag.",
+     "tahap": 4
+    }
+   ]
+  },
+  {
+   "id": "b01-a2",
+   "bab": "b01",
+   "jenis": "daftar",
+   "judul": "Empat manfaat portal",
+   "butir": [
+    {
+     "judul": "Mudah diingat",
+     "isi": "Alamat pendek, mudah diketik dan dibagikan.",
+     "kalimat": 1
+    },
+    {
+     "judul": "Lebih aman",
+     "isi": "Tujuan diperiksa; tautan berisiko ditinjau petugas lain.",
+     "kalimat": 2
+    },
+    {
+     "judul": "Kode QR",
+     "isi": "Siap dicetak di poster, spanduk, dan brosur.",
+     "kalimat": 3
+    },
+    {
+     "judul": "Bisa dipantau",
+     "isi": "Petugas melihat seberapa sering tautan dibuka.",
+     "kalimat": 4
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Portal ini punya empat manfaat."
+    },
+    {
+     "teks": "Pertama, alamat mudah diingat dan mudah dibagikan."
+    },
+    {
+     "teks": "Kedua, tujuan tautan diperiksa, dan yang berisiko ditinjau petugas lain."
+    },
+    {
+     "teks": "Ketiga, tautan dapat dijadikan kode QR untuk poster dan spanduk.",
+     "bacaan": "Ketiga, tautan dapat dijadikan kode kiu ar untuk poster dan spanduk."
+    },
+    {
+     "teks": "Keempat, petugas dapat melihat seberapa sering tautan dibuka."
+    }
+   ]
+  },
+  {
+   "id": "b02-k",
+   "bab": "b02",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab dua. Siapa melakukan apa."
+    }
+   ]
+  },
+  {
+   "id": "b02-a1",
+   "bab": "b02",
+   "jenis": "daftar",
+   "judul": "Peran dalam portal",
+   "butir": [
+    {
+     "judul": "Warga",
+     "isi": "Tanpa akun: mencari, membuka, dan melapor.",
+     "kalimat": 0
+    },
+    {
+     "judul": "Petugas unit",
+     "isi": "Membuat tautan; hanya melihat tautan buatannya.",
+     "kalimat": 2
+    },
+    {
+     "judul": "Penyetuju Tautan",
+     "isi": "Memeriksa usulan tautan yang berisiko.",
+     "kalimat": 3
+    },
+    {
+     "judul": "Admin Utama",
+     "isi": "Melihat semua tautan; boleh menyetujui usulan sendiri.",
+     "kalimat": 4
+    },
+    {
+     "judul": "Pemilik platform",
+     "isi": "Mengelola seluruh sistem, termasuk akun petugas.",
+     "kalimat": 5
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Warga tidak perlu memiliki akun."
+    },
+    {
+     "teks": "Warga dapat mencari tautan, membukanya, dan melapor bila ada yang mencurigakan."
+    },
+    {
+     "teks": "Petugas unit, misalnya dari divisi pemasaran, membuat tautan dan hanya melihat tautan buatannya sendiri."
+    },
+    {
+     "teks": "Penyetuju Tautan memeriksa usulan tautan yang berisiko, lalu memutuskan."
+    },
+    {
+     "teks": "Admin Utama melihat semua tautan dan boleh menyetujui usulannya sendiri."
+    },
+    {
+     "teks": "Pemilik platform mengelola seluruh sistem, termasuk akun petugas."
+    }
+   ]
+  },
+  {
+   "id": "b02-a2",
+   "bab": "b02",
+   "jenis": "layar",
+   "layar": "UI-017-akses-dibatasi",
+   "kalimat": [
+    {
+     "teks": "Petugas unit dapat membuka beberapa menu admin, tetapi tidak semuanya.",
+     "fokus": "Menu samping",
+     "langkah": "Menu mengikuti hak akses"
+    },
+    {
+     "teks": "Bila membuka menu yang bukan haknya, sistem menampilkan halaman Akses Dibatasi.",
+     "fokus": "Pesan akses ditolak",
+     "langkah": "Halaman Akses Dibatasi"
+    }
+   ]
+  },
+  {
+   "id": "b03-k",
+   "bab": "b03",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab tiga. Masuk dengan aman."
+    }
+   ]
+  },
+  {
+   "id": "b03-a1",
+   "bab": "b03",
+   "jenis": "layar",
+   "layar": "UI-001-login",
+   "kalimat": [
+    {
+     "teks": "Petugas masuk lewat halaman Masuk Panel Admin.",
+     "fokus": "layar",
+     "langkah": "Halaman Masuk Panel Admin"
+    },
+    {
+     "teks": "Pertama, ketik email kerja Anda.",
+     "fokus": "Kolom email kerja",
+     "nomor": 1,
+     "langkah": "Ketik email kerja",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b03-a2",
+   "bab": "b03",
+   "jenis": "layar",
+   "layar": "UI-001-login-terisi",
+   "kalimat": [
+    {
+     "teks": "Kedua, ketik kata sandi. Hurufnya tampil sebagai titik agar tidak terbaca orang lain.",
+     "fokus": "Kolom kata sandi",
+     "nomor": 2,
+     "langkah": "Ketik kata sandi",
+     "klik": true
+    },
+    {
+     "teks": "Ketiga, ketik kode enam angka dari aplikasi autentikator di ponsel Anda.",
+     "fokus": "Kolom kode MFA",
+     "nomor": 3,
+     "langkah": "Ketik kode enam angka",
+     "klik": true
+    },
+    {
+     "teks": "Kode itu disebut kode MFA, atau verifikasi dua langkah. Kodenya berganti secara berkala.",
+     "bacaan": "Kode itu disebut kode em ef a, atau verifikasi dua langkah. Kodenya berganti secara berkala."
+    },
+    {
+     "teks": "Keempat, jawab soal hitung singkat.",
+     "fokus": "Jawaban soal anti-spam",
+     "nomor": 4,
+     "langkah": "Jawab soal hitung",
+     "klik": true
+    },
+    {
+     "teks": "Terakhir, tekan tombol Masuk Secara Aman.",
+     "fokus": "Tombol Masuk Secara Aman",
+     "nomor": 5,
+     "langkah": "Tekan Masuk Secara Aman",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b03-a3",
+   "bab": "b03",
+   "jenis": "layar",
+   "layar": "UI-001-login-gagal",
+   "kalimat": [
+    {
+     "teks": "Bila ada yang salah, sistem menampilkan satu pesan yang sama, tanpa menyebut bagian mana yang salah.",
+     "fokus": "Pesan galat dan sisa kesempatan",
+     "langkah": "Pesan galat yang seragam"
+    },
+    {
+     "teks": "Jika terlalu sering salah, akun atau perangkat dikunci sementara selama lima belas menit."
+    },
+    {
+     "teks": "Jangan pernah memberikan kata sandi atau kode MFA kepada siapa pun, termasuk rekan kerja.",
+     "bacaan": "Jangan pernah memberikan kata sandi atau kode em ef a kepada siapa pun, termasuk rekan kerja.",
+     "fokus": null,
+     "langkah": "Rahasiakan kata sandi dan kode"
+    }
+   ]
+  },
+  {
+   "id": "b04-k",
+   "bab": "b04",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab empat. Mengenal dasbor."
+    }
+   ]
+  },
+  {
+   "id": "b04-a1",
+   "bab": "b04",
+   "jenis": "layar",
+   "layar": "UI-002-dasbor-petugas",
+   "kalimat": [
+    {
+     "teks": "Setelah masuk, Anda tiba di dasbor, yaitu halaman ringkasan.",
+     "fokus": "layar",
+     "langkah": "Dasbor petugas"
+    },
+    {
+     "teks": "Menu ada di sisi kiri. Menu yang tampil mengikuti hak akses Anda.",
+     "fokus": [
+      "Menu Daftar Tautan",
+      "Menu Buat Tautan (samping)"
+     ],
+     "nomor": 1,
+     "langkah": "Menu di sisi kiri",
+     "kursor": false
+    },
+    {
+     "teks": "Tombol Buat Tautan di pojok kanan atas dipakai untuk membuat tautan baru.",
+     "fokus": "Tombol Buat Tautan (atas)",
+     "nomor": 2,
+     "langkah": "Tombol Buat Tautan"
+    },
+    {
+     "teks": "Kartu di bagian atas merangkum jumlah tautan dan antrean persetujuan.",
+     "fokus": "Kartu ringkasan",
+     "nomor": 3,
+     "langkah": "Kartu ringkasan",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b04-a2",
+   "bab": "b04",
+   "jenis": "layar",
+   "layar": "UI-002-dashboard",
+   "kalimat": [
+    {
+     "teks": "Grafik tren menunjukkan jumlah kunjungan tautan selama empat belas hari terakhir.",
+     "fokus": "Grafik tren kunjungan",
+     "nomor": 4,
+     "langkah": "Grafik kunjungan 14 hari",
+     "kursor": false
+    },
+    {
+     "teks": "Kartu dan grafik dihitung dari catatan yang nyata."
+    },
+    {
+     "teks": "Bila belum ada data, layar menampilkan keadaan kosong, bukan angka contoh."
+    }
+   ]
+  },
+  {
+   "id": "b05-k",
+   "bab": "b05",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab lima. Membuat tautan, langkah demi langkah."
+    }
+   ]
+  },
+  {
+   "id": "b05-a1",
+   "bab": "b05",
+   "jenis": "layar",
+   "layar": "UI-004-create-link-kosong",
+   "kalimat": [
+    {
+     "teks": "Buka menu Buat Tautan. Formulirnya masih kosong.",
+     "fokus": "layar",
+     "langkah": "Formulir Buat Tautan"
+    },
+    {
+     "teks": "Langkah satu: ketik judul tautan.",
+     "fokus": "Judul tautan",
+     "nomor": 1,
+     "langkah": "Ketik judul tautan",
+     "klik": true
+    },
+    {
+     "teks": "Langkah dua: pilih cara membuat slug.",
+     "bacaan": "Langkah dua: pilih cara membuat slag.",
+     "fokus": "Metode slug",
+     "nomor": 2,
+     "langkah": "Pilih cara membuat slug",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b05-a2",
+   "bab": "b05",
+   "jenis": "layar",
+   "layar": "UI-004-create-link",
+   "kalimat": [
+    {
+     "teks": "Pilih Otomatis agar sistem membuatkan slug. Pilih Manual bila Anda ingin slug sendiri.",
+     "bacaan": "Pilih Otomatis agar sistem membuatkan slag. Pilih Manual bila Anda ingin slag sendiri.",
+     "fokus": "Slug manual dan pemeriksaan ketersediaan",
+     "nomor": 2,
+     "langkah": "Otomatis atau manual",
+     "kursor": false
+    },
+    {
+     "teks": "Sistem langsung memeriksa apakah slug itu masih tersedia.",
+     "bacaan": "Sistem langsung memeriksa apakah slag itu masih tersedia."
+    },
+    {
+     "teks": "Langkah tiga: ketik alamat tujuan, yaitu halaman yang akan dibuka warga.",
+     "fokus": "URL tujuan",
+     "nomor": 3,
+     "langkah": "Ketik alamat tujuan",
+     "klik": true
+    },
+    {
+     "teks": "Alamat tujuan wajib diawali https.",
+     "bacaan": "Alamat tujuan wajib diawali ha te te pe es."
+    },
+    {
+     "teks": "Tujuan di luar domain resmi dianggap berisiko, dan harus ditinjau petugas lain."
+    },
+    {
+     "teks": "Langkah empat: pilih tanggal kedaluwarsa bila tautan hanya berlaku sementara.",
+     "fokus": "Tanggal kedaluwarsa",
+     "nomor": 4,
+     "langkah": "Pilih tanggal kedaluwarsa",
+     "klik": true
+    },
+    {
+     "teks": "Kedaluwarsa artinya tanggal ketika tautan berhenti bekerja."
+    },
+    {
+     "teks": "Tautan berlaku sampai pukul 23.59 WIB pada tanggal itu.",
+     "bacaan": "Tautan berlaku sampai pukul dua puluh tiga lima puluh sembilan we i be pada tanggal itu."
+    }
+   ]
+  },
+  {
+   "id": "b05-a3",
+   "bab": "b05",
+   "jenis": "layar",
+   "layar": "UI-004-create-link-kirim",
+   "kalimat": [
+    {
+     "teks": "Langkah lima: pilih visibilitas, yaitu siapa yang dapat menemukan tautan.",
+     "fokus": "Pilihan visibilitas",
+     "nomor": 5,
+     "langkah": "Pilih visibilitas",
+     "klik": true
+    },
+    {
+     "teks": "Publik berarti tautan tampil di beranda dan bisa dicari warga."
+    },
+    {
+     "teks": "Tersembunyi berarti tidak tampil di pencarian, tetapi tetap bisa dibuka bila alamatnya diketahui."
+    },
+    {
+     "teks": "Langkah enam: centang Terbitkan dan Aktifkan Sekarang bila tautan boleh langsung dipakai.",
+     "fokus": "Kotak terbitkan sekarang",
+     "nomor": 6,
+     "langkah": "Centang Terbitkan Sekarang",
+     "klik": true
+    },
+    {
+     "teks": "Terakhir, tekan tombol Simpan dan Terbitkan.",
+     "fokus": "Tombol Simpan dan Terbitkan",
+     "nomor": 7,
+     "langkah": "Tekan Simpan dan Terbitkan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b05-a4",
+   "bab": "b05",
+   "jenis": "layar",
+   "layar": "UI-004-create-link-berhasil",
+   "kalimat": [
+    {
+     "teks": "Sistem menampilkan pesan konfirmasi di bagian atas daftar tautan.",
+     "fokus": "Pesan konfirmasi",
+     "langkah": "Pesan konfirmasi",
+     "kursor": false
+    },
+    {
+     "teks": "Tautan yang berisiko kini menunggu di antrean persetujuan."
+    },
+    {
+     "teks": "Petugas dari unit kerja mana pun dapat membuat tautan."
+    }
+   ]
+  },
+  {
+   "id": "b06-k",
+   "bab": "b06",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab enam. Persetujuan tautan."
+    }
+   ]
+  },
+  {
+   "id": "b06-a1",
+   "bab": "b06",
+   "jenis": "layar",
+   "layar": "UI-006-approvals-petugas",
+   "kalimat": [
+    {
+     "teks": "Tautan berisiko sedang atau tinggi tidak langsung dipakai.",
+     "fokus": "layar",
+     "langkah": "Tautan berisiko perlu persetujuan"
+    },
+    {
+     "teks": "Ini disebut persetujuan ganda: pembuat dan penyetuju adalah dua orang yang berbeda."
+    },
+    {
+     "teks": "Karena itu, petugas hanya melihat usulannya sendiri, tanpa tombol setuju.",
+     "fokus": "Tabel antrean",
+     "langkah": "Petugas tidak menyetujui usulan sendiri",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b06-a2",
+   "bab": "b06",
+   "jenis": "layar",
+   "layar": "UI-006-approvals",
+   "kalimat": [
+    {
+     "teks": "Tab Antrean Menunggu berisi usulan yang belum diputuskan.",
+     "fokus": "Tab Antrean Menunggu",
+     "nomor": 1,
+     "langkah": "Tab Antrean Menunggu",
+     "klik": true
+    },
+    {
+     "teks": "Kolom klasifikasi menunjukkan tingkat risiko, yaitu medium atau high.",
+     "fokus": "Kolom klasifikasi risiko",
+     "nomor": 2,
+     "langkah": "Kolom klasifikasi risiko",
+     "kursor": false
+    },
+    {
+     "teks": "Bila sudah yakin, tekan Setujui dan Terbitkan.",
+     "fokus": "Tombol Setujui dan Terbitkan",
+     "nomor": 3,
+     "langkah": "Tekan Setujui dan Terbitkan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b06-a3",
+   "bab": "b06",
+   "jenis": "layar",
+   "layar": "UI-006-approvals-tinggi",
+   "kalimat": [
+    {
+     "teks": "Untuk risiko tinggi, penyetuju wajib mengisi tanggal kedaluwarsa lebih dulu.",
+     "fokus": [
+      "Kolom tanggal kedaluwarsa",
+      "Tombol Setujui dan Terbitkan"
+     ],
+     "langkah": "Risiko tinggi: isi tanggal kedaluwarsa",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b06-a5",
+   "bab": "b06",
+   "jenis": "layar",
+   "layar": "UI-006-approvals-admin-sendiri",
+   "kalimat": [
+    {
+     "teks": "Admin Utama dikecualikan dari aturan ini untuk usulannya sendiri.",
+     "fokus": "Item usulan sendiri",
+     "langkah": "Pengecualian untuk Admin Utama",
+     "kursor": false
+    },
+    {
+     "teks": "Persetujuan itu tetap tercatat di log audit, sehingga dapat diperiksa kemudian.",
+     "fokus": "Tombol Setujui dan Terbitkan",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b07-k",
+   "bab": "b07",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab tujuh. Mengelola tautan."
+    }
+   ]
+  },
+  {
+   "id": "b07-a1",
+   "bab": "b07",
+   "jenis": "layar",
+   "layar": "UI-003-links-petugas",
+   "kalimat": [
+    {
+     "teks": "Menu Daftar Tautan menampilkan tautan Anda.",
+     "fokus": "layar",
+     "langkah": "Menu Daftar Tautan"
+    },
+    {
+     "teks": "Petugas unit hanya melihat tautan yang dibuatnya sendiri.",
+     "fokus": "Tabel daftar tautan",
+     "langkah": "Hanya tautan buatan sendiri",
+     "kursor": false
+    },
+    {
+     "teks": "Gunakan kolom pencarian untuk mencari berdasarkan slug, judul, atau alamat tujuan.",
+     "bacaan": "Gunakan kolom pencarian untuk mencari berdasarkan slag, judul, atau alamat tujuan.",
+     "fokus": "Kolom pencarian",
+     "nomor": 1,
+     "langkah": "Kolom pencarian",
+     "klik": true
+    },
+    {
+     "teks": "Tombol Tambah Tautan Baru membuka formulir pembuatan tautan.",
+     "fokus": "Tombol Tambah Tautan Baru",
+     "nomor": 2,
+     "langkah": "Tombol Tambah Tautan Baru"
+    }
+   ]
+  },
+  {
+   "id": "b07-a2",
+   "bab": "b07",
+   "jenis": "layar",
+   "layar": "UI-003-edit-link",
+   "kalimat": [
+    {
+     "teks": "Tombol Edit membuka formulir di baris yang sama.",
+     "fokus": "layar",
+     "langkah": "Formulir edit di baris tautan"
+    },
+    {
+     "teks": "Anda dapat mengubah judul, alamat tujuan, status, visibilitas, dan tanggal kedaluwarsa.",
+     "fokus": [
+      "Judul",
+      "URL tujuan",
+      "Status",
+      "Tanggal kedaluwarsa"
+     ],
+     "langkah": "Yang dapat diubah",
+     "kursor": false
+    },
+    {
+     "teks": "Bila alamat tujuan diubah ke tujuan berisiko, perubahan itu menunggu persetujuan.",
+     "fokus": "URL tujuan",
+     "nomor": 1,
+     "langkah": "Tujuan baru yang berisiko menunggu persetujuan",
+     "klik": true
+    },
+    {
+     "teks": "Untuk tautan aktif berisiko tinggi, tanggal kedaluwarsa hanya boleh dimajukan.",
+     "fokus": "Tanggal kedaluwarsa",
+     "nomor": 2,
+     "langkah": "Tanggal hanya boleh dimajukan",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b07-a3",
+   "bab": "b07",
+   "jenis": "layar",
+   "layar": "UI-006-approvals-aktif",
+   "kalimat": [
+    {
+     "teks": "Petugas berwenang membuka tab Tautan Aktif di menu Persetujuan.",
+     "fokus": "Tab Tautan Aktif",
+     "nomor": 1,
+     "langkah": "Tab Tautan Aktif",
+     "klik": true
+    },
+    {
+     "teks": "Lalu tekan Tangguhkan Darurat bila tautan itu ternyata berbahaya.",
+     "fokus": "Tombol Tangguhkan Darurat",
+     "nomor": 2,
+     "langkah": "Tekan Tangguhkan Darurat",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b07-a5",
+   "bab": "b07",
+   "jenis": "layar",
+   "layar": "UI-003-links",
+   "kalimat": [
+    {
+     "teks": "Tombol Hapus mengarsipkan tautan untuk selamanya. Gunakan dengan sangat hati-hati.",
+     "fokus": "Tabel daftar tautan",
+     "langkah": "Hapus bersifat permanen",
+     "kursor": false
+    },
+    {
+     "teks": "Tautan yang melewati tanggal kedaluwarsa berhenti bekerja.",
+     "fokus": "layar",
+     "langkah": "Tautan kedaluwarsa berhenti bekerja"
+    },
+    {
+     "teks": "Di daftar, tautan itu tidak lagi ditandai Aktif.",
+     "fokus": "Kolom status",
+     "langkah": "Status tidak lagi Aktif",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b08-k",
+   "bab": "b08",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab delapan. Kode QR."
+    }
+   ]
+  },
+  {
+   "id": "b08-a1",
+   "bab": "b08",
+   "jenis": "layar",
+   "layar": "UI-007-qr-code",
+   "kalimat": [
+    {
+     "teks": "Kode QR adalah gambar kotak-kotak yang dapat dipindai kamera ponsel.",
+     "bacaan": "Kode kiu ar adalah gambar kotak-kotak yang dapat dipindai kamera ponsel.",
+     "fokus": "layar",
+     "langkah": "Kode QR resmi"
+    },
+    {
+     "teks": "Rincian di sebelah kanan menunjukkan judul, alamat publik, dan tujuan akhir tautan.",
+     "fokus": "Rincian tautan",
+     "nomor": 1,
+     "langkah": "Rincian tautan",
+     "kursor": false
+    },
+    {
+     "teks": "Tekan Unduh Gambar PNG untuk dokumen dan media sosial.",
+     "bacaan": "Tekan Unduh Gambar pe en ge untuk dokumen dan media sosial.",
+     "fokus": "Tombol Unduh Gambar PNG",
+     "nomor": 2,
+     "langkah": "Unduh Gambar PNG",
+     "klik": true
+    },
+    {
+     "teks": "Tekan Unduh Vektor SVG untuk spanduk besar, agar gambarnya tidak pecah.",
+     "bacaan": "Tekan Unduh Vektor es ve ge untuk spanduk besar, agar gambarnya tidak pecah.",
+     "fokus": "Tombol Unduh Vektor SVG",
+     "nomor": 3,
+     "langkah": "Unduh Vektor SVG",
+     "klik": true
+    },
+    {
+     "teks": "Pastikan tautan sudah aktif sebelum kode QR dicetak.",
+     "bacaan": "Pastikan tautan sudah aktif sebelum kode kiu ar dicetak.",
+     "fokus": "layar",
+     "langkah": "Pastikan tautan aktif sebelum mencetak"
+    }
+   ]
+  },
+  {
+   "id": "b09-k",
+   "bab": "b09",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab sembilan. Melihat analitik."
+    }
+   ]
+  },
+  {
+   "id": "b09-a1",
+   "bab": "b09",
+   "jenis": "layar",
+   "layar": "UI-010-analytics",
+   "kalimat": [
+    {
+     "teks": "Menu Analitik Klik menampilkan jumlah kunjungan secara gabungan.",
+     "fokus": "Kartu ringkasan",
+     "nomor": 1,
+     "langkah": "Ringkasan kunjungan",
+     "kursor": false
+    },
+    {
+     "teks": "Tabel di bawahnya merinci kunjungan harian setiap tautan.",
+     "fokus": "Tabel statistik harian",
+     "nomor": 2,
+     "langkah": "Statistik harian per tautan",
+     "kursor": false
+    },
+    {
+     "teks": "Tombol Analitik Detail membuka rincian satu tautan.",
+     "fokus": "Tombol Analitik Detail",
+     "nomor": 3,
+     "langkah": "Tombol Analitik Detail",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b09-a2",
+   "bab": "b09",
+   "jenis": "layar",
+   "layar": "UI-010-detail-analytics",
+   "kalimat": [
+    {
+     "teks": "Di sini terlihat total kunjungan, pengunjung manusia, dan robot yang disaring.",
+     "fokus": "Kartu ringkasan",
+     "langkah": "Ringkasan satu tautan",
+     "kursor": false
+    },
+    {
+     "teks": "Tombol Ekspor CSV mengunduh datanya ke berkas tabel.",
+     "bacaan": "Tombol Ekspor ce es ve mengunduh datanya ke berkas tabel.",
+     "fokus": "Tombol Ekspor CSV",
+     "nomor": 1,
+     "langkah": "Ekspor CSV",
+     "klik": true
+    },
+    {
+     "teks": "Gunakan data ini untuk menilai seberapa sering tautan dipakai, bukan untuk melacak warga.",
+     "fokus": "layar",
+     "langkah": "Pakai untuk menilai, bukan melacak"
+    }
+   ]
+  },
+  {
+   "id": "b10-k",
+   "bab": "b10",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab sepuluh. Laporan masyarakat."
+    }
+   ]
+  },
+  {
+   "id": "b10-a1",
+   "bab": "b10",
+   "jenis": "layar",
+   "layar": "UI-008-public-home",
+   "kalimat": [
+    {
+     "teks": "Warga yang menemukan tautan mencurigakan, rusak, atau salah tujuan dapat melapor.",
+     "fokus": "layar",
+     "langkah": "Warga dapat melapor"
+    },
+    {
+     "teks": "Caranya, tekan menu Laporkan Penyalahgunaan di bagian atas beranda.",
+     "fokus": "Menu Laporkan Penyalahgunaan",
+     "nomor": 1,
+     "langkah": "Menu Laporkan Penyalahgunaan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b10-a2",
+   "bab": "b10",
+   "jenis": "layar",
+   "layar": "UI-018-abuse-report",
+   "kalimat": [
+    {
+     "teks": "Langkah pertama: cari tautan yang bermasalah.",
+     "fokus": [
+      "Kolom pencarian tautan",
+      "Tombol Cari Tautan"
+     ],
+     "nomor": 1,
+     "langkah": "Cari tautan yang bermasalah",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b10-a3",
+   "bab": "b10",
+   "jenis": "layar",
+   "layar": "UI-018-abuse-report-form",
+   "kalimat": [
+    {
+     "teks": "Langkah kedua: pilih penyebab laporan.",
+     "fokus": "Pilihan penyebab laporan",
+     "nomor": 2,
+     "langkah": "Pilih penyebab laporan",
+     "klik": true
+    },
+    {
+     "teks": "Uraikan masalahnya dengan kalimat sendiri.",
+     "fokus": "Uraian masalah",
+     "nomor": 3,
+     "langkah": "Uraikan masalahnya",
+     "klik": true
+    },
+    {
+     "teks": "Jawab soal hitung singkat.",
+     "fokus": "Soal hitung anti-spam",
+     "nomor": 4,
+     "langkah": "Jawab soal hitung",
+     "klik": true
+    },
+    {
+     "teks": "Terakhir, tekan Kirim Laporan.",
+     "fokus": "Tombol Kirim Laporan",
+     "nomor": 5,
+     "langkah": "Tekan Kirim Laporan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b10-a4",
+   "bab": "b10",
+   "jenis": "layar",
+   "layar": "UI-018-abuse-report-terkirim",
+   "kalimat": [
+    {
+     "teks": "Warga menerima nomor laporan sebagai tanda terima.",
+     "fokus": "Kotak konfirmasi laporan terkirim",
+     "langkah": "Laporan terkirim",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b10-a5",
+   "bab": "b10",
+   "jenis": "layar",
+   "layar": "UI-018-admin-reports",
+   "kalimat": [
+    {
+     "teks": "Di sisi petugas, laporan masuk muncul di menu Laporan Masuk.",
+     "fokus": "layar",
+     "langkah": "Menu Laporan Masuk"
+    },
+    {
+     "teks": "Tabel memuat penyebab laporan dan tautan yang dilaporkan.",
+     "fokus": "Tabel laporan",
+     "nomor": 2,
+     "langkah": "Tabel laporan",
+     "kursor": false
+    },
+    {
+     "teks": "Petugas berwenang menekan Triase Laporan untuk memeriksa dan menentukan tindakan.",
+     "fokus": "Tombol Triase Laporan",
+     "nomor": 2,
+     "langkah": "Tekan Triase Laporan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b11-k",
+   "bab": "b11",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab sebelas. Yang dilihat warga."
+    }
+   ]
+  },
+  {
+   "id": "b11-a1",
+   "bab": "b11",
+   "jenis": "layar",
+   "layar": "UI-008-public-home",
+   "kalimat": [
+    {
+     "teks": "Warga membuka beranda portal tanpa perlu masuk akun.",
+     "fokus": "layar",
+     "langkah": "Beranda publik"
+    },
+    {
+     "teks": "Kotak pencarian dipakai untuk mencari tautan resmi.",
+     "fokus": "Kotak pencarian",
+     "nomor": 1,
+     "langkah": "Kotak pencarian",
+     "klik": true
+    },
+    {
+     "teks": "Tombol Buka Tautan membawa warga ke tujuan resmi.",
+     "fokus": "Tombol Buka Tautan",
+     "nomor": 2,
+     "langkah": "Tombol Buka Tautan",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b11-a2",
+   "bab": "b11",
+   "jenis": "layar",
+   "layar": "UI-008-public-search",
+   "kalimat": [
+    {
+     "teks": "Mengetik kata kunci, misalnya promo, hanya menampilkan tautan yang cocok.",
+     "fokus": "Kotak pencarian",
+     "langkah": "Hasil pencarian",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b11-a4",
+   "bab": "b11",
+   "jenis": "layar",
+   "layar": "UI-009-halaman-pengalihan",
+   "kalimat": [
+    {
+     "teks": "Pada pengaturan tertentu, warga melihat halaman perantara singkat sebelum diarahkan.",
+     "fokus": "Judul tautan",
+     "langkah": "Halaman perantara",
+     "kursor": false
+    },
+    {
+     "teks": "Lalu warga dialihkan ke tujuan dalam sekitar satu detik.",
+     "fokus": "Tombol Lanjutkan ke Tujuan",
+     "langkah": "Dialihkan ke tujuan",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "b11-a5",
+   "bab": "b11",
+   "jenis": "layar",
+   "layar": "UI-009-status-page",
+   "kalimat": [
+    {
+     "teks": "Tautan yang tidak ada, ditangguhkan, atau kedaluwarsa tampil sebagai halaman tidak ditemukan.",
+     "fokus": "Judul status 404",
+     "langkah": "Halaman tidak ditemukan",
+     "kursor": false
+    }
+   ]
+  },
+  {
+   "id": "gb",
+   "bab": "b12",
+   "jenis": "bagian",
+   "grup": "b",
+   "durasiMin": 7,
+   "kalimat": [
+    {
+     "teks": "Bagian B. Untuk administrator."
+    },
+    {
+     "teks": "Sembilan bab berikut membahas menu pengelolaan."
+    },
+    {
+     "teks": "Menu itu hanya tampil bagi peran yang berwenang."
+    }
+   ]
+  },
+  {
+   "id": "b12-k",
+   "bab": "b12",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab dua belas. Akun petugas dan cakupan unit."
+    }
+   ]
+  },
+  {
+   "id": "b12-a1",
+   "bab": "b12",
+   "jenis": "layar",
+   "layar": "UI-012-user-management",
+   "kalimat": [
+    {
+     "teks": "Admin mengelola akun petugas lewat menu Pengguna.",
+     "fokus": "layar",
+     "langkah": "Menu Pengguna"
+    },
+    {
+     "teks": "Daftar ini hanya memuat akun dalam cakupan Anda.",
+     "fokus": "Tabel pengguna",
+     "langkah": "Hanya akun dalam cakupan Anda"
+    },
+    {
+     "teks": "Admin Unit hanya melihat akun di unitnya dan unit di bawahnya."
+    },
+    {
+     "teks": "Staf dasar hanya melihat akunnya sendiri."
+    },
+    {
+     "teks": "Gunakan kolom pencarian dan filter untuk menemukan akun.",
+     "fokus": [
+      "Kolom pencarian",
+      "Filter peran dan status"
+     ],
+     "langkah": "Cari dan saring akun"
+    },
+    {
+     "teks": "Tombol Edit dan Sandi mengubah data atau mengatur ulang kata sandi.",
+     "fokus": "Tombol Edit dan Sandi",
+     "langkah": "Edit dan Sandi",
+     "inset": true
+    },
+    {
+     "teks": "Bila petugas pindah tugas, tangguhkan akunnya."
+    },
+    {
+     "teks": "Untuk mendaftarkan petugas baru, tekan Tambah Petugas Baru.",
+     "fokus": "Tombol Tambah Petugas Baru",
+     "nomor": 1,
+     "langkah": "Tekan Tambah Petugas Baru",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b12-a2",
+   "bab": "b12",
+   "jenis": "layar",
+   "layar": "UI-012-user-add",
+   "kalimat": [
+    {
+     "teks": "Langkah dua: isi nama petugas dan email kerja.",
+     "fokus": [
+      "Nama petugas",
+      "Email kerja"
+     ],
+     "nomor": 2,
+     "langkah": "Isi nama dan email kerja"
+    },
+    {
+     "teks": "Langkah tiga: pilih unit organisasi dan peran.",
+     "fokus": [
+      "Unit organisasi",
+      "Peran"
+     ],
+     "nomor": 3,
+     "langkah": "Pilih unit dan peran",
+     "klik": true
+    },
+    {
+     "teks": "Berikan peran serendah yang masih memadai untuk tugasnya."
+    },
+    {
+     "teks": "Langkah empat: tekan tombol simpan.",
+     "fokus": "Tombol simpan",
+     "nomor": 4,
+     "langkah": "Tekan tombol simpan",
+     "klik": true
+    },
+    {
+     "teks": "Layar lalu menampilkan email dan kata sandi awal."
+    },
+    {
+     "teks": "Serahkan langsung kepada petugas. Jangan lewat grup percakapan."
+    }
+   ]
+  },
+  {
+   "id": "b13-k",
+   "bab": "b13",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab tiga belas. Peran sensitif dan persetujuan."
+    }
+   ]
+  },
+  {
+   "id": "b13-a1",
+   "bab": "b13",
+   "jenis": "layar",
+   "layar": "UI-014-rbac-roles",
+   "kalimat": [
+    {
+     "teks": "Menu Peran dan Izin menampilkan delapan peran bawaan.",
+     "fokus": "Tabel peran",
+     "langkah": "Delapan peran bawaan"
+    },
+    {
+     "teks": "Setiap peran punya jumlah izin dan jumlah pengguna aktif."
+    },
+    {
+     "teks": "Peran sensitif tidak langsung aktif. Contohnya Admin Utama, Penyetuju Tautan, dan Auditor Internal."
+    },
+    {
+     "teks": "Pemberiannya hanya tercatat sebagai permintaan, dan menunggu persetujuan pihak kedua."
+    }
+   ]
+  },
+  {
+   "id": "b13-a2",
+   "bab": "b13",
+   "jenis": "layar",
+   "layar": "UI-014-rbac-roles-antrean",
+   "kalimat": [
+    {
+     "teks": "Permintaan yang menunggu tampil di bagian atas layar Peran dan Izin.",
+     "fokus": "Judul antrean permintaan peran",
+     "nomor": 1,
+     "langkah": "Antrean permintaan peran"
+    },
+    {
+     "teks": "Orang kedua membaca pemohon, pengguna target, peran, cakupan, dan alasannya.",
+     "fokus": "Tabel permintaan peran",
+     "nomor": 2,
+     "langkah": "Baca baris permintaan"
+    },
+    {
+     "teks": "Bila sesuai dengan permohonan tertulis, tekan Setujui.",
+     "fokus": "Tombol Setujui",
+     "nomor": 3,
+     "langkah": "Tekan Setujui",
+     "klik": true,
+     "inset": true
+    },
+    {
+     "teks": "Untuk menolak, isi alasan paling sedikit tiga karakter, lalu tekan Tolak.",
+     "fokus": [
+      "Kolom alasan keputusan",
+      "Tombol Tolak"
+     ],
+     "nomor": 4,
+     "langkah": "Isi alasan lalu tekan Tolak",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b13-a3",
+   "bab": "b13",
+   "jenis": "daftar",
+   "judul": "Aturan dua orang berbeda",
+   "durasiMin": 8,
+   "butir": [
+    {
+     "judul": "Pemohon",
+     "isi": "Tidak dapat memutuskan permintaannya sendiri.",
+     "kalimat": 1
+    },
+    {
+     "judul": "Pengguna target",
+     "isi": "Tidak dapat menyetujui peran untuk dirinya.",
+     "kalimat": 2
+    },
+    {
+     "judul": "Semua admin",
+     "isi": "Berlaku juga bagi Admin Utama dan Pemilik.",
+     "kalimat": 3
+    },
+    {
+     "judul": "Tercatat",
+     "isi": "Setiap keputusan masuk ke log audit.",
+     "kalimat": 4
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Ada empat aturan yang perlu diingat."
+    },
+    {
+     "teks": "Pemohon tidak dapat memutuskan permintaannya sendiri."
+    },
+    {
+     "teks": "Pengguna yang menjadi target juga tidak dapat menyetujuinya."
+    },
+    {
+     "teks": "Aturan ini berlaku bagi semua admin, termasuk Admin Utama dan Pemilik Platform."
+    },
+    {
+     "teks": "Setiap keputusan, setuju atau tolak, tercatat di log audit."
+    }
+   ]
+  },
+  {
+   "id": "b14-k",
+   "bab": "b14",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab empat belas. Unit Organisasi."
+    }
+   ]
+  },
+  {
+   "id": "b14-a1",
+   "bab": "b14",
+   "jenis": "layar",
+   "layar": "UI-013-unit-hierarchy",
+   "kalimat": [
+    {
+     "teks": "Menu Unit Organisasi menampilkan susunan organisasi Anda.",
+     "fokus": "layar",
+     "langkah": "Menu Unit Organisasi"
+    },
+    {
+     "teks": "Ada unit akar dan beberapa unit contoh yang dapat diganti.",
+     "fokus": "Tabel hierarki unit",
+     "nomor": 1,
+     "langkah": "Baca hierarki unit"
+    },
+    {
+     "teks": "Gunakan kolom pencarian untuk menemukan sebuah unit.",
+     "fokus": "Kolom pencarian",
+     "nomor": 2,
+     "langkah": "Cari unit",
+     "klik": true
+    },
+    {
+     "teks": "Admin Unit hanya melihat unitnya dan unit di bawahnya."
+    },
+    {
+     "teks": "Formulir tambah unit hanya tampil bagi tingkat organisasi."
+    },
+    {
+     "teks": "Memindahkan atau menambah unit mengubah cakupan hak akses petugas."
+    },
+    {
+     "teks": "Lakukan hanya atas keputusan pimpinan, dan catat dasarnya."
+    }
+   ]
+  },
+  {
+   "id": "b15-k",
+   "bab": "b15",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab lima belas. Kebijakan Akses dan simulator."
+    }
+   ]
+  },
+  {
+   "id": "b15-a1",
+   "bab": "b15",
+   "jenis": "layar",
+   "layar": "UI-015-abac-policies",
+   "kalimat": [
+    {
+     "teks": "Menu Kebijakan Akses memuat aturan otomatis yang sedang berlaku.",
+     "fokus": "layar",
+     "langkah": "Menu Kebijakan Akses"
+    },
+    {
+     "teks": "Contohnya pemisahan tugas antara pembuat dan penyetuju tautan.",
+     "fokus": "Tabel kebijakan",
+     "nomor": 1,
+     "langkah": "Baca tabel kebijakan"
+    },
+    {
+     "teks": "Daftar ini hanya dibaca, tidak diubah dari layar."
+    }
+   ]
+  },
+  {
+   "id": "b15-a2",
+   "bab": "b15",
+   "jenis": "layar",
+   "layar": "UI-015-abac-simulator",
+   "kalimat": [
+    {
+     "teks": "Di bawah tabel ada Simulator Evaluasi Tujuan Tautan.",
+     "fokus": "Judul simulator",
+     "nomor": 1,
+     "langkah": "Simulator tujuan tautan"
+    },
+    {
+     "teks": "Ketik alamat tujuan lengkap yang diawali https.",
+     "fokus": "Kolom URL tujuan yang diuji",
+     "nomor": 2,
+     "langkah": "Ketik alamat tujuan",
+     "klik": true
+    },
+    {
+     "teks": "Tekan Uji Simulasi.",
+     "fokus": "Tombol Uji Simulasi",
+     "nomor": 3,
+     "langkah": "Tekan Uji Simulasi",
+     "klik": true
+    },
+    {
+     "teks": "Layar menampilkan keputusan, alamat baku, aturan domain yang cocok, dan tingkat risiko.",
+     "fokus": "Hasil simulasi",
+     "nomor": 4,
+     "langkah": "Baca hasil simulasi"
+    },
+    {
+     "teks": "Simulator hanya menilai. Alamat tidak pernah dibuka, dan tidak ada tautan yang dibuat."
+    }
+   ]
+  },
+  {
+   "id": "b16-k",
+   "bab": "b16",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab enam belas. Inspektur Akses."
+    }
+   ]
+  },
+  {
+   "id": "b16-a1",
+   "bab": "b16",
+   "jenis": "layar",
+   "layar": "UI-016-access-inspector",
+   "kalimat": [
+    {
+     "teks": "Inspektur Akses menjawab pertanyaan: mengapa seseorang boleh atau tidak boleh melakukan sesuatu.",
+     "fokus": "layar",
+     "langkah": "Menu Inspektur Akses"
+    },
+    {
+     "teks": "Baca dulu catatan cakupan pemeriksaan di atas formulir."
+    },
+    {
+     "teks": "Langkah satu: pilih pengguna subjek.",
+     "fokus": "Pengguna subjek",
+     "nomor": 1,
+     "langkah": "Pilih pengguna subjek",
+     "klik": true
+    },
+    {
+     "teks": "Langkah dua: pilih izin yang diperiksa.",
+     "fokus": "Pilihan hak akses",
+     "nomor": 2,
+     "langkah": "Pilih izin yang diperiksa",
+     "klik": true
+    },
+    {
+     "teks": "Langkah tiga: tekan Periksa Hak Akses.",
+     "fokus": "Tombol Periksa Hak Akses",
+     "nomor": 3,
+     "langkah": "Tekan Periksa Hak Akses",
+     "klik": true,
+     "inset": true
+    },
+    {
+     "teks": "Hasilnya IZINKAN atau TOLAK, lengkap dengan alasan, peran, dan cakupan unit.",
+     "fokus": "Hasil keputusan akses",
+     "nomor": 4,
+     "langkah": "Baca keputusan akses"
+    },
+    {
+     "teks": "Ini pemeriksaan sungguhan, dihitung saat itu juga oleh mesin otorisasi yang sama dengan sistem."
+    },
+    {
+     "teks": "Setiap pemeriksaan tercatat di log audit atas nama Anda."
+    },
+    {
+     "teks": "Akun tingkat organisasi memeriksa semua pengguna. Admin Unit hanya pengguna di unitnya. Staf dasar hanya dirinya sendiri."
+    }
+   ]
+  },
+  {
+   "id": "b17-k",
+   "bab": "b17",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab tujuh belas. Aturan domain dan CSV."
+    }
+   ]
+  },
+  {
+   "id": "b17-a1",
+   "bab": "b17",
+   "jenis": "layar",
+   "layar": "UI-017-settings-ops",
+   "kalimat": [
+    {
+     "teks": "Menu Pengaturan punya empat tab.",
+     "fokus": "layar",
+     "langkah": "Menu Pengaturan"
+    },
+    {
+     "teks": "Tab Aturan Domain Tujuan menentukan domain yang diizinkan sebagai tujuan tautan.",
+     "fokus": "Tab Aturan Domain",
+     "nomor": 1,
+     "langkah": "Tab Aturan Domain",
+     "klik": true
+    },
+    {
+     "teks": "Tabel memuat pola domain, tingkat risiko, dan alasannya.",
+     "fokus": "Tabel aturan domain",
+     "nomor": 2,
+     "langkah": "Baca tabel aturan"
+    },
+    {
+     "teks": "Gunakan kolom pencarian untuk memeriksa sebuah domain.",
+     "fokus": "Kolom pencarian",
+     "nomor": 3,
+     "langkah": "Cari domain"
+    },
+    {
+     "teks": "Untuk menambah aturan, isi pola domain, jenis aturan, dan alasan di formulir bawah tabel."
+    },
+    {
+     "teks": "Hati-hati: domain berisiko rendah langsung terbit tanpa persetujuan independen."
+    }
+   ]
+  },
+  {
+   "id": "b17-a2",
+   "bab": "b17",
+   "jenis": "layar",
+   "layar": "UI-017-settings-csv",
+   "kalimat": [
+    {
+     "teks": "Tab Impor dan Ekspor CSV mengunduh seluruh daftar tautan resmi.",
+     "bacaan": "Tab Impor dan Ekspor ce es ve mengunduh seluruh daftar tautan resmi.",
+     "fokus": "Tab Impor dan Ekspor CSV",
+     "langkah": "Tab Impor dan Ekspor CSV"
+    },
+    {
+     "teks": "Tekan Unduh Berkas CSV untuk mengambil datanya.",
+     "bacaan": "Tekan Unduh Berkas ce es ve untuk mengambil datanya.",
+     "fokus": "Tombol Unduh Berkas CSV",
+     "nomor": 1,
+     "langkah": "Tekan Unduh Berkas CSV",
+     "klik": true
+    },
+    {
+     "teks": "Struktur kolom untuk impor tertera di bawahnya.",
+     "fokus": "Struktur kolom",
+     "nomor": 2,
+     "langkah": "Struktur kolom impor"
+    }
+   ]
+  },
+  {
+   "id": "b17-a3",
+   "bab": "b17",
+   "jenis": "layar",
+   "layar": "UI-017-akses-dibatasi",
+   "kalimat": [
+    {
+     "teks": "Petugas unit yang membuka Pengaturan melihat halaman Akses Dibatasi.",
+     "fokus": "Pesan akses ditolak",
+     "langkah": "Halaman Akses Dibatasi"
+    },
+    {
+     "teks": "Sistem menolaknya di sisi server, bukan sekadar menyembunyikan menu."
+    }
+   ]
+  },
+  {
+   "id": "b18-k",
+   "bab": "b18",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab delapan belas. Kunci API."
+    }
+   ]
+  },
+  {
+   "id": "b18-a1",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-settings-api",
+   "kalimat": [
+    {
+     "teks": "Kunci API menghubungkan aplikasi lain ke layanan ini.",
+     "bacaan": "Kunci a pe i menghubungkan aplikasi lain ke layanan ini.",
+     "fokus": "layar",
+     "langkah": "Menu Pengaturan, Kunci API"
+    },
+    {
+     "teks": "Kunci dari Pengaturan hanya dapat membaca daftar tautan internal dan statistik."
+    },
+    {
+     "teks": "Batas lajunya enam puluh permintaan per menit."
+    },
+    {
+     "teks": "Langkah satu: buka tab Kunci API.",
+     "bacaan": "Langkah satu: buka tab Kunci a pe i.",
+     "fokus": "Tab Kunci API",
+     "nomor": 1,
+     "langkah": "Buka tab Kunci API",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b18-a2",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-api-buat-formulir",
+   "kalimat": [
+    {
+     "teks": "Langkah dua: isi nama aplikasi yang akan terhubung.",
+     "fokus": "Nama sistem atau aplikasi",
+     "nomor": 2,
+     "langkah": "Isi nama aplikasi",
+     "klik": true
+    },
+    {
+     "teks": "Langkah tiga: isi masa berlaku, satu sampai tiga ratus enam puluh lima hari.",
+     "fokus": "Masa berlaku (hari)",
+     "nomor": 3,
+     "langkah": "Isi masa berlaku",
+     "klik": true,
+     "inset": true
+    },
+    {
+     "teks": "Bawaannya sembilan puluh hari. Pilih sependek yang masuk akal."
+    },
+    {
+     "teks": "Langkah empat: tekan Generate Kunci API.",
+     "bacaan": "Langkah empat: tekan Generate Kunci a pe i.",
+     "fokus": "Tombol Generate Kunci API",
+     "nomor": 4,
+     "langkah": "Tekan Generate Kunci API",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b18-a3",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-api-kunci-baru",
+   "kalimat": [
+    {
+     "teks": "Muncul halaman berisi kunci lengkap.",
+     "bacaan": "Muncul halaman berisi kunci lengkap.",
+     "fokus": "Judul Kunci API berhasil dibuat",
+     "langkah": "Kunci API berhasil dibuat"
+    },
+    {
+     "teks": "Kunci ini hanya tampil satu kali.",
+     "fokus": "Peringatan tampil sekali",
+     "langkah": "Tampil satu kali",
+     "inset": true
+    },
+    {
+     "teks": "Salin sekarang dan simpan di tempat yang aman.",
+     "fokus": "Rahasia kunci",
+     "nomor": 5,
+     "langkah": "Salin dan simpan kunci",
+     "klik": true
+    },
+    {
+     "teks": "Sistem hanya menyimpan sidik jarinya, jadi kunci yang hilang tidak dapat dilihat lagi."
+    },
+    {
+     "teks": "Kunci tidak pernah dikirim lewat alamat, sehingga tidak masuk riwayat peramban."
+    },
+    {
+     "teks": "Setelah disalin, tekan tombol kembali ke daftar.",
+     "fokus": "Tombol kembali ke daftar Kunci API",
+     "nomor": 6,
+     "langkah": "Kembali ke daftar",
+     "klik": true
+    }
+   ]
+  },
+  {
+   "id": "b18-a4",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-settings-api",
+   "kalimat": [
+    {
+     "teks": "Kunci baru tampil di tabel dengan prefix, batas laju, dan tanggal kedaluwarsa.",
+     "fokus": "Prefix kunci",
+     "nomor": 1,
+     "langkah": "Baca prefix kunci",
+     "inset": true
+    },
+    {
+     "teks": "Kolom Pemilik menunjukkan siapa yang memegang tiap kunci.",
+     "fokus": "Kolom Pemilik",
+     "nomor": 2,
+     "langkah": "Kolom Pemilik"
+    },
+    {
+     "teks": "Akun tingkat organisasi melihat semua kunci. Akun lain hanya kunci miliknya."
+    },
+    {
+     "teks": "Bila kunci bocor atau tidak dipakai lagi, tekan Cabut.",
+     "fokus": [
+      "Kolom Pencabutan",
+      "Tombol Cabut"
+     ],
+     "nomor": 3,
+     "langkah": "Tekan Cabut",
+     "klik": true,
+     "inset": true
+    }
+   ]
+  },
+  {
+   "id": "b18-a5",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-api-cabut",
+   "kalimat": [
+    {
+     "teks": "Isi alasan pencabutan. Kolom ini wajib diisi.",
+     "fokus": "Kolom alasan pencabutan",
+     "nomor": 4,
+     "langkah": "Isi alasan pencabutan",
+     "klik": true
+    },
+    {
+     "teks": "Lalu tekan Cabut untuk mengonfirmasi.",
+     "fokus": "Tombol Cabut",
+     "nomor": 5,
+     "langkah": "Tekan Cabut",
+     "klik": true,
+     "inset": true
+    },
+    {
+     "teks": "Hanya pemilik kunci atau pemegang izin kelola yang dapat mencabutnya."
+    }
+   ]
+  },
+  {
+   "id": "b18-a6",
+   "bab": "b18",
+   "jenis": "layar",
+   "layar": "UI-017-api-dicabut",
+   "kalimat": [
+    {
+     "teks": "Layar menampilkan banner bahwa kunci berhasil dicabut.",
+     "fokus": "Banner konfirmasi pencabutan",
+     "langkah": "Kunci berhasil dicabut",
+     "inset": true
+    },
+    {
+     "teks": "Kunci itu tidak dapat dipakai lagi.",
+     "fokus": "Tabel kunci API"
+    },
+    {
+     "teks": "Pencabutan tercatat di log audit."
+    }
+   ]
+  },
+  {
+   "id": "b19-k",
+   "bab": "b19",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab sembilan belas. Kesehatan sistem."
+    }
+   ]
+  },
+  {
+   "id": "b19-a1",
+   "bab": "b19",
+   "jenis": "layar",
+   "layar": "UI-017-settings-health",
+   "kalimat": [
+    {
+     "teks": "Tab Kesehatan Sistem membaca pengaman basis data.",
+     "fokus": "Tab Kesehatan Sistem",
+     "nomor": 1,
+     "langkah": "Tab Kesehatan Sistem",
+     "klik": true
+    },
+    {
+     "teks": "Bacaannya langsung dari database setiap halaman dibuka."
+    },
+    {
+     "teks": "Tulisan baik tidak pernah dianggap: kartu hanya bertuliskan SEHAT bila semua pemeriksaan lulus.",
+     "fokus": "Status postur sistem",
+     "nomor": 2,
+     "langkah": "Status Postur Sistem",
+     "inset": true
+    },
+    {
+     "teks": "Bila ada yang gagal, tertulis PERLU PERHATIAN dan nama pemeriksaannya disebut."
+    },
+    {
+     "teks": "Kartu bagian atas lain memuat jumlah tabel yang terlindungi dan versi mesin PostgreSQL.",
+     "fokus": "Tabel pemeriksaan postur",
+     "nomor": 3,
+     "langkah": "Tabel pemeriksaan postur"
+    }
+   ]
+  },
+  {
+   "id": "b19-a1r",
+   "bab": "b19",
+   "jenis": "layar",
+   "layar": "UI-017-settings-health-rincian",
+   "kalimat": [
+    {
+     "teks": "Rincian isolasi peran database menunjukkan hak setiap peran.",
+     "fokus": "Rincian isolasi peran database",
+     "nomor": 4,
+     "langkah": "Rincian isolasi peran"
+    },
+    {
+     "teks": "Kartu Separasi Peran bertuliskan TERISOLASI bila hak peran tidak berlebih."
+    },
+    {
+     "teks": "Bila tidak, tertulis TIDAK AMAN."
+    },
+    {
+     "teks": "Bila laporan tidak dapat dibaca, kartu bertuliskan TIDAK TERSEDIA. Itu bukan berarti sistem sehat."
+    }
+   ]
+  },
+  {
+   "id": "b19-a2",
+   "bab": "b19",
+   "jenis": "daftar",
+   "judul": "Empat status kesehatan",
+   "durasiMin": 8,
+   "butir": [
+    {
+     "judul": "SEHAT",
+     "isi": "Semua pemeriksaan terkait lulus.",
+     "kalimat": 1
+    },
+    {
+     "judul": "PERLU PERHATIAN",
+     "isi": "Ada pemeriksaan yang gagal; namanya disebut.",
+     "kalimat": 2
+    },
+    {
+     "judul": "TIDAK AMAN",
+     "isi": "Hak peran basis data berlebih.",
+     "kalimat": 3
+    },
+    {
+     "judul": "TIDAK TERSEDIA",
+     "isi": "Laporan tidak terbaca; bukan tanda sehat.",
+     "kalimat": 4
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Ringkasnya, ada empat status."
+    },
+    {
+     "teks": "SEHAT berarti semua pemeriksaan terkait lulus."
+    },
+    {
+     "teks": "PERLU PERHATIAN berarti ada pemeriksaan yang gagal."
+    },
+    {
+     "teks": "TIDAK AMAN berarti hak peran basis data berlebih."
+    },
+    {
+     "teks": "TIDAK TERSEDIA berarti laporan tidak terbaca. Catat waktunya, laporkan ke pengelola teknis, dan jangan memperbaiki sendiri."
+    }
+   ]
+  },
+  {
+   "id": "b20-k",
+   "bab": "b20",
+   "jenis": "kartu",
+   "kalimat": [
+    {
+     "teks": "Bab dua puluh. Log Audit."
+    }
+   ]
+  },
+  {
+   "id": "b20-a1",
+   "bab": "b20",
+   "jenis": "layar",
+   "layar": "UI-011-audit-trail",
+   "kalimat": [
+    {
+     "teks": "Log audit mencatat setiap perubahan penting: siapa, kapan, dan apa.",
+     "fokus": "layar",
+     "langkah": "Menu Log Audit"
+    },
+    {
+     "teks": "Catatan tidak bisa disunting, dan setiap catatan disegel dengan catatan sebelumnya."
+    },
+    {
+     "teks": "Baca dulu Status Integritas.",
+     "fokus": "Status integritas",
+     "nomor": 1,
+     "langkah": "Baca Status Integritas",
+     "inset": true
+    },
+    {
+     "teks": "VALID hanya muncul bila rantai baru dihitung ulang dan seluruh catatan cocok."
+    },
+    {
+     "teks": "Tekan Verifikasi Ulang Rantai untuk menghitung ulang saat itu juga.",
+     "fokus": "Tombol Verifikasi Ulang Rantai",
+     "nomor": 2,
+     "langkah": "Tekan Verifikasi Ulang Rantai",
+     "klik": true,
+     "inset": true
+    },
+    {
+     "teks": "Cari peristiwa lewat kolom pencarian.",
+     "fokus": "Kolom pencarian",
+     "nomor": 3,
+     "langkah": "Cari peristiwa",
+     "klik": true
+    },
+    {
+     "teks": "Tiap baris punya lencana Terverifikasi atau Tidak terverifikasi.",
+     "fokus": "Tabel peristiwa audit",
+     "nomor": 4,
+     "langkah": "Baca tabel peristiwa"
+    },
+    {
+     "teks": "Admin Unit hanya melihat peristiwa di unitnya, tetapi rantai selalu dihitung atas seluruh catatan."
+    }
+   ]
+  },
+  {
+   "id": "b20-a2",
+   "bab": "b20",
+   "jenis": "daftar",
+   "judul": "Status Log Audit",
+   "durasiMin": 8,
+   "butir": [
+    {
+     "judul": "VALID",
+     "isi": "Rantai baru dihitung dan semua catatan cocok.",
+     "kalimat": 1
+    },
+    {
+     "judul": "RANTAI RUSAK",
+     "isi": "Ada catatan yang tidak cocok; nomor pertamanya disebut.",
+     "kalimat": 2
+    },
+    {
+     "judul": "TIDAK DAPAT DIVERIFIKASI",
+     "isi": "Status tidak diketahui; bukan VALID.",
+     "kalimat": 3
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Ada tiga status yang perlu dikenali."
+    },
+    {
+     "teks": "VALID berarti rantai baru dihitung ulang dan seluruh catatan cocok."
+    },
+    {
+     "teks": "RANTAI RUSAK berarti ada catatan yang tidak cocok. Hentikan perubahan data dan segera laporkan."
+    },
+    {
+     "teks": "TIDAK DAPAT DIVERIFIKASI berarti status tidak diketahui, bukan VALID. Muat ulang halaman."
+    }
+   ]
+  },
+  {
+   "id": "gc",
+   "bab": "b21",
+   "jenis": "bagian",
+   "grup": "c",
+   "durasiMin": 7,
+   "kalimat": [
+    {
+     "teks": "Bagian C adalah penutup."
+    },
+    {
+     "teks": "Tips keamanan, ringkasan, dan ke mana bertanya."
+    }
+   ]
+  },
+  {
+   "id": "b21-k",
+   "bab": "b21",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab dua puluh satu. Tips keamanan."
+    }
+   ]
+  },
+  {
+   "id": "b21-a1",
+   "bab": "b21",
+   "jenis": "daftar",
+   "judul": "Enam kebiasaan baik",
+   "butir": [
+    {
+     "judul": "Rahasiakan",
+     "isi": "Kata sandi dan kode MFA tidak boleh dibagikan.",
+     "kalimat": 1
+    },
+    {
+     "judul": "Keluar sesi",
+     "isi": "Selesai bekerja, keluar, terutama di komputer bersama.",
+     "kalimat": 2
+    },
+    {
+     "judul": "Periksa tujuan",
+     "isi": "Cek ulang alamat tujuan sebelum menyimpan.",
+     "kalimat": 3
+    },
+    {
+     "judul": "Pakai kedaluwarsa",
+     "isi": "Untuk tautan yang hanya berlaku sementara.",
+     "kalimat": 4
+    },
+    {
+     "judul": "Jaga privasi",
+     "isi": "Jangan taruh data pribadi di judul atau slug.",
+     "kalimat": 5
+    },
+    {
+     "judul": "Laporkan",
+     "isi": "Tautan mencurigakan jangan diabaikan.",
+     "kalimat": 6
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Berikut enam kebiasaan baik untuk menjaga keamanan."
+    },
+    {
+     "teks": "Satu: jaga kata sandi dan kode MFA, dan jangan membagikannya.",
+     "bacaan": "Satu: jaga kata sandi dan kode em ef a, dan jangan membagikannya."
+    },
+    {
+     "teks": "Dua: keluar dari sesi setelah selesai, terutama di komputer bersama."
+    },
+    {
+     "teks": "Tiga: periksa ulang alamat tujuan sebelum menyimpan tautan."
+    },
+    {
+     "teks": "Empat: beri tanggal kedaluwarsa pada tautan yang hanya berlaku sementara."
+    },
+    {
+     "teks": "Lima: jangan menaruh data pribadi warga di judul atau slug.",
+     "bacaan": "Lima: jangan menaruh data pribadi warga di judul atau slag."
+    },
+    {
+     "teks": "Enam: laporkan tautan yang mencurigakan, jangan diabaikan."
+    }
+   ]
+  },
+  {
+   "id": "b22-k",
+   "bab": "b22",
+   "jenis": "kartu",
+   "durasiMin": 3.5,
+   "kalimat": [
+    {
+     "teks": "Bab dua puluh dua. Ringkasan dan bantuan."
+    }
+   ]
+  },
+  {
+   "id": "b22-a1",
+   "bab": "b22",
+   "jenis": "daftar",
+   "judul": "Yang perlu diingat",
+   "durasiMin": 10,
+   "butir": [
+    {
+     "judul": "Petugas",
+     "isi": "Membuat tautan; tujuan berisiko menunggu persetujuan.",
+     "kalimat": 1
+    },
+    {
+     "judul": "Dua orang",
+     "isi": "Penyetuju bukan pembuat; peran sensitif butuh pihak kedua.",
+     "kalimat": 2
+    },
+    {
+     "judul": "Admin",
+     "isi": "Kelola akun, unit, dan pengaturan dalam cakupan Anda.",
+     "kalimat": 3
+    },
+    {
+     "judul": "Audit",
+     "isi": "Inspektur dan log audit mencatat; VALID hanya setelah dihitung.",
+     "kalimat": 4
+    },
+    {
+     "judul": "Rahasia",
+     "isi": "Jaga kata sandi, kode MFA, dan kunci API.",
+     "kalimat": 5
+    }
+   ],
+   "kalimat": [
+    {
+     "teks": "Mari kita ringkas yang perlu diingat."
+    },
+    {
+     "teks": "Petugas membuat tautan, dan tujuan berisiko menunggu persetujuan."
+    },
+    {
+     "teks": "Pembuat dan penyetuju harus dua orang berbeda, dan peran sensitif butuh pihak kedua."
+    },
+    {
+     "teks": "Admin mengelola akun, unit, dan pengaturan sebatas cakupannya."
+    },
+    {
+     "teks": "Inspektur Akses dan log audit mencatat semuanya, dan VALID hanya muncul setelah rantai dihitung."
+    },
+    {
+     "teks": "Jaga kata sandi, kode MFA, dan kunci API.",
+     "bacaan": "Jaga kata sandi, kode em ef a, dan kunci a pe i."
+    }
+   ]
+  },
+  {
+   "id": "b22-a2",
+   "bab": "b22",
+   "jenis": "penutup",
+   "durasiMin": 16,
+   "kalimat": [
+    {
+     "teks": "Itulah panduan memakai Portal Tautan Resmi."
+    },
+    {
+     "teks": "Bila masih bingung, tanyakan kepada admin tautan di unit kerja Anda."
+    },
+    {
+     "teks": "Suara pada video ini dibuat dengan komputer, bukan suara orang sungguhan."
+    },
+    {
+     "teks": "Terima kasih telah menonton."
+    }
+   ]
+  }
+ ],
+ "grup": [
+  {
+   "id": "a",
+   "judul": "Untuk Petugas dan Warga"
+  },
+  {
+   "id": "b",
+   "judul": "Untuk Administrator"
+  },
+  {
+   "id": "c",
+   "judul": "Penutup"
+  }
+ ]
+}

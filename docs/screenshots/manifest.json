@@ -1,0 +1,2051 @@
+{
+  "versi_aplikasi": "1.5.8",
+  "dibuat_oleh": "tools/dokumen-formal/tangkap-layar.mjs",
+  "data": "sintetis (pengguna fiktif, surel example.org, alamat IP rentang dokumentasi 203.0.113.0/24)",
+  "viewport_default": {
+    "lebar": 1920,
+    "tinggi": 1080,
+    "skala_piksel": 1
+  },
+  "catatan_koordinat": "kotak.x, y, w, h dalam piksel pada bingkai tangkapan layar (viewport; untuk ponsel dalam piksel CSS 390x844, gambar berukuran dua kali)",
+  "tangkapan": [
+    {
+      "id": "UI-001-login-gagal",
+      "berkas": "UI-001-login-gagal.png",
+      "rute": "/buka/admin/login",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Pesan galat seragam 'Email, kata sandi, atau kode MFA tidak valid' beserta sisa kesempatan sebelum akun/IP dikunci sementara 15 menit.",
+      "kotak": [
+        {
+          "label": "Pesan galat dan sisa kesempatan",
+          "x": 396,
+          "y": 114,
+          "w": 649,
+          "h": 21
+        },
+        {
+          "label": "Kolom email kerja",
+          "x": 773,
+          "y": 653,
+          "w": 374,
+          "h": 42
+        },
+        {
+          "label": "Kolom kata sandi",
+          "x": 773,
+          "y": 741,
+          "w": 374,
+          "h": 42
+        }
+      ]
+    },
+    {
+      "id": "UI-001-login-terisi",
+      "berkas": "UI-001-login-terisi.png",
+      "rute": "/buka/admin/login",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Formulir masuk setelah email dan kata sandi diisi (kata sandi tampil titik-titik) dan soal hitung dijawab; kolom kode MFA diisi dari aplikasi Authenticator saat masuk sungguhan (dikosongkan di tangkapan ini).",
+      "kotak": [
+        {
+          "label": "Kolom email kerja",
+          "x": 773,
+          "y": 470,
+          "w": 374,
+          "h": 42
+        },
+        {
+          "label": "Kolom kata sandi",
+          "x": 773,
+          "y": 559,
+          "w": 374,
+          "h": 42
+        },
+        {
+          "label": "Kolom kode MFA",
+          "x": 773,
+          "y": 648,
+          "w": 374,
+          "h": 45
+        },
+        {
+          "label": "Jawaban soal anti-spam",
+          "x": 1056,
+          "y": 803,
+          "w": 77,
+          "h": 42
+        },
+        {
+          "label": "Tombol Masuk Secara Aman",
+          "x": 773,
+          "y": 926,
+          "w": 374,
+          "h": 40
+        }
+      ],
+      "catatan": "Kolom kode MFA sengaja kosong: tidak ada kode MFA yang ditulis ke tangkapan layar."
+    },
+    {
+      "id": "UI-001-login",
+      "berkas": "UI-001-login.png",
+      "rute": "/buka/admin/login",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Halaman masuk panel admin: kolom email kerja, kata sandi, kode MFA 6 digit, soal hitung anti-spam, dan tombol Masuk Secara Aman.",
+      "kotak": [
+        {
+          "label": "Kolom email kerja",
+          "x": 773,
+          "y": 470,
+          "w": 374,
+          "h": 42
+        },
+        {
+          "label": "Kolom kata sandi",
+          "x": 773,
+          "y": 559,
+          "w": 374,
+          "h": 42
+        },
+        {
+          "label": "Kolom kode MFA",
+          "x": 773,
+          "y": 648,
+          "w": 374,
+          "h": 45
+        },
+        {
+          "label": "Soal anti-spam",
+          "x": 1056,
+          "y": 803,
+          "w": 77,
+          "h": 42
+        },
+        {
+          "label": "Tombol Masuk Secara Aman",
+          "x": 773,
+          "y": 926,
+          "w": 374,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "id": "UI-002-dasbor-petugas",
+      "berkas": "UI-002-dasbor-petugas.png",
+      "rute": "/buka/admin",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Dasbor setelah masuk sebagai petugas unit: menu samping sesuai hak akses, tombol Buat Tautan, ringkasan tautan, dan tren kunjungan tautan milik sendiri.",
+      "kotak": [
+        {
+          "label": "Menu Buat Tautan (samping)",
+          "x": 10,
+          "y": 198,
+          "w": 260,
+          "h": 37
+        },
+        {
+          "label": "Menu Daftar Tautan",
+          "x": 10,
+          "y": 159,
+          "w": 260,
+          "h": 37
+        },
+        {
+          "label": "Tombol Buat Tautan (atas)",
+          "x": 1777,
+          "y": 15,
+          "w": 119,
+          "h": 32
+        },
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 335,
+          "w": 1286,
+          "h": 146
+        },
+        {
+          "label": "Tombol Keluar Sesi",
+          "x": 14,
+          "y": 999,
+          "w": 252,
+          "h": 32
+        }
+      ],
+      "catatan": "Pada v1.5.3 kartu Antrean Persetujuan menampilkan 0, grafik tren 0 klik, dan daftar tautan terpopuler kosong walau data ada (kueri dasbor berjalan tanpa konteks RLS); jangan dipakai untuk menjelaskan angka, hanya tata letak dan menu."
+    },
+    {
+      "id": "UI-002-dashboard",
+      "berkas": "UI-002-dashboard.png",
+      "rute": "/buka/admin",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Dasbor ikhtisar untuk pemilik platform: menu lengkap, spanduk laporan masuk, kartu tautan aktif, antrean, integritas log audit, serta tren dan distribusi perangkat.",
+      "kotak": [
+        {
+          "label": "Menu samping",
+          "x": 0,
+          "y": 62,
+          "w": 279,
+          "h": 875
+        },
+        {
+          "label": "Spanduk laporan masuk",
+          "x": 523,
+          "y": 252,
+          "w": 481,
+          "h": 20
+        },
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 335,
+          "w": 1286,
+          "h": 146
+        },
+        {
+          "label": "Tombol Buat Tautan",
+          "x": 1777,
+          "y": 15,
+          "w": 119,
+          "h": 32
+        },
+        {
+          "label": "Grafik tren kunjungan",
+          "x": 457,
+          "y": 570,
+          "w": 749,
+          "h": 401
+        }
+      ],
+      "catatan": "Pada v1.5.3 kartu Antrean Persetujuan menampilkan 0, grafik tren 0 klik, dan daftar tautan terpopuler kosong walau data ada (kueri dasbor berjalan tanpa konteks RLS); jangan dipakai untuk menjelaskan angka, hanya tata letak dan menu."
+    },
+    {
+      "id": "UI-003-edit-link",
+      "berkas": "UI-003-edit-link.png",
+      "rute": "/buka/admin/links",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Formulir edit sebaris pada Daftar Tautan: slug, judul, URL tujuan, status, visibilitas, dan tanggal kedaluwarsa (untuk tautan aktif berisiko tinggi tanggal hanya boleh dimajukan).",
+      "kotak": [
+        {
+          "label": "Slug",
+          "x": 541,
+          "y": 181,
+          "w": 201,
+          "h": 42
+        },
+        {
+          "label": "Judul",
+          "x": 755,
+          "y": 180,
+          "w": 292,
+          "h": 42
+        },
+        {
+          "label": "URL tujuan",
+          "x": 1059,
+          "y": 180,
+          "w": 345,
+          "h": 42
+        },
+        {
+          "label": "Status",
+          "x": 1415,
+          "y": 180,
+          "w": 120,
+          "h": 42
+        },
+        {
+          "label": "Tanggal kedaluwarsa",
+          "x": 478,
+          "y": 262,
+          "w": 125,
+          "h": 21
+        }
+      ],
+      "gulir_y": 617
+    },
+    {
+      "id": "UI-003-links-petugas",
+      "berkas": "UI-003-links-petugas.png",
+      "rute": "/buka/admin/links",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Daftar tautan sebagai petugas unit: hanya tautan yang dibuat sendiri tampil; ada pencarian, filter status dan visibilitas, serta tombol Tambah Tautan Baru.",
+      "kotak": [
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 348,
+          "w": 623,
+          "h": 42
+        },
+        {
+          "label": "Tombol Tambah Tautan Baru",
+          "x": 1542,
+          "y": 242,
+          "w": 201,
+          "h": 40
+        },
+        {
+          "label": "Tabel daftar tautan",
+          "x": 457,
+          "y": 427,
+          "w": 1286,
+          "h": 653
+        },
+        {
+          "label": "Filter",
+          "x": 457,
+          "y": 304,
+          "w": 1286,
+          "h": 103
+        }
+      ]
+    },
+    {
+      "id": "UI-003-links",
+      "berkas": "UI-003-links.png",
+      "rute": "/buka/admin/links",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Daftar semua tautan (pemilik melihat tautan semua pembuat) dengan slug, judul, URL tujuan, status, visibilitas, dan tombol Analitik, Buka, Edit, Hapus.",
+      "kotak": [
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 348,
+          "w": 623,
+          "h": 42
+        },
+        {
+          "label": "Tombol Tambah Tautan Baru",
+          "x": 1542,
+          "y": 242,
+          "w": 201,
+          "h": 40
+        },
+        {
+          "label": "Kolom status",
+          "x": 1259,
+          "y": 428,
+          "w": 96,
+          "h": 62
+        },
+        {
+          "label": "Tabel daftar tautan",
+          "x": 457,
+          "y": 427,
+          "w": 1286,
+          "h": 653
+        }
+      ]
+    },
+    {
+      "id": "UI-004-create-link-berhasil",
+      "berkas": "UI-004-create-link-berhasil.png",
+      "rute": "/buka/admin/links?msg=...",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Halaman daftar tautan setelah menyimpan: pesan konfirmasi bahwa tautan berisiko sedang diajukan ke antrean persetujuan peninjau independen.",
+      "kotak": [
+        {
+          "label": "Pesan konfirmasi",
+          "x": 428,
+          "y": 91,
+          "w": 1344,
+          "h": 69
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 438,
+          "w": 623,
+          "h": 42
+        },
+        {
+          "label": "Tabel daftar tautan",
+          "x": 457,
+          "y": 517,
+          "w": 1286,
+          "h": 563
+        }
+      ]
+    },
+    {
+      "id": "UI-004-create-link-kirim",
+      "berkas": "UI-004-create-link-kirim.png",
+      "rute": "/buka/admin/links/create",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Bagian bawah formulir Buat Tautan: pilihan visibilitas di direktori publik, kotak Terbitkan dan Aktifkan Sekarang, serta tombol Simpan dan Terbitkan Tautan.",
+      "kotak": [
+        {
+          "label": "Pilihan visibilitas",
+          "x": 725,
+          "y": 641,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "label": "Kotak terbitkan sekarang",
+          "x": 703,
+          "y": 800,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "label": "Tombol Simpan dan Terbitkan",
+          "x": 699,
+          "y": 866,
+          "w": 214,
+          "h": 41
+        },
+        {
+          "label": "Tombol Kembali ke Daftar",
+          "x": 925,
+          "y": 866,
+          "w": 165,
+          "h": 41
+        }
+      ],
+      "gulir_y": 397
+    },
+    {
+      "id": "UI-004-create-link-kosong",
+      "berkas": "UI-004-create-link-kosong.png",
+      "rute": "/buka/admin/links/create",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Formulir Buat Draf Tautan Pendek dalam keadaan kosong: judul, metode slug (otomatis atau manual), URL tujuan HTTPS, dan tanggal kedaluwarsa opsional.",
+      "kotak": [
+        {
+          "label": "Judul tautan",
+          "x": 699,
+          "y": 368,
+          "w": 802,
+          "h": 42
+        },
+        {
+          "label": "Metode slug",
+          "x": 725,
+          "y": 518,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "label": "URL tujuan",
+          "x": 699,
+          "y": 733,
+          "w": 802,
+          "h": 42
+        },
+        {
+          "label": "Tanggal kedaluwarsa",
+          "x": 699,
+          "y": 847,
+          "w": 125,
+          "h": 21
+        }
+      ]
+    },
+    {
+      "id": "UI-004-create-link",
+      "berkas": "UI-004-create-link.png",
+      "rute": "/buka/admin/links/create",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Formulir Buat Tautan terisi dengan data contoh: judul, slug manual yang diperiksa ketersediaannya, URL tujuan HTTPS, dan tanggal kedaluwarsa (berlaku sampai 23.59 WIB pada tanggal itu).",
+      "kotak": [
+        {
+          "label": "Judul tautan",
+          "x": 699,
+          "y": 368,
+          "w": 802,
+          "h": 42
+        },
+        {
+          "label": "Slug manual dan pemeriksaan ketersediaan",
+          "x": 720,
+          "y": 555,
+          "w": 760,
+          "h": 119
+        },
+        {
+          "label": "URL tujuan",
+          "x": 699,
+          "y": 758,
+          "w": 802,
+          "h": 42
+        },
+        {
+          "label": "Tanggal kedaluwarsa",
+          "x": 699,
+          "y": 872,
+          "w": 125,
+          "h": 21
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-admin-sendiri",
+      "berkas": "UI-006-approvals-admin-sendiri.png",
+      "rute": "/buka/admin/approvals",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Admin Utama (contoh), peran Admin Utama",
+      "deskripsi": "Admin Utama (dibebaskan dari pemisahan tugas sejak v1.5.0) melihat tombol Setujui dan Terbitkan pada usulannya sendiri yang berisiko sedang; peninjau lain tidak punya hak ini.",
+      "kotak": [
+        {
+          "label": "Item usulan sendiri",
+          "x": 458,
+          "y": 832,
+          "w": 1284,
+          "h": 71
+        },
+        {
+          "label": "Tombol Setujui dan Terbitkan",
+          "x": 1589,
+          "y": 852,
+          "w": 137,
+          "h": 32
+        },
+        {
+          "label": "Klasifikasi risiko",
+          "x": 1385,
+          "y": 854,
+          "w": 84,
+          "h": 29
+        },
+        {
+          "label": "Tab Antrean Menunggu",
+          "x": 457,
+          "y": 487,
+          "w": 183,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-aktif",
+      "berkas": "UI-006-approvals-aktif.png",
+      "rute": "/buka/admin/approvals?tab=active",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Tab Tautan Aktif pada Persetujuan: setiap tautan aktif punya tombol Tangguhkan Darurat untuk menghentikan tautan berbahaya seketika.",
+      "kotak": [
+        {
+          "label": "Tab Tautan Aktif",
+          "x": 650,
+          "y": 487,
+          "w": 133,
+          "h": 32
+        },
+        {
+          "label": "Tombol Tangguhkan Darurat",
+          "x": 1579,
+          "y": 725,
+          "w": 147,
+          "h": 32
+        },
+        {
+          "label": "Tabel tautan aktif",
+          "x": 457,
+          "y": 667,
+          "w": 1286,
+          "h": 413
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-disetujui",
+      "berkas": "UI-006-approvals-disetujui.png",
+      "rute": "/buka/admin/approvals?msg=approved",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan",
+      "deskripsi": "Antrean setelah satu tautan berisiko tinggi disetujui dan diterbitkan: pesan konfirmasi hijau dan item hilang dari antrean menunggu.",
+      "kotak": [
+        {
+          "label": "Pesan konfirmasi",
+          "x": 428,
+          "y": 91,
+          "w": 1344,
+          "h": 57
+        },
+        {
+          "label": "Tab Antrean Menunggu",
+          "x": 457,
+          "y": 564,
+          "w": 183,
+          "h": 32
+        },
+        {
+          "label": "Tabel antrean",
+          "x": 457,
+          "y": 744,
+          "w": 1286,
+          "h": 336
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-ditangguhkan",
+      "berkas": "UI-006-approvals-ditangguhkan.png",
+      "rute": "/buka/admin/approvals?tab=suspended",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Tab Tautan Ditangguhkan: tautan yang dihentikan darurat tampil beserta tombol untuk mengaktifkan kembali setelah dinyatakan aman.",
+      "kotak": [
+        {
+          "label": "Tab Tautan Ditangguhkan",
+          "x": 794,
+          "y": 487,
+          "w": 198,
+          "h": 32
+        },
+        {
+          "label": "Tabel tautan ditangguhkan",
+          "x": 457,
+          "y": 667,
+          "w": 1286,
+          "h": 105
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 592,
+          "w": 1174,
+          "h": 38
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-petugas",
+      "berkas": "UI-006-approvals-petugas.png",
+      "rute": "/buka/admin/approvals",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Antrean persetujuan bagi petugas unit: hanya item milik sendiri yang tampil, tanpa tombol setujui (tidak boleh menyetujui usulan sendiri).",
+      "kotak": [
+        {
+          "label": "Tab antrean dan status",
+          "x": 457,
+          "y": 487,
+          "w": 183,
+          "h": 32
+        },
+        {
+          "label": "Tabel antrean",
+          "x": 457,
+          "y": 667,
+          "w": 1286,
+          "h": 365
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 592,
+          "w": 1174,
+          "h": 38
+        }
+      ]
+    },
+    {
+      "id": "UI-006-approvals-tinggi",
+      "berkas": "UI-006-approvals-tinggi.png",
+      "rute": "/buka/admin/approvals",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan",
+      "deskripsi": "Item berisiko tinggi tanpa tanggal kedaluwarsa: peninjau independen wajib mengisi tanggal kedaluwarsa (berlaku sampai 23.59 WIB) sebelum menekan Setujui dan Terbitkan.",
+      "kotak": [
+        {
+          "label": "Label risiko tinggi",
+          "x": 1342,
+          "y": 629,
+          "w": 61,
+          "h": 29
+        },
+        {
+          "label": "Kolom tanggal kedaluwarsa",
+          "x": 1488,
+          "y": 610,
+          "w": 133,
+          "h": 31
+        },
+        {
+          "label": "Tombol Setujui dan Terbitkan",
+          "x": 1589,
+          "y": 685,
+          "w": 137,
+          "h": 32
+        },
+        {
+          "label": "Slug dan judul",
+          "x": 458,
+          "y": 556,
+          "w": 190,
+          "h": 175
+        }
+      ],
+      "gulir_y": 414
+    },
+    {
+      "id": "UI-006-approvals",
+      "berkas": "UI-006-approvals.png",
+      "rute": "/buka/admin/approvals",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan",
+      "deskripsi": "Antrean persetujuan lengkap bagi peninjau independen: tab Antrean Menunggu, Tautan Aktif, dan Ditangguhkan; setiap item berisiko sedang atau tinggi punya klasifikasi risiko dan tombol Setujui dan Terbitkan.",
+      "kotak": [
+        {
+          "label": "Tab Antrean Menunggu",
+          "x": 457,
+          "y": 487,
+          "w": 183,
+          "h": 32
+        },
+        {
+          "label": "Tab Tautan Aktif",
+          "x": 648,
+          "y": 487,
+          "w": 135,
+          "h": 32
+        },
+        {
+          "label": "Kolom klasifikasi risiko",
+          "x": 1326,
+          "y": 668,
+          "w": 147,
+          "h": 62
+        },
+        {
+          "label": "Tombol Setujui dan Terbitkan",
+          "x": 1589,
+          "y": 768,
+          "w": 137,
+          "h": 32
+        },
+        {
+          "label": "Tabel antrean",
+          "x": 457,
+          "y": 667,
+          "w": 1286,
+          "h": 413
+        }
+      ]
+    },
+    {
+      "id": "UI-007-qr-code",
+      "berkas": "UI-007-qr-code.png",
+      "rute": "/buka/admin/links/{id}/qr",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Pratinjau kode QR resmi bertanda logo merek untuk tautan /buka/promo-layanan, rincian tautan, serta tombol Unduh Gambar PNG dan Unduh Vektor SVG.",
+      "kotak": [
+        {
+          "label": "Kode QR",
+          "x": 313,
+          "y": 21,
+          "w": 20,
+          "h": 20
+        },
+        {
+          "label": "Rincian tautan",
+          "x": 1141,
+          "y": 363,
+          "w": 577,
+          "h": 26
+        },
+        {
+          "label": "Tombol Unduh Gambar PNG",
+          "x": 1140,
+          "y": 706,
+          "w": 209,
+          "h": 50
+        },
+        {
+          "label": "Tombol Unduh Vektor SVG",
+          "x": 1361,
+          "y": 706,
+          "w": 198,
+          "h": 50
+        }
+      ]
+    },
+    {
+      "id": "UI-008-public-home",
+      "berkas": "UI-008-public-home.png",
+      "rute": "/buka/",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Beranda publik portal tautan: kotak pencarian tautan resmi, daftar tautan publik terverifikasi dengan tombol Buka Tautan dan Laporkan, serta menu Laporkan Penyalahgunaan.",
+      "kotak": [
+        {
+          "label": "Kotak pencarian",
+          "x": 451,
+          "y": 421,
+          "w": 887,
+          "h": 42
+        },
+        {
+          "label": "Tombol Cari Tautan",
+          "x": 1347,
+          "y": 421,
+          "w": 122,
+          "h": 42
+        },
+        {
+          "label": "Tombol Buka Tautan",
+          "x": 1181,
+          "y": 665,
+          "w": 140,
+          "h": 40
+        },
+        {
+          "label": "Tombol Laporkan",
+          "x": 1274,
+          "y": 17,
+          "w": 189,
+          "h": 33
+        },
+        {
+          "label": "Menu Laporkan Penyalahgunaan",
+          "x": 1274,
+          "y": 17,
+          "w": 189,
+          "h": 33
+        }
+      ]
+    },
+    {
+      "id": "UI-008-public-mobile",
+      "berkas": "UI-008-public-mobile.png",
+      "rute": "/buka/",
+      "viewport": {
+        "lebar": 390,
+        "tinggi": 844,
+        "skala_piksel": 2
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Beranda publik di layar ponsel (390x844, skala piksel 2): menu, kotak pencarian, dan daftar tautan tersusun satu kolom.",
+      "kotak": [
+        {
+          "label": "Kotak pencarian",
+          "x": 25,
+          "y": 594,
+          "w": 340,
+          "h": 42
+        },
+        {
+          "label": "Tombol Cari Tautan",
+          "x": 25,
+          "y": 644,
+          "w": 340,
+          "h": 42
+        },
+        {
+          "label": "Judul beranda",
+          "x": 27,
+          "y": 276,
+          "w": 335,
+          "h": 48
+        }
+      ]
+    },
+    {
+      "id": "UI-008-public-search",
+      "berkas": "UI-008-public-search.png",
+      "rute": "/buka/?q=...",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Hasil pencarian di beranda publik untuk kata kunci 'promo': hanya tautan yang cocok yang tampil, lengkap dengan tujuan resmi yang aman.",
+      "kotak": [
+        {
+          "label": "Kotak pencarian",
+          "x": 451,
+          "y": 421,
+          "w": 782,
+          "h": 42
+        },
+        {
+          "label": "Tombol Cari Tautan",
+          "x": 1243,
+          "y": 421,
+          "w": 122,
+          "h": 42
+        },
+        {
+          "label": "Hasil pencarian",
+          "x": 1181,
+          "y": 665,
+          "w": 140,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "id": "UI-009-halaman-pengalihan",
+      "berkas": "UI-009-halaman-pengalihan.png",
+      "rute": "/buka/{slug}",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Halaman perantara yang dilihat masyarakat saat membuka tautan pendek resmi: menyebut tautan resmi organisasi dan tujuan, lalu mengalihkan otomatis sekitar satu detik.",
+      "kotak": [
+        {
+          "label": "Logo dan label Tautan Resmi Terverifikasi",
+          "x": 871,
+          "y": 494,
+          "w": 177,
+          "h": 22
+        },
+        {
+          "label": "Judul tautan",
+          "x": 720,
+          "y": 528,
+          "w": 480,
+          "h": 28
+        },
+        {
+          "label": "Tombol Lanjutkan ke Tujuan",
+          "x": 859,
+          "y": 632,
+          "w": 202,
+          "h": 42
+        },
+        {
+          "label": "Catatan statistik layanan",
+          "x": 720,
+          "y": 690,
+          "w": 480,
+          "h": 36
+        }
+      ],
+      "catatan": "Skrip pengalih otomatis dicabut hanya pada saat pengambilan agar halaman dapat difoto; di penggunaan nyata halaman ini hilang dalam sekitar satu detik."
+    },
+    {
+      "id": "UI-009-status-page",
+      "berkas": "UI-009-status-page.png",
+      "rute": "/buka/{slug}",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Halaman status tautan tidak ditemukan (404) yang aman: tidak membocorkan tujuan pribadi dan mengarahkan pengguna kembali ke beranda atau menu Laporkan.",
+      "kotak": [
+        {
+          "label": "Judul status 404",
+          "x": 373,
+          "y": 125,
+          "w": 576,
+          "h": 37
+        },
+        {
+          "label": "Kotak pencarian tautan",
+          "x": 373,
+          "y": 267,
+          "w": 1058,
+          "h": 48
+        },
+        {
+          "label": "Pesan tidak ada tautan yang cocok",
+          "x": 414,
+          "y": 412,
+          "w": 1092,
+          "h": 25
+        }
+      ],
+      "catatan": "Tautan yang tidak ada, ditangguhkan, atau kedaluwarsa tampil sama (404) kepada publik; halaman ini tidak membedakan sebabnya."
+    },
+    {
+      "id": "UI-010-analytics",
+      "berkas": "UI-010-analytics.png",
+      "rute": "/buka/admin/analytics",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Analitik klik agregat: total klik, pengunjung terverifikasi, bot yang disaring, kepatuhan privasi k=10, dan statistik harian per tautan dengan tombol Analitik Detail.",
+      "kotak": [
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 318,
+          "w": 1286,
+          "h": 121
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 547,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel statistik harian",
+          "x": 457,
+          "y": 622,
+          "w": 1286,
+          "h": 458
+        },
+        {
+          "label": "Tombol Analitik Detail",
+          "x": 1592,
+          "y": 680,
+          "w": 134,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-010-detail-analytics",
+      "berkas": "UI-010-detail-analytics.png",
+      "rute": "/buka/admin/links/{id}/analytics",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Analitik detail satu tautan: total akses, pengunjung manusia, bot, pengunjung unik, serta sebaran sistem operasi, peramban, tipe perangkat, dan kota; tersedia ekspor CSV.",
+      "kotak": [
+        {
+          "label": "Tombol Kode QR",
+          "x": 619,
+          "y": 331,
+          "w": 97,
+          "h": 32
+        },
+        {
+          "label": "Tombol Ekspor CSV",
+          "x": 851,
+          "y": 331,
+          "w": 113,
+          "h": 32
+        },
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 535,
+          "w": 1286,
+          "h": 246
+        },
+        {
+          "label": "Tombol Salin URL",
+          "x": 1445,
+          "y": 436,
+          "w": 63,
+          "h": 26
+        }
+      ]
+    },
+    {
+      "id": "UI-011-audit-trail",
+      "berkas": "UI-011-audit-trail.png",
+      "rute": "/buka/admin/audit",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Log audit rantai hash SHA-256: status integritas VALID, tombol Verifikasi Ulang Rantai, pencarian, dan daftar peristiwa beserta hash.",
+      "kotak": [
+        {
+          "label": "Status integritas",
+          "x": 478,
+          "y": 339,
+          "w": 509,
+          "h": 26
+        },
+        {
+          "label": "Tombol Verifikasi Ulang Rantai",
+          "x": 1537,
+          "y": 346,
+          "w": 185,
+          "h": 32
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 470,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel peristiwa audit",
+          "x": 457,
+          "y": 545,
+          "w": 1286,
+          "h": 535
+        }
+      ]
+    },
+    {
+      "id": "UI-012-user-add",
+      "berkas": "UI-012-user-add.png",
+      "rute": "/buka/admin/users",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Formulir Daftarkan Akun Petugas Baru: nama, email kerja, unit organisasi, peran, kata sandi sementara, dan status MFA (diisi data contoh; kata sandi tidak ditampilkan).",
+      "kotak": [
+        {
+          "label": "Nama petugas",
+          "x": 486,
+          "y": 207,
+          "w": 606,
+          "h": 42
+        },
+        {
+          "label": "Email kerja",
+          "x": 1108,
+          "y": 207,
+          "w": 606,
+          "h": 42
+        },
+        {
+          "label": "Unit organisasi",
+          "x": 486,
+          "y": 292,
+          "w": 606,
+          "h": 42
+        },
+        {
+          "label": "Peran",
+          "x": 1108,
+          "y": 292,
+          "w": 606,
+          "h": 42
+        },
+        {
+          "label": "Tombol simpan",
+          "x": 486,
+          "y": 468,
+          "w": 261,
+          "h": 40
+        }
+      ],
+      "gulir_y": 214
+    },
+    {
+      "id": "UI-012-user-management",
+      "berkas": "UI-012-user-management.png",
+      "rute": "/buka/admin/users",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Manajemen pengguna: pencarian, filter peran dan status, tombol Tambah Petugas Baru, dan per akun tombol Edit dan Sandi, Nonaktifkan MFA, serta Tangguhkan.",
+      "kotak": [
+        {
+          "label": "Tombol Tambah Petugas Baru",
+          "x": 1540,
+          "y": 242,
+          "w": 203,
+          "h": 40
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 348,
+          "w": 639,
+          "h": 42
+        },
+        {
+          "label": "Filter peran dan status",
+          "x": 457,
+          "y": 304,
+          "w": 1286,
+          "h": 103
+        },
+        {
+          "label": "Tombol Edit dan Sandi",
+          "x": 1627,
+          "y": 504,
+          "w": 99,
+          "h": 32
+        },
+        {
+          "label": "Tabel pengguna",
+          "x": 457,
+          "y": 427,
+          "w": 1286,
+          "h": 653
+        }
+      ]
+    },
+    {
+      "id": "UI-013-unit-hierarchy",
+      "berkas": "UI-013-unit-hierarchy.png",
+      "rute": "/buka/admin/units",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Hierarki unit organisasi: akar organisasi, kantor pusat, divisi, dan cabang beserta pencarian dan formulir tambah unit.",
+      "kotak": [
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 357,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel hierarki unit",
+          "x": 457,
+          "y": 432,
+          "w": 1286,
+          "h": 499
+        },
+        {
+          "label": "Penomoran halaman",
+          "x": 457,
+          "y": 951,
+          "w": 1286,
+          "h": 51
+        }
+      ]
+    },
+    {
+      "id": "UI-014-rbac-roles-antrean",
+      "berkas": "UI-014-rbac-roles-antrean.png",
+      "rute": "/buka/admin/roles",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Penyetuju Keamanan Independen (akun demo), peran Penyetuju Tautan",
+      "deskripsi": "Peran dan Hak Akses: antrean Permintaan Peran Menunggu Persetujuan yang terisi. Pemberian peran sensitif baru berlaku setelah pihak kedua memutuskan; penyetuju mengisi alasan (wajib bila menolak) lalu menekan Setujui atau Tolak. Pemohon dan pengguna target tidak dapat memutuskan permintaannya sendiri.",
+      "kotak": [
+        {
+          "label": "Judul antrean permintaan peran",
+          "x": 457,
+          "y": 90,
+          "w": 1286,
+          "h": 24
+        },
+        {
+          "label": "Tabel permintaan peran",
+          "x": 458,
+          "y": 178,
+          "w": 1284,
+          "h": 210
+        },
+        {
+          "label": "Kolom alasan keputusan",
+          "x": 1517,
+          "y": 287,
+          "w": 209,
+          "h": 42
+        },
+        {
+          "label": "Tombol Setujui",
+          "x": 1517,
+          "y": 334,
+          "w": 85,
+          "h": 40
+        },
+        {
+          "label": "Tombol Tolak",
+          "x": 1610,
+          "y": 334,
+          "w": 75,
+          "h": 40
+        }
+      ],
+      "gulir_y": 373
+    },
+    {
+      "id": "UI-014-rbac-roles",
+      "berkas": "UI-014-rbac-roles.png",
+      "rute": "/buka/admin/roles",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Peran RBAC: delapan peran bawaan beserta jumlah izin dan pengguna aktif, katalog 62 izin, dan mekanisme dual-control.",
+      "kotak": [
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 318,
+          "w": 1286,
+          "h": 121
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 768,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel peran",
+          "x": 457,
+          "y": 550,
+          "w": 1286,
+          "h": 155
+        }
+      ]
+    },
+    {
+      "id": "UI-015-abac-policies",
+      "berkas": "UI-015-abac-policies.png",
+      "rute": "/buka/admin/policies",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Kebijakan ABAC deklaratif yang berlaku, antara lain pemisahan tugas pembuat dan penyetuju (POL-LINK-SOD) dan wajib MFA untuk hak istimewa.",
+      "kotak": [
+        {
+          "label": "Kartu ringkasan",
+          "x": 457,
+          "y": 318,
+          "w": 1286,
+          "h": 121
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 503,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel kebijakan",
+          "x": 457,
+          "y": 578,
+          "w": 1286,
+          "h": 437
+        }
+      ]
+    },
+    {
+      "id": "UI-015-abac-simulator",
+      "berkas": "UI-015-abac-simulator.png",
+      "rute": "/buka/admin/policies#sim-heading",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Kebijakan Akses, Simulator Evaluasi Tujuan Tautan: masukkan URL tujuan, tekan Uji Simulasi, lalu baca hasil kanonikalisasi, skema, aturan domain, dan tingkat risiko. Hanya-baca: tidak ada tautan yang dibuat.",
+      "kotak": [
+        {
+          "label": "Judul simulator",
+          "x": 482,
+          "y": 499,
+          "w": 1236,
+          "h": 24
+        },
+        {
+          "label": "Kolom URL tujuan yang diuji",
+          "x": 482,
+          "y": 591,
+          "w": 1084,
+          "h": 42
+        },
+        {
+          "label": "Tombol Uji Simulasi",
+          "x": 1578,
+          "y": 591,
+          "w": 140,
+          "h": 42
+        },
+        {
+          "label": "Hasil simulasi",
+          "x": 482,
+          "y": 649,
+          "w": 1236,
+          "h": 261
+        }
+      ],
+      "gulir_y": 644
+    },
+    {
+      "id": "UI-016-access-inspector",
+      "berkas": "UI-016-access-inspector.png",
+      "rute": "/buka/admin/access-inspector",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Inspektur akses efektif: pilih pengguna subjek dan hak akses, tekan Periksa Hak Akses, lalu baca keputusan IZINKAN atau TOLAK beserta alasan, peran, cakupan unit, jejak ABAC, dan ringkasan RLS. Setiap pemeriksaan tercatat di log audit.",
+      "kotak": [
+        {
+          "label": "Pengguna subjek",
+          "x": 486,
+          "y": 461,
+          "w": 399,
+          "h": 42
+        },
+        {
+          "label": "Pilihan hak akses",
+          "x": 901,
+          "y": 461,
+          "w": 399,
+          "h": 42
+        },
+        {
+          "label": "Tombol Periksa Hak Akses",
+          "x": 486,
+          "y": 519,
+          "w": 160,
+          "h": 40
+        },
+        {
+          "label": "Hasil keputusan akses",
+          "x": 457,
+          "y": 612,
+          "w": 1286,
+          "h": 468
+        }
+      ]
+    },
+    {
+      "id": "UI-017-akses-dibatasi",
+      "berkas": "UI-017-akses-dibatasi.png",
+      "rute": "/buka/admin/settings",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Petugas Pemasaran (contoh), peran Admin Unit",
+      "deskripsi": "Halaman Akses Dibatasi ketika petugas unit membuka Pengaturan yang bukan haknya; sistem menolak di sisi server (kode 403), bukan sekadar menyembunyikan menu.",
+      "kotak": [
+        {
+          "label": "Pesan akses ditolak",
+          "x": 400,
+          "y": 63,
+          "w": 1400,
+          "h": 953
+        },
+        {
+          "label": "Menu samping",
+          "x": 0,
+          "y": 62,
+          "w": 279,
+          "h": 875
+        },
+        {
+          "label": "Tombol Keluar Sesi",
+          "x": 14,
+          "y": 999,
+          "w": 252,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-017-api-buat-formulir",
+      "berkas": "UI-017-api-buat-formulir.png",
+      "rute": "/buka/admin/settings?tab=api",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Kunci API REST: formulir Buat Kunci API Baru dengan nama sistem terintegrasi, masa berlaku (hari), dan tombol Generate Kunci API.",
+      "kotak": [
+        {
+          "label": "Nama sistem atau aplikasi",
+          "x": 482,
+          "y": 852,
+          "w": 884,
+          "h": 42
+        },
+        {
+          "label": "Masa berlaku (hari)",
+          "x": 1382,
+          "y": 852,
+          "w": 140,
+          "h": 42
+        },
+        {
+          "label": "Tombol Generate Kunci API",
+          "x": 1538,
+          "y": 854,
+          "w": 180,
+          "h": 40
+        }
+      ],
+      "gulir_y": 73
+    },
+    {
+      "id": "UI-017-api-cabut",
+      "berkas": "UI-017-api-cabut.png",
+      "rute": "/buka/admin/settings?tab=api",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Mencabut kunci API: alasan wajib diisi pada baris kunci (minimal 5 karakter, tanpa jendela konfirmasi lain), lalu tombol Cabut ditekan. Pencabutan tercatat di log audit.",
+      "kotak": [
+        {
+          "label": "Baris kunci yang dicabut",
+          "x": 458,
+          "y": 607,
+          "w": 1284,
+          "h": 96
+        },
+        {
+          "label": "Kolom alasan pencabutan",
+          "x": 1399,
+          "y": 647,
+          "w": 241,
+          "h": 42
+        },
+        {
+          "label": "Tombol Cabut",
+          "x": 1646,
+          "y": 657,
+          "w": 59,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-017-api-dicabut",
+      "berkas": "UI-017-api-dicabut.png",
+      "rute": "/buka/admin/settings?tab=api&msg=revoked",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Setelah kunci dicabut: banner konfirmasi 'Kunci API berhasil dicabut' dan kunci itu hilang dari daftar kunci aktif.",
+      "kotak": [
+        {
+          "label": "Banner konfirmasi pencabutan",
+          "x": 480,
+          "y": 109,
+          "w": 385,
+          "h": 21
+        },
+        {
+          "label": "Tabel kunci API",
+          "x": 457,
+          "y": 640,
+          "w": 1286,
+          "h": 236
+        },
+        {
+          "label": "Tab Kunci API",
+          "x": 826,
+          "y": 395,
+          "w": 152,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-017-api-kunci-baru",
+      "berkas": "UI-017-api-kunci-baru.png",
+      "rute": "/buka/admin/settings/api-keys/create",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Halaman Kunci API berhasil dibuat: rahasia kunci (token acak sintetis) hanya tampil sekali, dengan peringatan menyalin sekarang dan tombol kembali ke daftar. Setelah halaman ditutup, kunci tidak dapat dilihat lagi.",
+      "kotak": [
+        {
+          "label": "Judul Kunci API berhasil dibuat",
+          "x": 765,
+          "y": 260,
+          "w": 670,
+          "h": 24
+        },
+        {
+          "label": "Peringatan tampil sekali",
+          "x": 765,
+          "y": 324,
+          "w": 109,
+          "h": 19
+        },
+        {
+          "label": "Rahasia kunci",
+          "x": 765,
+          "y": 379,
+          "w": 670,
+          "h": 48
+        },
+        {
+          "label": "Tombol kembali ke daftar Kunci API",
+          "x": 765,
+          "y": 439,
+          "w": 230,
+          "h": 40
+        }
+      ],
+      "catatan": "Token pada tangkapan ini acak dan sintetis, dibuat pada database tangkap yang dibuang setelah selesai; bukan kunci produksi."
+    },
+    {
+      "id": "UI-017-settings-api",
+      "berkas": "UI-017-settings-api.png",
+      "rute": "/buka/admin/settings?tab=api",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Kunci API REST v1: daftar kunci dengan kolom Nama, Pemilik, Prefix Kunci, Batas Laju, Kedaluwarsa, dan Pencabutan (kolom alasan dan tombol Cabut per kunci). Akun global melihat semua kunci; akun lain hanya kunci miliknya. Token tidak ditampilkan.",
+      "kotak": [
+        {
+          "label": "Tab Kunci API",
+          "x": 826,
+          "y": 318,
+          "w": 152,
+          "h": 32
+        },
+        {
+          "label": "Kolom Pemilik",
+          "x": 710,
+          "y": 564,
+          "w": 187,
+          "h": 43
+        },
+        {
+          "label": "Prefix kunci",
+          "x": 913,
+          "y": 649,
+          "w": 115,
+          "h": 14
+        },
+        {
+          "label": "Kolom Pencabutan",
+          "x": 1383,
+          "y": 564,
+          "w": 359,
+          "h": 43
+        },
+        {
+          "label": "Tombol Cabut",
+          "x": 1646,
+          "y": 657,
+          "w": 59,
+          "h": 32
+        }
+      ]
+    },
+    {
+      "id": "UI-017-settings-csv",
+      "berkas": "UI-017-settings-csv.png",
+      "rute": "/buka/admin/settings?tab=csv",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Impor dan Ekspor CSV: ekspor seluruh tautan resmi ke berkas CSV dan struktur kolom impor yang didukung.",
+      "kotak": [
+        {
+          "label": "Tab Impor dan Ekspor CSV",
+          "x": 651,
+          "y": 318,
+          "w": 165,
+          "h": 32
+        },
+        {
+          "label": "Tombol Unduh Berkas CSV",
+          "x": 976,
+          "y": 646,
+          "w": 249,
+          "h": 40
+        },
+        {
+          "label": "Struktur kolom",
+          "x": 478,
+          "y": 785,
+          "w": 1244,
+          "h": 25
+        }
+      ]
+    },
+    {
+      "id": "UI-017-settings-health-rincian",
+      "berkas": "UI-017-settings-health-rincian.png",
+      "rute": "/buka/admin/settings?tab=health",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Kesehatan Sistem (bagian bawah): rincian isolasi peran database (peran aplikasi bukan pemilik tabel dan tanpa BYPASSRLS).",
+      "kotak": [
+        {
+          "label": "Rincian isolasi peran database",
+          "x": 482,
+          "y": 753,
+          "w": 1236,
+          "h": 25
+        },
+        {
+          "label": "Tabel rincian peran",
+          "x": 457,
+          "y": 135,
+          "w": 1286,
+          "h": 556
+        }
+      ],
+      "gulir_y": 483
+    },
+    {
+      "id": "UI-017-settings-health",
+      "berkas": "UI-017-settings-health.png",
+      "rute": "/buka/admin/settings?tab=health",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Kesehatan Sistem dan RLS (bagian atas): status postur sistem dan tabel pemeriksaan postur keamanan PostgreSQL RLS.",
+      "kotak": [
+        {
+          "label": "Tab Kesehatan Sistem",
+          "x": 988,
+          "y": 318,
+          "w": 192,
+          "h": 32
+        },
+        {
+          "label": "Status postur sistem",
+          "x": 478,
+          "y": 481,
+          "w": 268,
+          "h": 19
+        },
+        {
+          "label": "Tabel pemeriksaan postur",
+          "x": 457,
+          "y": 618,
+          "w": 1286,
+          "h": 462
+        }
+      ]
+    },
+    {
+      "id": "UI-017-settings-ops",
+      "berkas": "UI-017-settings-ops.png",
+      "rute": "/buka/admin/settings?tab=domains",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Pengaturan, tab Aturan Domain Tujuan: daftar domain yang diizinkan beserta tingkat risiko dan kebijakan pemisahan tugas, serta formulir menambah aturan.",
+      "kotak": [
+        {
+          "label": "Tab Aturan Domain",
+          "x": 457,
+          "y": 318,
+          "w": 184,
+          "h": 32
+        },
+        {
+          "label": "Kolom pencarian",
+          "x": 478,
+          "y": 488,
+          "w": 1174,
+          "h": 38
+        },
+        {
+          "label": "Tabel aturan domain",
+          "x": 457,
+          "y": 563,
+          "w": 1286,
+          "h": 383
+        }
+      ]
+    },
+    {
+      "id": "UI-018-abuse-report-form",
+      "berkas": "UI-018-abuse-report-form.png",
+      "rute": "/buka/laporan",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Langkah 2 formulir Laporkan Penyalahgunaan: slug yang dilaporkan, pilihan penyebab, uraian masalah, kontak pelapor (opsional), soal hitung anti-spam, dan tombol Kirim Laporan.",
+      "kotak": [
+        {
+          "label": "Slug yang dilaporkan",
+          "x": 596,
+          "y": 70,
+          "w": 917,
+          "h": 42
+        },
+        {
+          "label": "Pilihan penyebab laporan",
+          "x": 428,
+          "y": 210,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "label": "Uraian masalah",
+          "x": 406,
+          "y": 521,
+          "w": 1108,
+          "h": 97
+        },
+        {
+          "label": "Soal hitung anti-spam",
+          "x": 427,
+          "y": 852,
+          "w": 140,
+          "h": 42
+        },
+        {
+          "label": "Tombol Kirim Laporan",
+          "x": 1268,
+          "y": 959,
+          "w": 246,
+          "h": 41
+        }
+      ],
+      "gulir_y": 800
+    },
+    {
+      "id": "UI-018-abuse-report-terkirim",
+      "berkas": "UI-018-abuse-report-terkirim.png",
+      "rute": "/buka/laporan?msg=reported",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Konfirmasi setelah laporan terkirim: nomor laporan dan pesan bahwa tim administrator akan menindaklanjuti.",
+      "kotak": [
+        {
+          "label": "Kotak konfirmasi laporan terkirim",
+          "x": 440,
+          "y": 260,
+          "w": 304,
+          "h": 22
+        },
+        {
+          "label": "Pencarian tautan (Langkah 1)",
+          "x": 402,
+          "y": 399,
+          "w": 1116,
+          "h": 24
+        },
+        {
+          "label": "Menu Beranda Direktori",
+          "x": 941,
+          "y": 17,
+          "w": 133,
+          "h": 33
+        }
+      ]
+    },
+    {
+      "id": "UI-018-abuse-report",
+      "berkas": "UI-018-abuse-report.png",
+      "rute": "/buka/laporan",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Publik (tanpa masuk)",
+      "deskripsi": "Halaman Laporkan Penyalahgunaan Tautan Pendek: Langkah 1 mencari tautan bermasalah, Langkah 2 mengisi formulir laporan.",
+      "kotak": [
+        {
+          "label": "Kolom pencarian tautan",
+          "x": 402,
+          "y": 296,
+          "w": 994,
+          "h": 42
+        },
+        {
+          "label": "Tombol Cari Tautan",
+          "x": 1404,
+          "y": 296,
+          "w": 114,
+          "h": 42
+        },
+        {
+          "label": "Menu Laporkan Penyalahgunaan",
+          "x": 1263,
+          "y": 17,
+          "w": 200,
+          "h": 33
+        }
+      ]
+    },
+    {
+      "id": "UI-018-admin-reports",
+      "berkas": "UI-018-admin-reports.png",
+      "rute": "/buka/admin/reports",
+      "viewport": {
+        "lebar": 1920,
+        "tinggi": 1080,
+        "skala_piksel": 1
+      },
+      "peran": "Pemilik Platform (akun demo), peran Pemilik Platform",
+      "deskripsi": "Laporan masuk dari masyarakat: hitungan per status, filter, dan tabel laporan beserta penyebab (phishing, salah sasaran, tautan rusak), kontak pelapor, dan tombol Triase Laporan.",
+      "kotak": [
+        {
+          "label": "Hitungan laporan per status",
+          "x": 457,
+          "y": 235,
+          "w": 1286,
+          "h": 121
+        },
+        {
+          "label": "Filter pencarian",
+          "x": 457,
+          "y": 380,
+          "w": 1286,
+          "h": 101
+        },
+        {
+          "label": "Tabel laporan",
+          "x": 458,
+          "y": 603,
+          "w": 1284,
+          "h": 373
+        },
+        {
+          "label": "Tombol Triase Laporan",
+          "x": 1607,
+          "y": 682,
+          "w": 118,
+          "h": 41
+        }
+      ]
+    }
+  ]
+}

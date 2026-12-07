@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Panduan Portal Tautan Resmi (v{{VERSI}})</title>
+<meta name="description" content="Video panduan penggunaan Portal Tautan Resmi organisasi Anda (AW Shortlink), lengkap dengan bab, teks, dan transkrip.">
+<!-- Halaman ini DIBANGKITKAN oleh tools/dokumen-formal/video/bangun.mjs dari pemutar.template.html. Jangan disunting tangan. -->
+<style>
+  :root { --bg:#f1f5f9; --kartu:#ffffff; --teks:#0f172a; --redam:#475569; --garis:#cbd5e1; --merek:#0f766e; --merek-tua:#064e4b; --aksen:#c2410c; --aktif:#e6fffb; --fokus:#c2410c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema="terang"]) { --bg:#0b1220; --kartu:#111c2e; --teks:#f1f5f9; --redam:#a7b4c6; --garis:#2b3a52; --merek:#2dd4bf; --merek-tua:#99f6e4; --aksen:#fdba74; --aktif:#0f2a2c; --fokus:#fbbf24; } }
+  :root[data-tema="gelap"] { --bg:#0b1220; --kartu:#111c2e; --teks:#f1f5f9; --redam:#a7b4c6; --garis:#2b3a52; --merek:#2dd4bf; --merek-tua:#99f6e4; --aksen:#fdba74; --aktif:#0f2a2c; --fokus:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--teks); font:18px/1.6 "Noto Sans","Segoe UI",system-ui,sans-serif; }
+  a { color:var(--merek-tua); }
+  :focus-visible { outline:4px solid var(--fokus); outline-offset:2px; }
+  .lewati { position:absolute; left:-999px; top:8px; background:var(--kartu); padding:8px 14px; border-radius:8px; z-index:10; }
+  .lewati:focus { left:8px; }
+  header { background:#042f2e; color:#fff; padding:16px 24px; display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; justify-content:space-between; }
+  header h1 { margin:0; font-size:1.35rem; line-height:1.3; }
+  header p { margin:2px 0 0; color:#99f6e4; font-size:.95rem; }
+  header a { color:#fff; }
+  main { max-width:1360px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr); gap:24px; align-items:start; }
+  @media (max-width: 960px) { main { grid-template-columns:1fr; } }
+  .kartu { background:var(--kartu); border:1px solid var(--garis); border-radius:14px; overflow:hidden; }
+  .layar { position:relative; aspect-ratio:16/9; background:#000; }
+  video { width:100%; height:100%; display:block; background:#000; }
+  .pesan { display:none; padding:16px 20px; background:#fff7ed; color:#7c2d12; border-top:4px solid #ea580c; }
+  .pesan.tampil { display:block; }
+  .info { padding:16px 20px; }
+  .info h2, aside h2, .transkrip h2 { margin:0 0 8px; font-size:1.2rem; }
+  .info p { margin:6px 0; color:var(--redam); }
+  .aksi { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .tombol { display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; border:2px solid var(--merek); border-radius:10px; background:transparent; color:var(--merek-tua); font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  .tombol:hover { background:var(--aktif); }
+  aside .kartu { padding:16px 12px 12px; }
+  aside h2 { padding:0 8px; }
+  ol.bab { list-style:none; margin:0; padding:0; }
+  ol.bab a { display:grid; grid-template-columns:2.2em 1fr auto; gap:8px; align-items:baseline; padding:10px 8px; border-radius:10px; text-decoration:none; color:var(--teks); min-height:44px; }
+  ol.bab a:hover { background:var(--aktif); }
+  ol.bab a[aria-current="true"] { background:var(--aktif); outline:2px solid var(--merek); font-weight:700; }
+  ol.bab .no { color:var(--aksen); font-weight:700; text-align:center; }
+  ol.bab .wk { color:var(--redam); font-variant-numeric:tabular-nums; }
+  .transkrip { grid-column:1 / -1; padding:20px; }
+  .transkrip section { margin:16px 0; }
+  .transkrip h3 { margin:0 0 4px; font-size:1.05rem; color:var(--merek-tua); }
+  .transkrip h3 small { color:var(--redam); font-weight:400; }
+  .transkrip p { margin:0; max-width:80ch; }
+  .catatan { color:var(--redam); font-size:.95rem; }
+  footer { max-width:1360px; margin:0 auto 32px; padding:0 16px; color:var(--redam); font-size:.95rem; }
+</style>
+</head>
+<body>
+<a class="lewati" href="#transkrip">Lewati ke transkrip</a>
+<header>
+  <div>
+    <h1>Video Panduan Portal Tautan Resmi</h1>
+    <p>AW Shortlink · aplikasi versi {{VERSI}} · durasi {{DURASI}}</p>
+  </div>
+  <nav aria-label="Dokumen terkait">
+    <a href="panduan-sistem-lengkap.pdf">Buku panduan (PDF)</a> ·
+    <a href="sop-pengelolaan-tautan.pdf">SOP (PDF)</a> ·
+    <a href="../">Beranda portal</a>
+  </nav>
+</header>
+<main id="utama">
+  <section aria-labelledby="judul-video">
+    <div class="kartu">
+      <div class="layar">
+        <video id="video" controls preload="metadata" playsinline aria-labelledby="judul-video">
+          <source src="{{BERKAS_MP4}}" type="video/mp4">
+          Peramban Anda tidak dapat memutar video ini. Gunakan tautan unduh di bawah, atau baca transkrip.
+        </video>
+      </div>
+      <div class="pesan" id="pesan" role="status">Berkas video belum dapat dimuat dari server ini. Anda tetap dapat membaca transkrip lengkap di bawah halaman ini.</div>
+      <div class="info">
+        <h2 id="judul-video">Panduan penggunaan, bab demi bab</h2>
+        <p>Takarir (teks) bahasa Indonesia tersedia lewat tombol <strong>CC</strong> pada pemutar dan menyala secara bawaan. Suara narasi bersifat <strong>sintetis</strong> (Microsoft Edge TTS). Tangkapan layar memakai data contoh.</p>
+        <p class="catatan">Papan ketik: tekan Tab sampai ke pemutar, lalu spasi untuk putar atau jeda, panah kiri atau kanan untuk mundur atau maju lima detik. Gunakan daftar bab di samping untuk melompat.</p>
+        <div class="aksi">
+          <button class="tombol" type="button" id="sebelumnya">&#9664; Bab sebelumnya</button>
+          <button class="tombol" type="button" id="berikutnya">Bab berikutnya &#9654;</button>
+          <a class="tombol" href="{{BERKAS_MP4}}" download>Unduh video (MP4)</a>
+          <a class="tombol" href="{{BERKAS_VTT}}" download>Unduh teks (VTT)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <aside aria-labelledby="judul-bab">
+    <div class="kartu">
+      <h2 id="judul-bab">Bab</h2>
+      <nav aria-label="Daftar bab video">
+        <ol class="bab" id="bab">
+          {{DAFTAR_BAB}}
+        </ol>
+      </nav>
+    </div>
+  </aside>
+  <section class="kartu transkrip" id="transkrip" aria-labelledby="judul-transkrip" tabindex="-1">
+    <h2 id="judul-transkrip">Transkrip lengkap</h2>
+    <p class="catatan">Isi narasi yang sama dengan teks terjemahan, dikelompokkan per bab.</p>
+      {{TRANSKRIP}}
+  </section>
+</main>
+<footer>
+  <p>Video dibuat ulang tiap rilis aplikasi yang mengubah layar atau alur. Pengembangan: ahliweb.com. Logo yang tampil milik organisasi pemilik deployment (contoh: AhliWeb).</p>
+</footer>
+<script type="application/json" id="data-video">{{DATA_JSON}}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data-video").textContent);
+  var v = document.getElementById("video"), pesan = document.getElementById("pesan");
+  var links = Array.prototype.slice.call(document.querySelectorAll("#bab a"));
+  // teks terjemahan dipasang dari data tertanam (tidak bergantung pada rute berkas .vtt di server)
+  try {
+    var tr = v.addTextTrack("captions", "Bahasa Indonesia", "id");
+    D.cue.forEach(function (c) { tr.addCue(new VTTCue(c.mulai, c.akhir, c.teks)); });
+    // "hidden": teks tetap tersedia (menu CC peramban) tetapi tidak digambar bawaan; kalimat yang sama sudah
+    // dibakar ke video sebagai caption karaoke, sehingga "showing" menampilkannya dua kali.
+    tr.mode = "hidden";
+  } catch (e) { /* peramban tanpa VTTCue: transkrip tetap tersedia */ }
+  v.addEventListener("error", function () { pesan.classList.add("tampil"); }, true);
+  function babAktif(t) { var i = 0; D.bab.forEach(function (b, k) { if (t >= b.mulai - 0.05) i = k; }); return i; }
+  function tandai() {
+    var i = babAktif(v.currentTime || 0);
+    links.forEach(function (a, k) { if (k === i) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  function lompat(i) {
+    i = Math.max(0, Math.min(D.bab.length - 1, i));
+    v.currentTime = D.bab[i].mulai; v.play(); tandai();
+  }
+  links.forEach(function (a, k) {
+    a.addEventListener("click", function (e) { e.preventDefault(); lompat(k); v.focus(); });
+  });
+  document.getElementById("sebelumnya").addEventListener("click", function () {
+    var i = babAktif(v.currentTime || 0); if ((v.currentTime || 0) - D.bab[i].mulai > 3) lompat(i); else lompat(i - 1);
+  });
+  document.getElementById("berikutnya").addEventListener("click", function () { lompat(babAktif(v.currentTime || 0) + 1); });
+  v.addEventListener("timeupdate", tandai);
+  v.addEventListener("loadedmetadata", tandai);
+  tandai();
+})();
+</script>
+</body>
+</html>

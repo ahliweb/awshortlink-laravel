@@ -1,0 +1,20 @@
+{
+  "name": "dokumen-formal-tangkap-layar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Alat dokumen formal AW Shortlink: tangkap layar berulang dan video panduan (awvd). Data sintetis saja.",
+  "type": "module",
+  "scripts": {
+    "tangkap": "bun tangkap-layar.mjs",
+    "video": "bun video/bangun.mjs",
+    "video:cek": "bun video/bangun.mjs --cek",
+    "lint-komposisi": "bun node_modules/awvd/scripts/lint-komposisi.mjs video",
+    "cek": "bun node_modules/awvd/scripts/cek.mjs video/index.html --props-file .cache/video/props.json",
+    "lembar": "bun node_modules/awvd/scripts/lembar.mjs video/index.html --props-file .cache/video/props.json",
+    "periksa": "bun node_modules/awvd/scripts/periksa.mjs"
+  },
+  "dependencies": {
+    "awvd": "github:ahliweb/awvd#81738ae47ec028bb57a0234e476904c0968b3e49",
+    "playwright-core": "1.64.1"
+  }
+}

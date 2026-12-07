@@ -1,0 +1,89 @@
+{
+  "versi_profil": "1.0.0",
+  "jenis": "swasta",
+  "organisasi": {
+    "nama_induk": "Organisasi pemilik deployment (contoh: AhliWeb)",
+    "nama": "AhliWeb",
+    "unit_kerja": "Divisi Teknologi",
+    "kode_instansi": "AHLIWEB",
+    "kode_unit": "TEK",
+    "alamat": "[Alamat resmi organisasi]",
+    "kontak": "[Telepon / surel resmi]",
+    "situs": "https://ahliweb.com",
+    "logo": "public/assets/images/brand-logo.png"
+  },
+  "pejabat": [
+    {
+      "peran": "penetap",
+      "jabatan": "[Jabatan pimpinan penetap]",
+      "nama": "[Nama pimpinan penetap]",
+      "identitas": "[Nomor identitas pegawai]",
+      "pangkat": "[Golongan atau pangkat]",
+      "tampilkan_nama": true
+    },
+    {
+      "peran": "pemeriksa",
+      "jabatan": "[Jabatan pemeriksa]",
+      "nama": "[Nama pemeriksa]",
+      "identitas": "[Nomor identitas pegawai]",
+      "pangkat": "[Golongan atau pangkat]",
+      "tampilkan_nama": true
+    }
+  ],
+  "dokumen": {
+    "pola_nomor": "SOP/{kode_instansi}/{kode_unit}/{urut:3}/{bulan_romawi}/{tahun}",
+    "urut": "[...]",
+    "versi": "1.1.0",
+    "status": "draft",
+    "kerangka_sop": "internal",
+    "tanggal_pembuatan": "2026-12-07",
+    "tanggal_revisi": "2027-12-07",
+    "tanggal_efektif": "[...]",
+    "siklus_tinjau_bulan": 12,
+    "tempat_penetapan": "[Kota penetapan]"
+  },
+  "dasar_hukum": [
+    {
+      "uraian": "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (LNRI Tahun 2022 No. 196, TLNRI No. 6820).",
+      "sumber_url": "https://peraturan.bpk.go.id/Details/229798",
+      "diverifikasi_pada": null
+    },
+    {
+      "uraian": "Undang-Undang Nomor 1 Tahun 2024 tentang Perubahan Kedua atas UU No. 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik (LNRI Tahun 2024 No. 1, TLNRI No. 6905).",
+      "sumber_url": "https://peraturan.bpk.go.id/Details/274494",
+      "diverifikasi_pada": null
+    },
+    {
+      "uraian": "Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik (LNRI Tahun 2019 No. 185, TLNRI No. 6400).",
+      "sumber_url": "https://peraturan.bpk.go.id/Details/122030",
+      "diverifikasi_pada": null
+    },
+    {
+      "uraian": "[Peraturan atau kebijakan internal organisasi yang berlaku (isi oleh pemilik deployment)].",
+      "sumber_url": "",
+      "diverifikasi_pada": null
+    }
+  ],
+  "produk": {
+    "nama": "AW Shortlink (Layanan Penyingkat Tautan Resmi)",
+    "versi": "1.5.8",
+    "url_produksi": "https://s.ahliweb.com/buka/"
+  },
+  "pengembang": {
+    "atribusi": "ahliweb.com",
+    "url": "https://ahliweb.com"
+  },
+  "video": {
+    "tts": "edge",
+    "suara": "id-ID-GadisNeural",
+    "kecepatan": "+0%",
+    "resolusi": "1920x1080",
+    "fps": 30,
+    "subtitle": "terpisah"
+  },
+  "larangan_sisa": [
+    "Kabupaten Contoh",
+    "Dinas Contoh",
+    "lorem ipsum"
+  ]
+}

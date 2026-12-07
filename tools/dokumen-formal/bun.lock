@@ -1,0 +1,22 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "dokumen-formal-tangkap-layar",
+      "dependencies": {
+        "awvd": "github:ahliweb/awvd#81738ae47ec028bb57a0234e476904c0968b3e49",
+        "playwright-core": "1.64.1",
+      },
+    },
+  },
+  "packages": {
+    "awvd": ["awvd@github:ahliweb/awvd#81738ae", { "dependencies": { "lottie-web": "5.13.0", "playwright-core": "1.65.0" } }, "ahliweb-awvd-81738ae", "sha512-SmTTF+oYrTWVCxT8Mm6Bk2ULsYNOfFRbdWaJv3i5wG/Y8ArYoehQeA3nLJCFHJlV6Xn2oFEJEdovrxfHtlykmQ=="],
+
+    "lottie-web": ["lottie-web@5.13.0", "", {}, "sha512-+gfBXl6sxXMPe8tKQm7qzLnUy5DUPJPKIyRHwtpCpyUEYjHYRJC/5gjUvdkuO2c3JllrPtHXH5UJJK8LRYl5yQ=="],
+
+    "playwright-core": ["playwright-core@1.64.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ=="],
+
+    "awvd/playwright-core": ["playwright-core@1.65.0", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA=="],
+  }
+}

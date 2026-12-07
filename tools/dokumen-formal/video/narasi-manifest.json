@@ -1,0 +1,1637 @@
+{
+  "versi": 1,
+  "catatan": "Narasi dibekukan: WAV (48 kHz mono) tinggal di .cache/video/narasi (git-ignored); berkas ini mencatat hash agar render ulang dapat diperiksa. Teks, suara, dan kecepatan yang sama dipakai dari cache tanpa memanggil layanan. Jika cache hilang, sintesis ulang dapat menghasilkan audio yang sedikit berbeda (sha256 WAV tidak dijamin sama); bangun.mjs memperingatkannya.",
+  "layanan": "Microsoft Edge TTS (paket python edge-tts)",
+  "suara": "id-ID-GadisNeural",
+  "kecepatan": "-8%",
+  "nada": "+0Hz",
+  "label": "Suara narasi: sintetis (Microsoft Edge TTS)",
+  "entri": {
+    "b00-a1-1": {
+      "kunci": "250a4f9986012064a550",
+      "teksSha256": "e147d7aa5ea544e2893b3c2744cbf2b1867a99cbd3136ffc0b1bd3707aa5d38c",
+      "wavSha256": "601eb9bf386d1d03892a66b3024dc3747f495eae2653e68ee4ba0b1daf0b34dd",
+      "durasiDetik": 5.064
+    },
+    "b00-a1-2": {
+      "kunci": "042634fbee8d11d47c6f",
+      "teksSha256": "6a2098be67135463794dc006b6ba270b3d910afc07a32cd66516f84fc9d8a7ba",
+      "wavSha256": "63e24fd78ff53c5930d2695d437170326716eb76f809f3c042e4b54e5b769746",
+      "durasiDetik": 4.128
+    },
+    "b00-a1-3": {
+      "kunci": "0b45949709cb59f208a9",
+      "teksSha256": "05355205d405907df2a0b1670011c0e4a84860b93b9f8fbcb66bb52b3ef5eb7e",
+      "wavSha256": "80bb37d682c9b4985b068d4a7aebe8f9ad0792f34f58d85147889f91649e6006",
+      "durasiDetik": 6.408
+    },
+    "b00-a1-4": {
+      "kunci": "67f52c1118ec90c17192",
+      "teksSha256": "2180d72260c1334f6b5f44227079fefac6fd28021193a68cc5c1a8fc495b1d2b",
+      "wavSha256": "b57681ed03c53b0a6e3aced6efa1d88951aa840f6dfff43e3437c0f25436f862",
+      "durasiDetik": 8.088
+    },
+    "b00-a2-1": {
+      "kunci": "bc97b87abf38a38383a1",
+      "teksSha256": "bcedf0537c5865cc4210f58b253be14b91c2972ca2cdec63ca458d19fc0f0b1e",
+      "wavSha256": "555709fa76e883874205c8c2d8484b858079d664c61edfd6b768b5fcba80440a",
+      "durasiDetik": 4.152
+    },
+    "b00-a2-2": {
+      "kunci": "a020134d1b211b75d82f",
+      "teksSha256": "ec172beb21fd558dda9c05a5a4e73deb54e810b573a98818ae022c134693d77d",
+      "wavSha256": "9a73740e98aae7afe58152609694a4c660dd5ed915b120760a4fe4235327f261",
+      "durasiDetik": 7.2
+    },
+    "b00-a2-3": {
+      "kunci": "65404fb3616843e6e9dc",
+      "teksSha256": "585021898460442116264a3636a53529b8f90f6bcadca5b20c1984cce412fa05",
+      "wavSha256": "40d5b0298355e73c4a7f7da77e09077f259d5d701492aac8111c5e0d04676778",
+      "durasiDetik": 9.816
+    },
+    "b00-a2-4": {
+      "kunci": "e3b558c52a9526808ad0",
+      "teksSha256": "14b5173ed16f704a09e0c41282ce1936ad98d36cfbb55546053120d8ed4404db",
+      "wavSha256": "29679e079ff970cc51570867802401809fddeb44f8b260b9f199d160ae81f186",
+      "durasiDetik": 6.48
+    },
+    "b00-a2-5": {
+      "kunci": "61eb33e69b8464bacf7d",
+      "teksSha256": "ce6d245f6b1ca4e7456283578869a73765825d69583747f8e34ad89f6d64eae1",
+      "wavSha256": "90ba53dd1d4e8e4aa139e5235c7baaef86461af52e875effdf98a745b2607f37",
+      "durasiDetik": 5.784
+    },
+    "ga-1": {
+      "kunci": "5a866190526e50eb22a1",
+      "teksSha256": "a0fbc7c00317e583a264bba48e56fe2346f782b190bc02fb8652a72380889ed1",
+      "wavSha256": "0b20d1f651b6b614f3d6c076cd284fd18b40db8d8ee302c07d4c04da8e9c1a0c",
+      "durasiDetik": 5.4
+    },
+    "ga-2": {
+      "kunci": "674df70e594d57b2b0ee",
+      "teksSha256": "51f95d40cb747f44f26bdcb6320a346fd490bab03a5175e5bef856296efd2d04",
+      "wavSha256": "4b065f41b5788fa61bc466d4dbd6818045c305b0d5160b84f3e8ef0aa490163e",
+      "durasiDetik": 5.04
+    },
+    "b01-k-1": {
+      "kunci": "56a624707a1d4231f8bd",
+      "teksSha256": "b1cd49d0831f3e047c41aad29f00beff6ecb3e8507374ddf9624e7efcc1e31f1",
+      "wavSha256": "615bbb2130ebf43994361f91c808311dfa890db4b763a45d3fc613a6173942cc",
+      "durasiDetik": 5.448
+    },
+    "b01-a1-1": {
+      "kunci": "42b2e9de3b96997795ad",
+      "teksSha256": "88ef61ff415804ca361068892e19a4d63ed4b04d5fffc3df79a3b54088017e77",
+      "wavSha256": "13496e75261247828483809465ac73f239ddc57243320dca7888ca3b71b03d72",
+      "durasiDetik": 4.608
+    },
+    "b01-a1-2": {
+      "kunci": "c1bdb20142766bf0cdf6",
+      "teksSha256": "e4b7bf061984a0745e6c031087482a3a06866fa084c728d1b23699851e32bf98",
+      "wavSha256": "c386cedcf922e6fbab52fb41a421598b3c735ae563e33bb813edf5156ef69feb",
+      "durasiDetik": 5.784
+    },
+    "b01-a1-3": {
+      "kunci": "952864fb1d618503dc67",
+      "teksSha256": "f15b157799e059875f6210127db3ae37083ff66d6aecb38d69342a3c1d502126",
+      "wavSha256": "9048d4d8103ba3873fd114340234afe9d4f20f268a9eea728b6935173f4cad56",
+      "durasiDetik": 5.16
+    },
+    "b01-a1-4": {
+      "kunci": "e445c13adffdc65d6e92",
+      "teksSha256": "de60fdc4ec653a7d1d4e6c50181dd97c7811bd437cd52c927e3bbbffc783ed3f",
+      "wavSha256": "153371ec5e2815ee7a44b41218b81d4afd7f70e6137a931cba65be255b95af71",
+      "durasiDetik": 4.68
+    },
+    "b01-a2-1": {
+      "kunci": "01ca6fd21da31246362e",
+      "teksSha256": "f240078987c5690ad41483fe3bb343a18b1db3d1be2015981f5394722962b291",
+      "wavSha256": "8e6e2d86b94d5d78bac923f4402d615f999d0edc5aff05b9e4c2108cf086d14c",
+      "durasiDetik": 3.504
+    },
+    "b01-a2-2": {
+      "kunci": "61484a077b42af9f3e52",
+      "teksSha256": "c336868f1acb07ac3983737bba84bd56fea3f8a89093b85eb350391a378980a6",
+      "wavSha256": "9f93d9493099ead76309725cd3265d42f2a5b3890248c6733059547bdbdb7abc",
+      "durasiDetik": 5.472
+    },
+    "b01-a2-3": {
+      "kunci": "313aa86a10f08335424b",
+      "teksSha256": "a49649587a2418eab50f73314fee0815c7f34716cf365097f296fb617a9ebfd2",
+      "wavSha256": "2ae407670abc9a7d3d199d894796057d675aa7518a9fc8b1a5098ab91df326d6",
+      "durasiDetik": 7.392
+    },
+    "b01-a2-4": {
+      "kunci": "e622cd684c368dd97b30",
+      "teksSha256": "15d0821a1555b23d8a6364308a395095e2340f949461db9d508731f02593d3a5",
+      "wavSha256": "0a9c5ecd2be779b033edaad77546fd51596737e39deab29dfd75cd1b0a18c68b",
+      "durasiDetik": 6.696
+    },
+    "b01-a2-5": {
+      "kunci": "8bc5b671aaf07fcd1935",
+      "teksSha256": "c22a153aa03bba805e76f336a017ef65035ac6edfbb7080b7126a20145bf1b4a",
+      "wavSha256": "3401ae8667b0a783ba4ec980ba099cf85f02efa6bb6e4882423e8230c0333433",
+      "durasiDetik": 5.88
+    },
+    "b02-k-1": {
+      "kunci": "22214f90c22823d91051",
+      "teksSha256": "6acf18a9c7f0979a63b0df4c12ab4689bcec1da11b1eedbca84d7351a7e8719b",
+      "wavSha256": "ef91b951c70b5767b8fff0f25fa63343474c333c77aee13fa97ca1fabbafaa6e",
+      "durasiDetik": 4.992
+    },
+    "b02-a1-1": {
+      "kunci": "4a84e34a4537e9fff47f",
+      "teksSha256": "b311da63f98df0f00b1702af7c4c5dc804e62224f73fe1267015c08e37c1ec58",
+      "wavSha256": "75ac1a643b5d96b295672e13e23ee69ff6ea6dcee3c887e1b9e95700215d99f9",
+      "durasiDetik": 3.72
+    },
+    "b02-a1-2": {
+      "kunci": "c61d6050745ce0b50786",
+      "teksSha256": "ca6c694d4681e1598120889d25bc0aaeec1f1cf26a20fef6405a80e1bb581784",
+      "wavSha256": "901372270a0611762c15ee9284b2429099320d9c23c85fd43d65c1d325620780",
+      "durasiDetik": 7.824
+    },
+    "b02-a1-3": {
+      "kunci": "263e2b57c8d425e4c75a",
+      "teksSha256": "ec5aa1102d5c970d67aaa559630c0a20db1562d04bd39e7676a2fd32e6a2be82",
+      "wavSha256": "d89a5ede68aa4a100412468bded859cd02d9e079df8ac99f21bf2be19df11709",
+      "durasiDetik": 9.144
+    },
+    "b02-a1-4": {
+      "kunci": "1f7f2f3476955163bb28",
+      "teksSha256": "8529afa61d0525c72b73a9fedb837442d8c58584af7d9ce54e1dc8b66e8d8d8c",
+      "wavSha256": "a21ce5755f1a9c45febdcd8216bbae60f521d82630484a28cc8886e49f5eecb0",
+      "durasiDetik": 6.912
+    },
+    "b02-a1-5": {
+      "kunci": "0c5e20a5ec2501909457",
+      "teksSha256": "c1a3befb2e4586bab73984579b3455e80716aeab06fccbd46d28a3fe47e490cf",
+      "wavSha256": "5d5ec475c1f85116bd8f2445d9ea13f7d74b7e90d8f9c6660819b5a38985ca34",
+      "durasiDetik": 6.48
+    },
+    "b02-a1-6": {
+      "kunci": "c5d8661f03d0d5c40b9b",
+      "teksSha256": "fde17987ab57ad683ddd2331f58a83246d5997a86d87da6a805cd8365359f4fd",
+      "wavSha256": "fbc6d5f768af4e6558818bdc7746cefb99caddcdbf2dc0d1b11f601c69e7386d",
+      "durasiDetik": 6.384
+    },
+    "b02-a2-1": {
+      "kunci": "292d0c3e2a970bf318ff",
+      "teksSha256": "77c12f8c3b1d58a5e0318a1c2c152252af9b11adff976ed334270ceb17ccc869",
+      "wavSha256": "7e207a17ceacb7fe5228905bf7dc4aa668b00962d67bd427967aa940e13fb428",
+      "durasiDetik": 6.648
+    },
+    "b02-a2-2": {
+      "kunci": "13d62fd0fce0fedeaea9",
+      "teksSha256": "3c0b3c4e1de78ae383660f2ee6060adf334dc6b7ee019d66a1a4e7b08e4ff920",
+      "wavSha256": "9c2ea89b597725720cbb240b80533e1aafca378ca65ffd1b2c747b69c866013b",
+      "durasiDetik": 7.32
+    },
+    "b03-k-1": {
+      "kunci": "39f9f12578c68fce1f32",
+      "teksSha256": "af8b13420fcccd790f8eb6437b88a099f205d4916ceee3ed11f4b767d5a0f6e4",
+      "wavSha256": "0dc6faf75aa3eb48133fc0fbf018d1aac893da48f87b33eebdcf095b37722996",
+      "durasiDetik": 4.848
+    },
+    "b03-a1-1": {
+      "kunci": "949b218ff3bd5364f422",
+      "teksSha256": "238f6a2ecafcd8bfd8d98112273c97835e2c00300c0ed6d8e12686b82459a727",
+      "wavSha256": "7c1f08f535c4f617c5ee5e493279a12c0d7681332ae36afe1c43352ab5b09073",
+      "durasiDetik": 4.776
+    },
+    "b03-a1-2": {
+      "kunci": "9c951fe371215046b6f0",
+      "teksSha256": "4af50c2a833ac0bf5dd174b5d3f767858315198c219d1111a0744fe1a20daf48",
+      "wavSha256": "586917d1cb0252180bd62dd42628079e8fc69799222eacedf65f73f8a15e2809",
+      "durasiDetik": 4.224
+    },
+    "b03-a2-1": {
+      "kunci": "1c0ea1ac42c51bab729f",
+      "teksSha256": "a7814209ea083e0ff1b4a6f3174f2a84adb1e8d0a48f20d7726837c58cde162e",
+      "wavSha256": "cc1ce10031847dff0bf7b4c2f35c0edd32dd0f399c251d1aa951d818cff15423",
+      "durasiDetik": 9.168
+    },
+    "b03-a2-2": {
+      "kunci": "1527e17b213b5c226354",
+      "teksSha256": "dd078a2e8ccef7073b31984eb24ec1e8a57411bbe3d608f92d4395fc97ecef1c",
+      "wavSha256": "c02d5ec4ec254d7456e7fa531656e622eca2d4e4c3fb3ea6a9c13c8ead9067f5",
+      "durasiDetik": 7.248
+    },
+    "b03-a2-3": {
+      "kunci": "db763b2d07e8b5b675d8",
+      "teksSha256": "33b607df98982a12ff15fa6741f91ca3e07724d75248b3ffb15d435513dfffda",
+      "wavSha256": "1fd3d3b4c8842e6b0d1dd79069308c1db5fd787e37b05583bbc8194f940ecca4",
+      "durasiDetik": 10.056
+    },
+    "b03-a2-4": {
+      "kunci": "45aec63876d43c64af03",
+      "teksSha256": "854977d5202883537bc7bfb8759be16b1e880b27d3c582136745c89bc7c3a540",
+      "wavSha256": "d5deed74b43ce65b09ee19c49612d57f42c5cf575deb7e52e39d334929bcc0fd",
+      "durasiDetik": 4.08
+    },
+    "b03-a2-5": {
+      "kunci": "0f98c5183a5363b2b193",
+      "teksSha256": "403046a46042eaaa21d37df577e6d79c93ca1d2f8857284bc76a20503ec7a38b",
+      "wavSha256": "806b05c0d0753b75af4dcbd02a99377bdeb348ab4b8c94d58469427b34f410f3",
+      "durasiDetik": 4.608
+    },
+    "b03-a3-1": {
+      "kunci": "01d0695a04efc6728943",
+      "teksSha256": "538fa90b52cc502c9fbd941b2182ddbaf067f65e554abc6717cd1c29898a9c1a",
+      "wavSha256": "a05f656040eb5f1bd55f066d91d23a188300cd55dcfd12dca142560352f9591d",
+      "durasiDetik": 8.712
+    },
+    "b03-a3-2": {
+      "kunci": "be45f4d04ba6c44dd121",
+      "teksSha256": "7d784f4aad639eceb42935d790ca66f646de1e50ce4fa877363448b86391ea43",
+      "wavSha256": "bfd9aec671fee5d0ea66753ffe5cbc426dfe5cb5a7346903028477442d7fbfe4",
+      "durasiDetik": 7.488
+    },
+    "b03-a3-3": {
+      "kunci": "44a8a703d1f675548b3a",
+      "teksSha256": "7eaab102d25897100e0e67adca721e144c682cb5c6d7725c56b3e9bcd09ee428",
+      "wavSha256": "f37ff558241c190a6b19973b17411e92c8ca6df656cb565cbf94450f7ce25eab",
+      "durasiDetik": 8.352
+    },
+    "b04-k-1": {
+      "kunci": "d00958b685f609c6eaeb",
+      "teksSha256": "8c222cc5d7a78fce7ed679e78fe224f0eb2edce20de38ecbc3122d38ddf06498",
+      "wavSha256": "67b824a0e90701feb53b4b6522e7d642e78722b5f20e13d99037983cc842274a",
+      "durasiDetik": 4.512
+    },
+    "b04-a1-1": {
+      "kunci": "ae2f4968f81f49da4e13",
+      "teksSha256": "2b2efa1593d811a17b85d71235b196d57ed4d425dce11b9dbba7a358f15e6b0f",
+      "wavSha256": "b1a653696d151db83129283c9347e8f0209675290925c1907be3f6e1cba5edab",
+      "durasiDetik": 6.552
+    },
+    "b04-a1-2": {
+      "kunci": "1081d830dd4bd0615508",
+      "teksSha256": "7c7a2864d4ed34492d388053e2dc9469713b155a4a01c92dccfaeb3309c45047",
+      "wavSha256": "24abac6418742649eaf955dddb172d9aea971b6c5418ed04bb5f83c3198e6d4d",
+      "durasiDetik": 7.44
+    },
+    "b04-a1-3": {
+      "kunci": "a1fdbce37a374dacaf48",
+      "teksSha256": "33c721d9375f40ff2421765fabd34607e4cb310690c04fbd28a095bbf28b29e8",
+      "wavSha256": "f8a9f4565d35a950609c008237c7bfa75ae6494f949c8e5a12d28190bb31f1fa",
+      "durasiDetik": 6.24
+    },
+    "b04-a1-4": {
+      "kunci": "d640cea556e2a19b39a2",
+      "teksSha256": "09e80f91746626a89fd3f71a40905c112646a049f9cd55e4f944cb211e3b65a9",
+      "wavSha256": "196a0ca7257cf6eb842cc7c974afc9bb63dd2b1173b6cb8a4e195b372661e769",
+      "durasiDetik": 6.408
+    },
+    "b04-a2-1": {
+      "kunci": "4e4d33bdbdad8b951bad",
+      "teksSha256": "5bc46f2d65c868b3a6299ab20b05c2fd1af8d6985c3d82c45734db453c6ea22b",
+      "wavSha256": "c102da60a4af5cdfcaa0f422cd2cd92708de3fa69b9234677c22efcbb1875eb1",
+      "durasiDetik": 6.528
+    },
+    "b04-a2-2": {
+      "kunci": "7c2eb3975b8927c07b08",
+      "teksSha256": "e1616e7bc73e71e15a72d76f2c0b08c60b7cf9603df2d4266165d9a2221b3b45",
+      "wavSha256": "7011a4849b64713791bb1f1d819fc6d2fc9c86ee9c167b411adfc02e0d132117",
+      "durasiDetik": 4.608
+    },
+    "b04-a2-3": {
+      "kunci": "2f104e88b25d60bd930c",
+      "teksSha256": "0fdf889a133abb9ef34d52a6def617ef106a18592270815000eeb4fdbdccc0cf",
+      "wavSha256": "90ec36c7c33a99a72c805041ac384b462eb39b4cba61acd214750667291d74a0",
+      "durasiDetik": 7.464
+    },
+    "b05-k-1": {
+      "kunci": "56c40057f554b8a7b3e7",
+      "teksSha256": "467e1b9285ad84234a77763af0c8e9f67b6a5bebe83e0a72555456e8e2bfda4c",
+      "wavSha256": "b9309c68d84306a51a2f5b348721737b9515a6ce05a3dead33bb36dc63b3c029",
+      "durasiDetik": 6.408
+    },
+    "b05-a1-1": {
+      "kunci": "33bfc5e4affe077671f5",
+      "teksSha256": "447d2dd211e7f86556a9271281739e0e93e6ed04e58980d43efd2ca066f0fc6e",
+      "wavSha256": "6b1760278b82520351dba2e75980284d53d722ab9f60e9d9e1e1070d6c49abe1",
+      "durasiDetik": 6.12
+    },
+    "b05-a1-2": {
+      "kunci": "8f3bab44f03cf03e33cb",
+      "teksSha256": "ae752960d2c9efb8e7fd69269e111b7cd9ad0322f77bc14e71f8d930edf63979",
+      "wavSha256": "ac0bb9d3465b8baca9ed98daf4a5fa8fc0824cc945c315fc684faf22d1b869bf",
+      "durasiDetik": 4.296
+    },
+    "b05-a1-3": {
+      "kunci": "4e3f3ae7d5883db357b6",
+      "teksSha256": "8e4dc46ec9cd106afe3438e15978c696186e895fa9158ac3d3e9faa7bfa511e6",
+      "wavSha256": "3fdc2c8d7801f6355332ee4cdc5ab8da43a89dc5da8dedb3b004b69b66c8d562",
+      "durasiDetik": 4.152
+    },
+    "b05-a2-1": {
+      "kunci": "70e990036f95bce51f03",
+      "teksSha256": "dfc802da5b665dc9b2d5800b99c737fb68f7ffdeeec4129ef188b68de063e0a7",
+      "wavSha256": "bc462dfb13f0d59562a311bad598c49e599153c0739ee669f24ca8fad38c0791",
+      "durasiDetik": 8.448
+    },
+    "b05-a2-2": {
+      "kunci": "b415585975be13bcdf25",
+      "teksSha256": "1a0da629653cc8269df6aa07bd60c168ba29b22a7bbd0a0fb61eb8301fbe63b1",
+      "wavSha256": "459bc08b56c4ebbd4485eed761e8cfbb6aca53dc9a92594eaae33bd78716eaa4",
+      "durasiDetik": 5.256
+    },
+    "b05-a2-3": {
+      "kunci": "ace2c7b159472793c994",
+      "teksSha256": "9e2d592da1cfab894ac6ac6c8946ef9f313b727fa0571bcb9766f8f2fea6be3c",
+      "wavSha256": "1ef25f30875ef1e18c03524dc7c850097689cf691524f34bc4d9187c3ccb3370",
+      "durasiDetik": 7.368
+    },
+    "b05-a2-4": {
+      "kunci": "4fb9dcbee4d3ab119249",
+      "teksSha256": "c3278b4c16eca23f19c30cfbae6ddc80cae6b01dd6054e225d743039138ce23c",
+      "wavSha256": "1949b1de75c29c95514dbbaf5ce210c1f3f368af71e23ac437a693f7f16c84bd",
+      "durasiDetik": 5.232
+    },
+    "b05-a2-5": {
+      "kunci": "b4a25e76016f85202d98",
+      "teksSha256": "257c519219b1905a0f76a404ad1b62b18543109976864e9ab09051d9410120ba",
+      "wavSha256": "f261a0554536c977556599821538711df6ac123ab0baf5e5fe22cbccbeb5adc5",
+      "durasiDetik": 7.176
+    },
+    "b05-a2-6": {
+      "kunci": "a6b76df08c3815e50e60",
+      "teksSha256": "64a1071a26c8ca6bcfa615c39733895631f21ec13f65d3192c3c9634581e3954",
+      "wavSha256": "1b96a94bad83a1be51f08fcd142b05c56d15f9041e2f6a63a1eaf751aae659e0",
+      "durasiDetik": 6.984
+    },
+    "b05-a2-7": {
+      "kunci": "a3845c0c659235d7c1c9",
+      "teksSha256": "cc93da29677c62ed01f78ca7e91f62fd63cbc431e8cdd5a951c172e815119108",
+      "wavSha256": "3056aa0e60c34985df74092df0e6080e0c9647ae974bb08081a8ec04ff0e10e8",
+      "durasiDetik": 5.352
+    },
+    "b05-a2-8": {
+      "kunci": "fc7bb2a481d0a567368e",
+      "teksSha256": "46295ca7813ec16d361a69fcde2d69e433d56c2fb5a018d62468128c8c3b6f4a",
+      "wavSha256": "998939d68a3cb64b16479a97a31f9def719724635e3f162347ddaed33d3aaf77",
+      "durasiDetik": 7.2
+    },
+    "b05-a3-1": {
+      "kunci": "c9d5321bdea670a13734",
+      "teksSha256": "d78b8ce149b0caa8f9070ef7b4c20798a7b4f44f7f26931a750ab6145246d071",
+      "wavSha256": "2d7826cb618de2fff8853bc24e49b7e7a881392f64298bfa714b9bba15e9b249",
+      "durasiDetik": 7.464
+    },
+    "b05-a3-2": {
+      "kunci": "3c777bb3d613176bff25",
+      "teksSha256": "b393b8dca30ff3b6263a5066597e9fe23804ac0521bafa7961f630468a89f77c",
+      "wavSha256": "7d0d2ce4a39730332edc5bce4980f8ed21b3ccd61b12d754f91589a4813fb60f",
+      "durasiDetik": 5.88
+    },
+    "b05-a3-3": {
+      "kunci": "641cd213a3b782578967",
+      "teksSha256": "15be8914b0c112a73bb86678af3d6736b370dba51c3ea626f518aab529dbd22c",
+      "wavSha256": "d54072f4c9abedf647f8c8b9cb9ad8b8f4944e6838363f8eccc8c989c8376e69",
+      "durasiDetik": 8.448
+    },
+    "b05-a3-4": {
+      "kunci": "83d6166614ba92d67a74",
+      "teksSha256": "7c3b18a7325c336caadfa1bfefcca0e7a519b1dece406d5b896f71791a1f3031",
+      "wavSha256": "89f73d5f2a8fcf5d63fa86ec266cc800f1c7bdeb4b5c5ad7ce3dddc3989c6375",
+      "durasiDetik": 7.704
+    },
+    "b05-a3-5": {
+      "kunci": "ea7770c6e5285d834430",
+      "teksSha256": "be35a568e634d1410d7eaf9355b1a1dcc6c871ff8373a7422f0e534bff5b5309",
+      "wavSha256": "86a041bdee47c720981cd4ff02efef727c2f8987ddff62480005cdbd8329a6d9",
+      "durasiDetik": 4.704
+    },
+    "b05-a4-1": {
+      "kunci": "bdcfd66a71214aa5a424",
+      "teksSha256": "50acbdf5b9e27903fe4be7a39f7c97c69bd1fdf43c60a5515ed7165d7a8dd6fb",
+      "wavSha256": "003a302958e030121db9872caa52e48ce989dbd42abc4c4aec1ea2911025b896",
+      "durasiDetik": 6.12
+    },
+    "b05-a4-2": {
+      "kunci": "62dfec8cacd1e4a7afa6",
+      "teksSha256": "d22c5f38e494928b6fa5eec6bc878d7fb04127b67c7920713407df44bd44a2df",
+      "wavSha256": "401b1b105159fcf67c2e104db9d9ab1cd2d3579b5fddf2928de2e495c94cc661",
+      "durasiDetik": 5.28
+    },
+    "b05-a4-3": {
+      "kunci": "052be1342188f1a3094c",
+      "teksSha256": "5d6b80180058b4e7465aef070b14894a8849694367697972a4694d86bd3918a7",
+      "wavSha256": "97e2934db8af1c152f7a7130d59a32e6e455f3884a89169e2e92cdc0450eadf7",
+      "durasiDetik": 5.136
+    },
+    "b06-k-1": {
+      "kunci": "7bdf36ba3e3c8de3f821",
+      "teksSha256": "48b9f19d6ddd8323f3bd29e189eb9ad236db784e4fd3348c1398346696f1cb70",
+      "wavSha256": "8bca9d75353389119cd8b646a2de086c47a560e38be547c6b63e1ebcaf58e839",
+      "durasiDetik": 4.968
+    },
+    "b06-a1-1": {
+      "kunci": "68be981b935d8eb010cc",
+      "teksSha256": "a2d2abdcf9207731c44c10f5c43d3b4fbb720a9170bf4631f74bd2146c36ef07",
+      "wavSha256": "fc88d98ae4bb2ef9992ee69ac190b714d834be762ac922975fab92036ecb056d",
+      "durasiDetik": 5.28
+    },
+    "b06-a1-2": {
+      "kunci": "ad056e1f6424c40bd5f7",
+      "teksSha256": "0f619686cff8060371178ee734a9abe8a705c0cdedee9fdcb89926d6b7d9d131",
+      "wavSha256": "23539aaacf5485773f43091a179726e66bd3a1cb48b67197d231455b8a021e66",
+      "durasiDetik": 7.488
+    },
+    "b06-a1-3": {
+      "kunci": "ed5ac01d6a26cb93c0ba",
+      "teksSha256": "e89d452d8ed7ba58ddd380986ea0e5ed1678258485594287001b8eed215b0c02",
+      "wavSha256": "47c73d2d994045676b2b2597cf5126ede9bf73e3f5c653ca043813dd6236ede5",
+      "durasiDetik": 7.368
+    },
+    "b06-a2-1": {
+      "kunci": "9754b4d7784164be5b30",
+      "teksSha256": "7ef8c46ec8c43e34b48392453da8ddb527bb073c020bcc7fa74826c778f47581",
+      "wavSha256": "db3a863b201c688b29bc8650db9775d08982df30872acd0861e42a048a073413",
+      "durasiDetik": 5.184
+    },
+    "b06-a2-2": {
+      "kunci": "7d4351b7aec58d8b46a5",
+      "teksSha256": "97f1b2d15195b542dd292c547b72803ece606c11a392a7d5f933fe63049823d1",
+      "wavSha256": "0971ab052f2690431d4ca8d531c5db9c4ef61a60e9be0cd78683488c63dc8e4d",
+      "durasiDetik": 6.84
+    },
+    "b06-a2-3": {
+      "kunci": "aff1231385a371ad4abb",
+      "teksSha256": "be1b98026f687653bf0bc49ada3c937f192186d6318e26c5bbb4927bf6b737bf",
+      "wavSha256": "456a6512da69b266cf81b2cbee8ae4ba3b1c6bf3e47c31245605b9092e1568ce",
+      "durasiDetik": 5.04
+    },
+    "b06-a3-1": {
+      "kunci": "913bc29f44df24af4a58",
+      "teksSha256": "175bf3f3da68da3f2aa7ffc25886a3047744de282e90f00b3c95bdf7d789ca2b",
+      "wavSha256": "c4d1ed6c1f5213ef5768971cab56fa321c3bfd6971332033e548107006188235",
+      "durasiDetik": 6.816
+    },
+    "b06-a5-1": {
+      "kunci": "fdd3c07a74f735916d90",
+      "teksSha256": "126622eafcc0a28668bb1892ba962d99a7500f6b603b36baa65812258d69764e",
+      "wavSha256": "cbca7650b97a19f2942385b6b783b057ff1dd3695b412608217ed6f982d53612",
+      "durasiDetik": 5.976
+    },
+    "b06-a5-2": {
+      "kunci": "fe68cd92ffc79b23404b",
+      "teksSha256": "df6890d1fc49154a3d7ce1a6808c0ffda9d3fc46355897f1a05614c42c1ffb57",
+      "wavSha256": "fdd5b9e701bed1100ee2428b69a7aeb48c4c600b1de462a918c7184785c2dd8d",
+      "durasiDetik": 7.104
+    },
+    "b07-k-1": {
+      "kunci": "a69da4ca4b0323a14da3",
+      "teksSha256": "aa751e59b17b645189c83a8677d69ef9f4a2838e75d38649ce70114d52ea6039",
+      "wavSha256": "19cbc736421ef8ac9743a17f2e7d09e6bd980804841cb9456b0be35bf9569078",
+      "durasiDetik": 4.728
+    },
+    "b07-a1-1": {
+      "kunci": "7fd7e4cfb861503eb786",
+      "teksSha256": "f624bbfb60d026593e6e6224f2f778f1fcf0ec7c709b0e3abffc7747052074d3",
+      "wavSha256": "a63489d73f312a863b73236ae9bb7cf1a4fa91eee9aae786a2cb4a7a0d1d2143",
+      "durasiDetik": 4.488
+    },
+    "b07-a1-2": {
+      "kunci": "4b3282aff5c0ecf905f5",
+      "teksSha256": "c9b74bc4596292dd85e68ddd6462d2b7d2b8884c0c304d49a7b5fc532f4f5dc8",
+      "wavSha256": "7b53ca583e3b7b0c9bcd2af6087a2297b00a7d0fa971d772460ae5909b719ee5",
+      "durasiDetik": 5.136
+    },
+    "b07-a1-3": {
+      "kunci": "1238dea30bf7d97325b3",
+      "teksSha256": "a2c4a55a8888e30d219550ea00c63430dbd01974d5ab8d88a20a662605c95d3e",
+      "wavSha256": "80bf73c404a682fe7ac0e45f12b38b1e8b52add68b2bd0ac3eb03ef43319e3f0",
+      "durasiDetik": 8.016
+    },
+    "b07-a1-4": {
+      "kunci": "a4a2d1ded09f3cc09966",
+      "teksSha256": "d943d00da0daee5779168409c9cf6caab3e2c2a424460dda28ec05eea407f3db",
+      "wavSha256": "7cf73a40ec59422f89cda6c53c365e2d154752dfe6419d05b65245bee7e1c85d",
+      "durasiDetik": 5.496
+    },
+    "b07-a2-1": {
+      "kunci": "66d6c11675b01c20d714",
+      "teksSha256": "7adb304b14cd98ffeef895816bdb4a8f87919d018854f8752943e2fe9e7baeda",
+      "wavSha256": "d3ee6bf0a1aa0c7f5430a010351c63def6f9230a8045ee2f49c74fd8566d95fb",
+      "durasiDetik": 4.752
+    },
+    "b07-a2-2": {
+      "kunci": "901ce8191fc9bf48396c",
+      "teksSha256": "4dea3cea13b4ab76288b4a6709ad1bf831670a5afdfe007646b66fbd2a5c949b",
+      "wavSha256": "12b0c99d2c4a02b41d30d0d32010fc3a5c0ba01ed7a1f43cfa1ccfcb4e202e26",
+      "durasiDetik": 9.576
+    },
+    "b07-a2-3": {
+      "kunci": "384bc1e9309836b37576",
+      "teksSha256": "358e25d4fe3f7124b816a961ad13337b4c5e46890990fb29da4e5bf5b3c8773d",
+      "wavSha256": "f2702db9f0d5b9f88e43b63f7a72866fa29e767e6fbda46b9d3e8cfde5e0b397",
+      "durasiDetik": 7.56
+    },
+    "b07-a2-4": {
+      "kunci": "ae77f527ecdc9e7619f8",
+      "teksSha256": "36fdac63eb11aabf35e22e88c5fd0e08e10439533b8c198e00df131dec1e9efc",
+      "wavSha256": "aac9d9b744d7fa95a81768611e9835041ecce4d7282006669b309b98d554f4d1",
+      "durasiDetik": 7.08
+    },
+    "b07-a3-1": {
+      "kunci": "5bdf7e2af4271784e915",
+      "teksSha256": "e64eb07bce96b0ce0dc257db7becc3aadf7500b20fcc8fb5a06c921faf31bef9",
+      "wavSha256": "dbc5da1a7878c67a0c2becd678edac8c152dd211a3bc4ba7c0f0b9a777dc4e72",
+      "durasiDetik": 6
+    },
+    "b07-a3-2": {
+      "kunci": "c3da5547a0a986d21022",
+      "teksSha256": "6e894d338c79e781fb8c6769cd2326d9c199a39b97c5f177c6740e18cde1c93c",
+      "wavSha256": "666d39d0ee31c52a0b5cc9d3292b63226f1cdcd5dd460a0ef839cb26cce9d47a",
+      "durasiDetik": 5.952
+    },
+    "b07-a5-1": {
+      "kunci": "0fe538321703b237fdb6",
+      "teksSha256": "0ce74b1cb8d1605ede8adef0e876bec6ed4be9a2f374e068fc1907b3e4f41f03",
+      "wavSha256": "49fe49627655ddcc0ec3c8e91775130105278317e6926b993694b3d8512935ac",
+      "durasiDetik": 8.4
+    },
+    "b07-a5-2": {
+      "kunci": "b38d457cd3a35229e170",
+      "teksSha256": "e6d358659b9efe4b772b3ad1ad17318da761446de818be7fafd00ca45cecd502",
+      "wavSha256": "346ea0078b3cbfbc6993e61b3420f80c9ea081a93aedb0b48100cd66412cd6f6",
+      "durasiDetik": 4.944
+    },
+    "b07-a5-3": {
+      "kunci": "631027dab3f9339e3323",
+      "teksSha256": "e9223cb79399de2f71f3e30c2147d651ff9b25719cad5caef7428127a870cb57",
+      "wavSha256": "0a3914aaf62bb646a7718cbaf77b346b64fc3f5c264b94b836e8d9cd3786ca74",
+      "durasiDetik": 5.544
+    },
+    "b08-k-1": {
+      "kunci": "169d6309f33b97ed4cc0",
+      "teksSha256": "a591b0516a6b8779a725e73ccaf72c1378a36790348909df6122bb2c82d41540",
+      "wavSha256": "01cdbdafc6f9ad800a644955942ce3f5cedc307f28fded99aa142297c09a4f78",
+      "durasiDetik": 4.536
+    },
+    "b08-a1-1": {
+      "kunci": "6c7f46f9265a0644aab4",
+      "teksSha256": "f2542beb1ddf1a26d9caa31d8dbaa0897930781c9371d6ba302f3d63506404d1",
+      "wavSha256": "529b464fcd3aadb8e196121e8bd8aed87dc9cdffdfc7be11d3b185035e2284e4",
+      "durasiDetik": 6.264
+    },
+    "b08-a1-2": {
+      "kunci": "1339c81018f2b6908600",
+      "teksSha256": "fbeb741a6b94d1e8431f50db22955c43c7e50abe60545d3b83f0852b6a096e89",
+      "wavSha256": "0d571bbff02a568cdaf20f2e930d13bcb2bb17c93b53a5e24bc1e9bbb95801a2",
+      "durasiDetik": 7.704
+    },
+    "b08-a1-3": {
+      "kunci": "e23708549bf93ad2fadd",
+      "teksSha256": "97edc84a089ce41682a87f4a584c008799502061ca95ed6f1457f8763f320ac1",
+      "wavSha256": "20d75740376e9f6f00510b798e74f4831a0fe9ddf4b8cff25118e9d8187ca02f",
+      "durasiDetik": 5.664
+    },
+    "b08-a1-4": {
+      "kunci": "9b579e030e6936c80407",
+      "teksSha256": "030f4e88c932aec7f57321bd9eb2ffa95bedc730bcc9a2ba4be140a4a9144a5e",
+      "wavSha256": "cf5c31c60799d116cbdb4f9266b70e81b44ea54ed115cf7b361a2cc3bd3afbd3",
+      "durasiDetik": 6.936
+    },
+    "b08-a1-5": {
+      "kunci": "82771f7aaed6a7ddf342",
+      "teksSha256": "949b92529e5fdfd33933f3507d8ebfee5ea4d8bc87983f6789e94793557c40da",
+      "wavSha256": "65e7a3be057b447505d81ff33017712e957007ab0b17ce8c4d250e688516c0ae",
+      "durasiDetik": 5.52
+    },
+    "b09-k-1": {
+      "kunci": "0d96f0bcfefb804ab1b5",
+      "teksSha256": "791cff2349f485be2068725c8f17432eee351e39dd40c511e75bc59b48ad980f",
+      "wavSha256": "699a86ed5d7cd00d62a744a71e4b75db5e3b846a1632f759ede3073c159419f3",
+      "durasiDetik": 4.728
+    },
+    "b09-a1-1": {
+      "kunci": "c7c44e0a84c3b567dc37",
+      "teksSha256": "7a0fad231180cd4e8ee405303af2ecfcdf40ad153a4775fd6e5ae01b6657f849",
+      "wavSha256": "d3be0cb7128d83a4fc20b118838b3e1d17d22a76b5793ad2577ef67403f3ea60",
+      "durasiDetik": 5.688
+    },
+    "b09-a1-2": {
+      "kunci": "2b1a348b90ffe6aeae06",
+      "teksSha256": "522d00ef73d646ff96a239eac8f07cf6c86ab2b9180c2d1e7a947cb3240069e5",
+      "wavSha256": "cf35e252c04bf595ec29f9569eb03e4c4169d9cbf8dd1e0d9531181704f12df5",
+      "durasiDetik": 5.16
+    },
+    "b09-a1-3": {
+      "kunci": "05ea804c77fb505330cb",
+      "teksSha256": "bca32609e8d151766e212a9904183c67c6485a75c8ea2efd3d668ebc88a759d6",
+      "wavSha256": "9b343d2c02d2fe485fb8143549a254de6aa0bfe2df303701cf16b66a42f32b9e",
+      "durasiDetik": 5.16
+    },
+    "b09-a2-1": {
+      "kunci": "7f81eb1909f2b640fa3c",
+      "teksSha256": "320242b60b1e0e0df1b337dbd4b7b6d7cdab47e861c66cea13aefd2f4c54fcc8",
+      "wavSha256": "06c155942b0b440ccb444f7cf1307608e14717199c3a5be90f8b1f73abde18ac",
+      "durasiDetik": 7.416
+    },
+    "b09-a2-2": {
+      "kunci": "d4dc26896867eb1358a2",
+      "teksSha256": "6dc3d9d9b1c46b1192e8b5b0a12889b76d6987f93a32e423870d356f448471fc",
+      "wavSha256": "483081c8866fa6a7745151c7927002e124694ec4deaac7e4a8705914d1c34901",
+      "durasiDetik": 5.4
+    },
+    "b09-a2-3": {
+      "kunci": "90730f620956a761f2fe",
+      "teksSha256": "34a3f2203820a4f460d26b4dfb9e717778dc6cd84e7cc27d7545975dcb7430de",
+      "wavSha256": "46c7c23773e3bb4d34200090be5f9bd9c1259eccbd45b0498bba61a67f52f820",
+      "durasiDetik": 7.704
+    },
+    "b10-k-1": {
+      "kunci": "96f86c61fa35b927c8c9",
+      "teksSha256": "8a0ee2b25a030ae6b194626e7f2dcde16aae2a60ab6693bbff03e71ac961b083",
+      "wavSha256": "e99423ae9552968fd18e542d2e56c7a21106971e09a12298c81955b137b1e99e",
+      "durasiDetik": 4.752
+    },
+    "b10-a1-1": {
+      "kunci": "55b55a7af8114deedc79",
+      "teksSha256": "6ed1e45b46d2ad220289f6c8c144dd77ad59ba8450e8f02551042c6d457a47ec",
+      "wavSha256": "97c4f71a3f48438a844c75a75895c411027217f52182e5fb7bebbcfb403ff489",
+      "durasiDetik": 7.68
+    },
+    "b10-a1-2": {
+      "kunci": "5b0629532397fb91d95c",
+      "teksSha256": "c38d7e77308eedac55070f22b921a63e68a60718b61feecae7f26b0bc1b6b14f",
+      "wavSha256": "0d83e31e6c67e20aca85cf6be68b1e568db3dce82a9104d6b4a8a5c852b9032f",
+      "durasiDetik": 6.504
+    },
+    "b10-a2-1": {
+      "kunci": "1f1895055730bcfb5037",
+      "teksSha256": "886a7a79a4ec76abce0ed1e2cd3eab8ecdd4a8feb69eeddbae535c4d8094ae72",
+      "wavSha256": "8157d2b965705c174be5bafaecd9c5308d01e983752b11b3c51dfdad8363c671",
+      "durasiDetik": 4.824
+    },
+    "b10-a3-1": {
+      "kunci": "3170d577db972a918439",
+      "teksSha256": "c6f9baa4597ed2dd27661f32dd782cb238dfe85d67734d74dd8724a925c760a7",
+      "wavSha256": "fae6d2ce48ab80a0926f85a27aa39459e4ee9b7d742718a58b26d477adfec9d4",
+      "durasiDetik": 4.56
+    },
+    "b10-a3-2": {
+      "kunci": "ada03e85fdd994dc7797",
+      "teksSha256": "f593cd061f3e5164ebd14ab4d2dc92b3a6d2cb7242d57a4a8f57de374176a7e0",
+      "wavSha256": "dc906ad68165d585592043343b5e87da71320e53d3dba0c068016110f25f8a03",
+      "durasiDetik": 4.152
+    },
+    "b10-a3-3": {
+      "kunci": "de985994f07c6e2d89e5",
+      "teksSha256": "fea8064fbc4f006d49638473492126bfd071b31c4e42d5cd5f27bdefce18aba7",
+      "wavSha256": "4c25859d4f4d12f48c71e48b7672ed76659d15a920ce86d0607a502645757e7f",
+      "durasiDetik": 3.048
+    },
+    "b10-a3-4": {
+      "kunci": "cbd96e2942bc4dd18713",
+      "teksSha256": "780b4cfa7eb978953e173cbd486b2dc17c06629bbef33578b50d1a9a4a049b98",
+      "wavSha256": "06ae7e89472a108e029b9210defa7729be9ff0c032791b7c06555d965ca6e271",
+      "durasiDetik": 3.864
+    },
+    "b10-a4-1": {
+      "kunci": "ddb57449359010972160",
+      "teksSha256": "72a2d53c7d234236b372db7f9f7e860c6be19727797ac93a19bdccc4c6bf5f12",
+      "wavSha256": "4405b7ea1d7454680d9012e53863fdca72988168ae09be0f20511df646fcdea1",
+      "durasiDetik": 4.8
+    },
+    "b10-a5-1": {
+      "kunci": "40e641913ee2b9dfa871",
+      "teksSha256": "9418d31ab29bb17fddbbef27fde4e4de8ba5dd0d7842c137902271ffe6303fd4",
+      "wavSha256": "50d1344399f5f1b62da392e6c6ee562506f8e2d7d0143dc2117452bd7a85d200",
+      "durasiDetik": 5.76
+    },
+    "b10-a5-2": {
+      "kunci": "25e0abce0e7c46d78995",
+      "teksSha256": "c551acfde4e8983a2f38fc80ef2a75081fb4b475b71bc8873764d464fb1185b1",
+      "wavSha256": "81a487f1a1901115cfd71176dc9116215f226fbf1275e193c872642766a5db33",
+      "durasiDetik": 5.064
+    },
+    "b10-a5-3": {
+      "kunci": "703d9a7df5a26767dcac",
+      "teksSha256": "7c4a7b8b9d90f825b66c8bf3f9ae22f06f609b9de863716ef37d6764c53b5e60",
+      "wavSha256": "b025ebf2037afcbffa039bddf79fc17ff937db34cef0a524e4ddf8ff14921d6e",
+      "durasiDetik": 6.648
+    },
+    "b11-k-1": {
+      "kunci": "519bb9335f984bbc5c6f",
+      "teksSha256": "a5509e08d5160fe25507f9edc140293d129866f8c560a1753fa97f8ec4e4b25a",
+      "wavSha256": "ebba1f42d9b1df8167ebfed4f76ceaa59a0d070640174e3f845331a136db6e00",
+      "durasiDetik": 4.992
+    },
+    "b11-a1-1": {
+      "kunci": "7cc31e78efb457f1854a",
+      "teksSha256": "5a04f33671af971979e8b1cb1416f9d9baaa7f80a99301f9e40cc1b7d52ca0c7",
+      "wavSha256": "ca92ad59c1a70bf6521a3c3c9822f05477e57c9b6ddf23609fcfbb6f81e64634",
+      "durasiDetik": 5.16
+    },
+    "b11-a1-2": {
+      "kunci": "8922d5418e30be4bf6bd",
+      "teksSha256": "aab4ab33a39877e13b19c24a129f84ca10c6a073a98c16ea82ced4d601be4a86",
+      "wavSha256": "9e03f8b9612894ad1d9021a4f0ef1ca8a6adc7ce0a90686d1cc6ea7c43fa7564",
+      "durasiDetik": 4.896
+    },
+    "b11-a1-3": {
+      "kunci": "b25d7a82ad90afb30253",
+      "teksSha256": "cdf8515bcfcd1595dd1d53fc420704653179e1db0ccbd9a2e29eff373e9f9a0e",
+      "wavSha256": "49f50eb985db2a127051c4afbc0a86aadbece19779be5c0fd4dfe1f9029c3ca5",
+      "durasiDetik": 4.704
+    },
+    "b11-a2-1": {
+      "kunci": "68c70fe143f43fd5a10f",
+      "teksSha256": "0538e70649bdb573d79ab0566acf1b4f6f123161d5dbf001cd39d846a89e4912",
+      "wavSha256": "8812b03089969928f937fbd211d85bcc8c5f341d9e9ee7150fc583f62ca6f020",
+      "durasiDetik": 7.152
+    },
+    "b11-a4-1": {
+      "kunci": "6be75307bf653a7ea714",
+      "teksSha256": "5d55d90c10afc99ae532aad1cb5509a58a53fad3233dd4a2a76eee5ffa1643e8",
+      "wavSha256": "a6aa03d8c7a65736518d25615d83868150637467656273c135cec3de75af2b9f",
+      "durasiDetik": 7.44
+    },
+    "b11-a4-2": {
+      "kunci": "9a2991f25fa1cb52e144",
+      "teksSha256": "83061a8bb1c33c0fe354fc33dff24dc422db264c64c597e583c721977cc3dcc4",
+      "wavSha256": "012527873e461aab05d4707abbc4303e84087c6f8d26f4e8cb3609d8281648eb",
+      "durasiDetik": 5.04
+    },
+    "b11-a5-1": {
+      "kunci": "08bfd6a6a60493a71306",
+      "teksSha256": "e148f6a6a01a6fee63a7f605d01c45a5ac8deafc15eae02e7bfee30a1859f895",
+      "wavSha256": "ca5aee2195bb5d5a835d478e5608c51e31893edea926c9a3cc89a3fb7b15588b",
+      "durasiDetik": 8.664
+    },
+    "gb-1": {
+      "kunci": "d383a9752c4f4e2e3c2d",
+      "teksSha256": "c90005ec2548518d051e81ac410b9d4ed4c3b01ca42d675ebec5eb56fffbbaaa",
+      "wavSha256": "8169a123860a432db81eaa59cff5da054f3297161e7f3f9aff3485b9620f1f36",
+      "durasiDetik": 5.16
+    },
+    "gb-2": {
+      "kunci": "f411e8d28d6b82c00a2e",
+      "teksSha256": "4099c8cd4c3c3698f92a05094959e2bce63d735dcbe82eb8867d6837f7f8f53c",
+      "wavSha256": "0a76faad214a93e120b9e3c81bc406cf66a4aa72b37e695eb68719e9a994d53e",
+      "durasiDetik": 4.584
+    },
+    "gb-3": {
+      "kunci": "1619fa8bcc5689642664",
+      "teksSha256": "d30db3092fe4ce013a02027d0fb605181f56ecbda7b8063f4d723a31a7b2ab2d",
+      "wavSha256": "1be86153a6a8d4bd0b1a6eee8ccc6e98b37a66ab55741c0443594a5003a15151",
+      "durasiDetik": 4.488
+    },
+    "b12-k-1": {
+      "kunci": "3a8dbd5b937cbb65d2a7",
+      "teksSha256": "6974a69de56399f16a064ba25578dadba87648d087b289697e6c555c329bde65",
+      "wavSha256": "e9eaae0ed57154ffe868d06984c187f75042a3b4b6263a8df56707f6962c9705",
+      "durasiDetik": 6.12
+    },
+    "b12-a1-1": {
+      "kunci": "a06bf7e4389415526f17",
+      "teksSha256": "347365de69706c2817b9212492a05de4247b426d00468330f88b754e1c8f2105",
+      "wavSha256": "a56b8d0dd069e42884239eb8c24d60f57659f5abc964ecc6153087eb01329080",
+      "durasiDetik": 4.872
+    },
+    "b12-a1-2": {
+      "kunci": "e7feab1066f13f287b42",
+      "teksSha256": "dee5f0403eeed1c84e6970180a9a4f011cbf0fe0014e72d609f59dfdc3181255",
+      "wavSha256": "0f996c8f4a6ff5f8689a31882697aca86251dc996da3db263d6ceac2cf7badf5",
+      "durasiDetik": 4.968
+    },
+    "b12-a1-3": {
+      "kunci": "bc7cc063b23a35d4b0d2",
+      "teksSha256": "71a5a68e5d6aa1dc4bba07d028b3810b9fd0df1402dbffec0532cbed2dd2d5fe",
+      "wavSha256": "050296b0040a6ae364f67236c465c68972eb6f8f693f1950e4db3e7abf354965",
+      "durasiDetik": 5.88
+    },
+    "b12-a1-4": {
+      "kunci": "68515975299beef0b1b1",
+      "teksSha256": "91437df3dd6ed22031bc8bb20fb919d8ede591961e0d2e15e3b7f7a2772872e7",
+      "wavSha256": "c6eafbb20f3b899106017814a435e61d7789af2d92b05a2f1223e16706f8ae5c",
+      "durasiDetik": 4.44
+    },
+    "b12-a1-5": {
+      "kunci": "bdb0aacdc58061ddaf0b",
+      "teksSha256": "cc6344180c14e4faf6f3cbc9a37a4943aec1f77c7b1ec369ed21e34d571af52d",
+      "wavSha256": "4a1be1807093cfe25aa288a11d0b5d34a744a5a4c09d4a1ea35a4a8c75600e3a",
+      "durasiDetik": 5.352
+    },
+    "b12-a1-6": {
+      "kunci": "94f8fd34783ffe810654",
+      "teksSha256": "e8864ce8123b93efa70e64b53643197dfc735cee2cc9a2faf8c4ee805dd9c533",
+      "wavSha256": "fb7b2c0e26389136de6f58988515b4e1765a502288cba40bc63650b48bf9aaca",
+      "durasiDetik": 6.096
+    },
+    "b12-a1-7": {
+      "kunci": "854331394a47673b4606",
+      "teksSha256": "cd8bd656621e2712fb34c8784e284a138b1b91b96bb054d21bc44553ca6a9c67",
+      "wavSha256": "6ddc78303ebb93fd73036ee13158247a7abea2eb71c07c2048d213a103a1d872",
+      "durasiDetik": 5.064
+    },
+    "b12-a1-8": {
+      "kunci": "291f4ba52f5eee962d26",
+      "teksSha256": "ae715b10a951b572343c6b0c6df32bb68f3d53531e4de2556d811e97c21fdcd0",
+      "wavSha256": "73a9af214f84f38c90ebd7af89d58014e22963c354f8132b43e7cc074858e0e6",
+      "durasiDetik": 5.832
+    },
+    "b12-a2-1": {
+      "kunci": "4ebfe4ff0a59f8893bf8",
+      "teksSha256": "edd9b1ed79183ed60100c3a9d1f9b8dc60ec07df3396aff88fbec7ece5cc456a",
+      "wavSha256": "1e4b5cbc5977d14268e20d9219e0f7cab935090fdc076cb16f011ed59e392fcf",
+      "durasiDetik": 5.304
+    },
+    "b12-a2-2": {
+      "kunci": "cb1891bba400b0757e72",
+      "teksSha256": "0c5b068857fcd2786407508c4723d9888f5480da0840e2238d897aba69a5796a",
+      "wavSha256": "ef87110a309f37756d0c58cf31794e262571f21c3375768dfcd548a2f8d5b09e",
+      "durasiDetik": 5.424
+    },
+    "b12-a2-3": {
+      "kunci": "d5085304b27964c3f946",
+      "teksSha256": "4a00e8140ddcdbaab6ccb546802f0ade076336c9fac72d6c33266e45e4c66ecc",
+      "wavSha256": "eff6e4095c7e377c4191b9ea7f07f7ce716a15267c5a78894b95d849c7f6dfd7",
+      "durasiDetik": 5.16
+    },
+    "b12-a2-4": {
+      "kunci": "3ca74c998ab3cdc43b71",
+      "teksSha256": "08c19d9a9c647459650192f2d8841fc57d9aedc636ff0ba68ff2ad00a7c80fbc",
+      "wavSha256": "4b07546aeaebd10ced1cce94984b8d2018183201e69609a20ed0bc9de8119a53",
+      "durasiDetik": 4.296
+    },
+    "b12-a2-5": {
+      "kunci": "9d35b8de6694e9c13225",
+      "teksSha256": "4a4824d7d85cd6d9bbcd3f277ac02846962baa7dc41526d8dfb2e8048858b910",
+      "wavSha256": "bedda9cfcf22b86d1d70b499c64669369dd9c257de240ac8488e6f6f9478d5d1",
+      "durasiDetik": 4.92
+    },
+    "b12-a2-6": {
+      "kunci": "8edde07f998130577a63",
+      "teksSha256": "0706a9972f861a5287f4fea07d2edf810265dc822b68fc7894e94fc2aac373fa",
+      "wavSha256": "5aa9f2405ca6564c6097bbc42b583fd6bd75fb2de24c51877c47ea144235d7cc",
+      "durasiDetik": 7.056
+    },
+    "b13-k-1": {
+      "kunci": "0e498645a1c0da316bcf",
+      "teksSha256": "f8afc1835cbcc0acc040841855c37f09a29b6477a7ea9aa80dd5787ab5429881",
+      "wavSha256": "d397b399d607928d3866d2e66df72eb8594908f08002c1b2c3d3158604636e13",
+      "durasiDetik": 6.312
+    },
+    "b13-a1-1": {
+      "kunci": "9b9a201cad42f8acecfc",
+      "teksSha256": "f477ed5be1ab1080ad37d67849c401936ab05d038cd32749fbb4dd02db0253b4",
+      "wavSha256": "cd409ba33df4a991d96970ce178543ee402a0e4c0ce08edc3e96f08b0fdae3a0",
+      "durasiDetik": 4.872
+    },
+    "b13-a1-2": {
+      "kunci": "a5c2cf915c74907a177e",
+      "teksSha256": "10345bab85c69d5c4f0844ec99a02ec51a4bb0f121c0b8d1baeaf40725d4f744",
+      "wavSha256": "512fb5ac2d87696633ee5cc9c1fbadc26d67cecab7433a53f79af3aad8cf4999",
+      "durasiDetik": 5.328
+    },
+    "b13-a1-3": {
+      "kunci": "8e5647f4c92ec35d3cc1",
+      "teksSha256": "64abdc2aa736c053bbf12b86d44a01631b6fe16e9eac524f6e8a588e704d2b57",
+      "wavSha256": "b7c9cb2901b17d0564d986882a0bb01ae303e4c1e826f5fcb40c759077173319",
+      "durasiDetik": 11.016
+    },
+    "b13-a1-4": {
+      "kunci": "dd3e0ffbb80b40431d69",
+      "teksSha256": "bc344796101c998351da62305b4dfed744ec71fa84f06925087f5a9609ffd398",
+      "wavSha256": "d42f110ac5aa646da4ed96169f7408f46f132a0b319f4538221fab16c07d9924",
+      "durasiDetik": 7.296
+    },
+    "b13-a2-1": {
+      "kunci": "76c745ee75931bd6ab4b",
+      "teksSha256": "634a7a220236324a35c7580f80270d4d1d2adb9f776a6443542b52899f967528",
+      "wavSha256": "5ccc26123b2d9bd82a69b7bf827a344e1eba8832a67c9c55ff654d29b46fbc50",
+      "durasiDetik": 5.976
+    },
+    "b13-a2-2": {
+      "kunci": "d5781ee3871df8b10cc3",
+      "teksSha256": "ab5663f1f33066e451504784d473a70336b965a13accab386ce368a8418287db",
+      "wavSha256": "6f6c09f3ae8a6cc4e29b6f4cef9ebdcf1e2e839066bce7c01cd1f9ce3cf0e132",
+      "durasiDetik": 8.472
+    },
+    "b13-a2-3": {
+      "kunci": "3ff9672df6db28e775a1",
+      "teksSha256": "d678673867739ee4b227a42e89bf6e1e23f0b77fbe3f6af89b276b8e29fea512",
+      "wavSha256": "9e7c1e39a9e133745a96e3039e115eeee5e300f6eaf62c882f15469d76f75d8b",
+      "durasiDetik": 5.592
+    },
+    "b13-a2-4": {
+      "kunci": "7bf6722967c5270fafa4",
+      "teksSha256": "a1f06ca45f5ac5a8884495e52da5a695adaeccf3bc3bb3f7e836d8028ee16750",
+      "wavSha256": "42a6a1af13091ea14d89bed2d65a0e98d7b9117bae6f9be92d37f61a7b6ed013",
+      "durasiDetik": 7.056
+    },
+    "b13-a3-1": {
+      "kunci": "9ed9a4a02fbfdcafca20",
+      "teksSha256": "ad462d9899209134d0831d7601d3e44e5addd016479e05563bb12b7d30486216",
+      "wavSha256": "755531ad8c2dafb4abb754c61d41864016762706a0718da1f2062e1cbe17f217",
+      "durasiDetik": 3.576
+    },
+    "b13-a3-2": {
+      "kunci": "ab034afc2b7149778ee0",
+      "teksSha256": "64783c60b9891ba9c98c0c06c4e3fa6294e6b755744b65b94dda64921f4b7250",
+      "wavSha256": "9b7abb9640a6d81f551541c10e5349d105f669808fb564b005e96e096aac7a9e",
+      "durasiDetik": 4.824
+    },
+    "b13-a3-3": {
+      "kunci": "78531e27708f3e5219c9",
+      "teksSha256": "74a0ae193387f813ff94c58cb7c8a97760ba443585e81770d5aa0dfd4a7ed294",
+      "wavSha256": "ab95b7a330ee884a8362fdb268e16374212dc2e872770e0d3e420e19ac3d38ab",
+      "durasiDetik": 5.328
+    },
+    "b13-a3-4": {
+      "kunci": "838d53ef2973c9b32ac3",
+      "teksSha256": "2c9e9a2ee4aee1d4841802e7e7d1e1755b77390560feb0702cc88bcc01bba4d7",
+      "wavSha256": "4e3bf81244bcba1f7e6eb7efb42bbb1cdc397d5fabab7cb3589a4a519cefacea",
+      "durasiDetik": 7.464
+    },
+    "b13-a3-5": {
+      "kunci": "0df0d6394a8278d8a75d",
+      "teksSha256": "57cc3642046b0ce3d25836c73db661589c79796e1ac97b4a4fc4f9effa6e08c9",
+      "wavSha256": "0fdd1131c3de8aa8c47ac9213db6d1e5fa17800833a0a1f2c36a3208fdd00118",
+      "durasiDetik": 6.6
+    },
+    "b14-k-1": {
+      "kunci": "c75cb64ef54b54fa2145",
+      "teksSha256": "20ccffc924e7765e6ada0509503732d84f14c12decabdd6ad3417912cfe90147",
+      "wavSha256": "d533af98b00e12a0bcf470b7b6a91557defcd02b41000873887fc14b9e074a90",
+      "durasiDetik": 5.4
+    },
+    "b14-a1-1": {
+      "kunci": "2bdd4f177f3dcab05c2e",
+      "teksSha256": "0e7f7bc8bea43106e254517309563f8eacc42eaf08d0ccc8afc33dfb0fcc0ccd",
+      "wavSha256": "4c9f229a051940bfa5c45733bedf3c2f57f124e3f210f8faa7fa61838212c199",
+      "durasiDetik": 5.736
+    },
+    "b14-a1-2": {
+      "kunci": "fdf89cdc526341eb1042",
+      "teksSha256": "67751f8d426cdb3c332a19b20f3eabf9e713ca32feeb2ec2614524af64c9e860",
+      "wavSha256": "f53a370f29db12436ab97e598b8794bedb6656c86d4ccc9ff62536a2ac665f67",
+      "durasiDetik": 5.568
+    },
+    "b14-a1-3": {
+      "kunci": "ca912a1f57393ec4918c",
+      "teksSha256": "b4fe8835cac4a856a46f474eb91b87a45384f1bcca4db00ac5882ec8e0f7f46c",
+      "wavSha256": "f93f5bf44271612cf0d0645ee8fe9c827ff7d836edb7c15bab9b3b4c6bad5d3c",
+      "durasiDetik": 4.824
+    },
+    "b14-a1-4": {
+      "kunci": "d56c03dfc609e2a466c7",
+      "teksSha256": "d1a0ebbbe83e4172608490852cbcb90e79c1e2abf1bddbffad40f9f19b1e5555",
+      "wavSha256": "f59640233ad569e4e79eb8dfcd9e76371693c6434a80e3fd7dcb7881174b2312",
+      "durasiDetik": 5.352
+    },
+    "b14-a1-5": {
+      "kunci": "08441f635f292dd6e0b4",
+      "teksSha256": "a3277086e45d5a2ff8cf7f7538bd92299d4f6a0ec861a5a8446bbc460b8d954b",
+      "wavSha256": "c91684d847cb4628ca2e2b2b8bb1595f4b99ccff7ec00159ad0fbf1e4465011d",
+      "durasiDetik": 5.88
+    },
+    "b14-a1-6": {
+      "kunci": "cb73dbafd94230cded9f",
+      "teksSha256": "503c79abf181820ce6e6b17fb6aa0bc232a236880a62f57cf74b9de12819bf1f",
+      "wavSha256": "ab1654e239be0a5cdd4edc1324fc086401cfe320f1bbefdd10331ef60f121c08",
+      "durasiDetik": 6.096
+    },
+    "b14-a1-7": {
+      "kunci": "45a7657de0b632b47f0c",
+      "teksSha256": "a53e78a3f97c3044486f665d10f1324c19476f592d7effb50dffe728c23d11ef",
+      "wavSha256": "4ba1752746f0365edac4dce19c0288293ab39544de2a527d7c3c1ec0c4ce8a23",
+      "durasiDetik": 6.024
+    },
+    "b15-k-1": {
+      "kunci": "201f825c31d394bddb7e",
+      "teksSha256": "3c2d835d51d6fcaea8d30c39a3bf84317e1ebf7f90ce8dac5c0234e1c02e7144",
+      "wavSha256": "6086fc9696669b195c5e8a960706f5be51257e615af403f74b3e0d988ffba513",
+      "durasiDetik": 6.336
+    },
+    "b15-a1-1": {
+      "kunci": "86edaf9680bd9cfdaa72",
+      "teksSha256": "41f0db3e4db5b11125ae57fcbff8aaa3788304e93d3ef4a1690cd76901cade83",
+      "wavSha256": "c2ce5798852c432e3bb4f272290b12e395685e9b6e4519ce1968b1e35936f6ce",
+      "durasiDetik": 5.928
+    },
+    "b15-a1-2": {
+      "kunci": "e149c2fac9fd9f562a7d",
+      "teksSha256": "89d60d72a42785483c6fa63d1d57ec7dd091a40bf79701dacf457294e4546fc0",
+      "wavSha256": "b9a9e57c40e5d5f6b1a52d3f820b206331d6fb86881706d708652e5e007fea66",
+      "durasiDetik": 5.736
+    },
+    "b15-a1-3": {
+      "kunci": "50b11a79c523d7007499",
+      "teksSha256": "55854e23d24e1566e8dbdafa733c460086bc6be97d0ffba78dd5b5966286344a",
+      "wavSha256": "dcc0c11b4d4624ef4f7908f669ac029ee5c9e965099d56409c75876808493519",
+      "durasiDetik": 5.52
+    },
+    "b15-a2-1": {
+      "kunci": "da6624b6cf520c615e2b",
+      "teksSha256": "e699cec280ca38e68a8b33a20359ba9fb5f53de4a1f71249ea465925f5d69c10",
+      "wavSha256": "2d3eefde37f7ba6c70c173e5e34fb1d6b6338f1469b29edc59be9eb52ff9d305",
+      "durasiDetik": 5.352
+    },
+    "b15-a2-2": {
+      "kunci": "7a394faea0b3fbab5169",
+      "teksSha256": "4f4125b9e99125e23caf0cee8f5e294bd0402c38bfd523534de2d8e2949f36d7",
+      "wavSha256": "ce7b58712f51c9093affb30e6a886f2db53ba867c1041db1e62454125b1f07d4",
+      "durasiDetik": 5.184
+    },
+    "b15-a2-3": {
+      "kunci": "f7d96529b03c997ecc8f",
+      "teksSha256": "45b2cd0f14f45e029efcadf1a427f9e117b261d001f1088edbecebd07a5a471d",
+      "wavSha256": "7351113ea8176a64294c911698115c02e32973a736efbd5de6f66854ac06a95b",
+      "durasiDetik": 3.048
+    },
+    "b15-a2-4": {
+      "kunci": "391b797e633f7ab09cee",
+      "teksSha256": "52191d6529e014491937dfe908fd5aade84707b2a3ac3dd3751c7b725a6b8948",
+      "wavSha256": "c927fe93d19239c96f0f983175a9f00bf9094209ced34c05d157c4c6119b4537",
+      "durasiDetik": 8.832
+    },
+    "b15-a2-5": {
+      "kunci": "1d07732f2a1b3327d2ac",
+      "teksSha256": "6c99b87dc92fa3d5a6285a99497a0ac35500fd9faf25146995091accdee2543e",
+      "wavSha256": "bc09be5fb71efcefc7ff276f59f6275d6bec6415f283edbd1fbd0368f2805109",
+      "durasiDetik": 8.952
+    },
+    "b16-k-1": {
+      "kunci": "8acf5ebccb12cd1051e9",
+      "teksSha256": "b4b59a2d2189d3fcef20a32abd1a9641c40c8018927baf0c17f5d6d248accd3c",
+      "wavSha256": "38728cd79fc883fe40ed43e60662bda8a328d447c46f2ca17af27ae799055bca",
+      "durasiDetik": 5.376
+    },
+    "b16-a1-1": {
+      "kunci": "d9a84a8ad5a8a89960fe",
+      "teksSha256": "653597934d9c4659e16f9515cd5ea08f5dee00d92e3dd77e65be5f17616df8ab",
+      "wavSha256": "ef2cfc4051bcc89dd4dd467c5f60e313b33eb0035020b0941c9f7752e482c064",
+      "durasiDetik": 8.28
+    },
+    "b16-a1-2": {
+      "kunci": "201ee6936f4c3b3dd31e",
+      "teksSha256": "9061fd8e364813be8603c6df863172c464903cd3bfc407a7a124712b388254f2",
+      "wavSha256": "fca1fcac73a536b951d79b6e82bb5bd4f0135db30e10ef9360e401041fb0b34b",
+      "durasiDetik": 5.472
+    },
+    "b16-a1-3": {
+      "kunci": "9c6506220063023eedba",
+      "teksSha256": "d03111ec32fbc8d904faee6a0cdc2613ef83d84e999521cc166714de13ccefee",
+      "wavSha256": "05a862239a536de7b895969de44d76b5ea0a1fcd285f839b7593654746ebf7a6",
+      "durasiDetik": 4.272
+    },
+    "b16-a1-4": {
+      "kunci": "1dc6a5ef730676150722",
+      "teksSha256": "f4792b51705f2da8727b8664029a8b57221037222ca972bc7d5cf471bd7d7773",
+      "wavSha256": "be297ef9f00040415276c16af5ba2b1c344c3e8ba48f085d17b9d91b6b90e16a",
+      "durasiDetik": 4.464
+    },
+    "b16-a1-5": {
+      "kunci": "3d8e82849c79b5570442",
+      "teksSha256": "e0712da8fc9e05717ed59962939bec482a0f08a26906e713f71ac67833afc313",
+      "wavSha256": "0be9e787cf85c82bfb04a9cd3ba96f1b4fdcbb91ee6c65dc5054b37fa8ce7347",
+      "durasiDetik": 4.704
+    },
+    "b16-a1-6": {
+      "kunci": "97148df562c4b07da2bc",
+      "teksSha256": "12ac575a449817e8909b8840765560e52660cb36303c0b05bba31a8e4e908caf",
+      "wavSha256": "8c85346645a216ee2b6e246c3bcb76439a4ec78e4bad758b99f3e01298dca6dd",
+      "durasiDetik": 8.088
+    },
+    "b16-a1-7": {
+      "kunci": "a64285820d87cf2b5fd1",
+      "teksSha256": "b56e2c882f3b59444e820fee2b551f551a635e406cd18e6642992245c358ba43",
+      "wavSha256": "8ed091cec9d38ed30bf32a6397fdf45ef1361a0eb32148f164763f913a3ee58f",
+      "durasiDetik": 8.544
+    },
+    "b16-a1-8": {
+      "kunci": "419270a0cbb67b2f6bcb",
+      "teksSha256": "f141f6955c072a287063e796d055081f7f9877b659be133709312c256e84bd96",
+      "wavSha256": "22ab6ab83b795704cc9bd7a114b4c3f693e80d6b12dc0308775e0ca541610ae7",
+      "durasiDetik": 5.424
+    },
+    "b16-a1-9": {
+      "kunci": "f5dff37e90453ca327ed",
+      "teksSha256": "c33f604944652f16737dfd0eb41f42b0f0a88d68989c0df3a7a50272077c840d",
+      "wavSha256": "c45bb4f9ac8cdd32f7eef483694e51711044a14c7c84490aa9c0a3bff48cb4e9",
+      "durasiDetik": 12.768
+    },
+    "b17-k-1": {
+      "kunci": "f61a66871bfd78f25727",
+      "teksSha256": "8b9099892491a530bfd704b748b5615f0f0fe344dd3f48ac8816e3df5381f233",
+      "wavSha256": "dd9487952a4a278424225d9014a0748c86dcfa04ac1c32fb326809c009372bd2",
+      "durasiDetik": 6.048
+    },
+    "b17-a1-1": {
+      "kunci": "c63e335e9d730c0d4c0e",
+      "teksSha256": "1b773708d33a5c8f8ce473b530b00dcd67288feb9a0e7e4f01944954a025be70",
+      "wavSha256": "1cdd12abdc15bbf45d1a982e619bce34d33e196e9c932df545b2b704b680c7da",
+      "durasiDetik": 3.432
+    },
+    "b17-a1-2": {
+      "kunci": "4cff2aa06de420675c83",
+      "teksSha256": "aa3eb1787b7cdf9abc1dcf98a795e95eee47436481dd81df3e6157784c29302c",
+      "wavSha256": "e280391ed60ef04245bec9f2df42727438a7b0052ef7dcfb4604c7891e04700c",
+      "durasiDetik": 6.6
+    },
+    "b17-a1-3": {
+      "kunci": "0c2469a3fb4ced527650",
+      "teksSha256": "5cad96173947bcaf5e4a5c592666f6a09d4df79be57feec6116d765c77f625eb",
+      "wavSha256": "b6513ef70df955435b1086490433d55ba507580d2741fc2804c0c39e65f7cfc9",
+      "durasiDetik": 6.312
+    },
+    "b17-a1-4": {
+      "kunci": "0225f77412fac3fd1e02",
+      "teksSha256": "6abb50bcd4436039e6fb5e26f437385bd63aad5290d1528bfe8fe23f5c21436a",
+      "wavSha256": "110cf398cf2743dfdff019674b5bf5bb9e8cc39c7f9352a1672a90629d418132",
+      "durasiDetik": 5.064
+    },
+    "b17-a1-5": {
+      "kunci": "036f0040dc54ec69dcb8",
+      "teksSha256": "0a826a2229c49f10594d4c714f1c039e19af3e17ff0ddeeaad61c172278d9981",
+      "wavSha256": "af594f624a6e1007a30273d9ea72f259a195e1fddc414b21cbcf597d7f951c20",
+      "durasiDetik": 9.336
+    },
+    "b17-a1-6": {
+      "kunci": "aec1214aa9a03580d30e",
+      "teksSha256": "ea000174e03591175b6e0e259250c69f9628053928d0ca3adc85283c0ccfc10c",
+      "wavSha256": "034c58a22a10cd46aea4924dcd5b7723f681d5801c7f6f5fe1f51311fe6dde69",
+      "durasiDetik": 7.344
+    },
+    "b17-a2-1": {
+      "kunci": "9132a26417f3d2f3d0af",
+      "teksSha256": "e30b67cef4467a3fde73f7118b284555d4831ee1b35493cf195753564296e8d3",
+      "wavSha256": "c3d5b453c52e1c0515c91a0830e141641f471d92ee4d78b6f2da041e03946323",
+      "durasiDetik": 6.192
+    },
+    "b17-a2-2": {
+      "kunci": "29497462676bbae35c4e",
+      "teksSha256": "9c4ec864080ae90e5bd8501b7c6aded9dea35c8dc9b8707429b2e9658d5af46a",
+      "wavSha256": "66275a3629413d6e3123714bf1d32d2ec277d20c76a85a2b89f7f93d95f645e9",
+      "durasiDetik": 5.064
+    },
+    "b17-a2-3": {
+      "kunci": "15cabf78e888bfd0ad7a",
+      "teksSha256": "03abc00a9c8bfcccc8be86179ca06588c807d2babe7608b89bdcde7fbe982585",
+      "wavSha256": "4319f3f7436f545c48c80a11fbd4537ee3556d56f37218f77907ad66c02cfc19",
+      "durasiDetik": 4.632
+    },
+    "b17-a3-1": {
+      "kunci": "44a48ed36fec49bececf",
+      "teksSha256": "8845125e152a1aae320a5d91b63de3789b7d8caf85f2023f72d31470f076a016",
+      "wavSha256": "ad87730ae77260e640622679fe2207fe1f8a1eb1f10d518776e857424e75a904",
+      "durasiDetik": 6
+    },
+    "b17-a3-2": {
+      "kunci": "d2f12f841f471cccc8f0",
+      "teksSha256": "544e25c53d8c6283da3279628f42c8aa4b2ce427d54e8609790b37c5b6b8ea1a",
+      "wavSha256": "5674deab64061b60227a27464c75789b6a29439793ea5f57793b3f7be1cf4841",
+      "durasiDetik": 6.144
+    },
+    "b18-k-1": {
+      "kunci": "b23d28c5f1ac5a2e6a64",
+      "teksSha256": "60cd1479fd92b4e4b809d3d733277dbfd8069acf694c1701663b597a24764b86",
+      "wavSha256": "ac6f12bef43677815c699b154b0891b2405aab378e613da77d2464b6d1bc7746",
+      "durasiDetik": 5.016
+    },
+    "b18-a1-1": {
+      "kunci": "f84f9e4bade7a2587a81",
+      "teksSha256": "9ccbff6b739397162bf53db4cd3c3838a51bac5068ceb349ad20d092a8b0e336",
+      "wavSha256": "f0eaaba90088085d4cdeea6b27efb02389ccc2de3ebac6d628784a2ae8a5f552",
+      "durasiDetik": 5.352
+    },
+    "b18-a1-2": {
+      "kunci": "323e74b50a36b832cb52",
+      "teksSha256": "df4c52d12d33a42317509591c1105d45575c476e9abb409a1f5bf8cf251690b7",
+      "wavSha256": "75b7f8f01e0fe45f4c06e305799e09db7f2a24226859db5860ca96264e041680",
+      "durasiDetik": 6.792
+    },
+    "b18-a1-3": {
+      "kunci": "b92a0191da83f3169ac4",
+      "teksSha256": "34a730af499237704502e834d6715fd717960e4a26b01246a3ef4b1ba6280ab5",
+      "wavSha256": "ca6daa0431414732cb0f158d1520c44bf81c3769af348c5c9f458d56a8c42b0f",
+      "durasiDetik": 4.248
+    },
+    "b18-a1-4": {
+      "kunci": "17e48dc82359d4cabbb2",
+      "teksSha256": "034a4503e3962e1c55d71a835143b09da5b6fc0b645a13861cf32538f205c32b",
+      "wavSha256": "44485da82441c87f6248f66a7e5bef631d01e433fed27dd59aa091f72ec04e68",
+      "durasiDetik": 4.92
+    },
+    "b18-a2-1": {
+      "kunci": "87f06ac046f46221b6fe",
+      "teksSha256": "f0c67c788488d806a3317d4218e1bcbe562f0925511b68dbbff8b762c2b3f7ad",
+      "wavSha256": "7d45ffb913c5bac978bc997381de820c0bd4fc6206dc455d42fdcff3023a08f7",
+      "durasiDetik": 5.4
+    },
+    "b18-a2-2": {
+      "kunci": "4501fe9315e3e9d9b453",
+      "teksSha256": "4db253589541b8b7530a118cfcf642a1b185fb64209c84c820263563ea557f00",
+      "wavSha256": "d36c79182bd4bb4b55a2484222567982fe75289b4eb3f8deba39ff0768b0bb39",
+      "durasiDetik": 7.896
+    },
+    "b18-a2-3": {
+      "kunci": "6a63455d64e28a0906a4",
+      "teksSha256": "1db7bc3678155f133b11adb058fe34d1c13b64d45fcb9a9d4d0ca88d36d56871",
+      "wavSha256": "20f723fc9756211726a220e79d9bd8d06d0505863d8c54bd58f4888b405d48ae",
+      "durasiDetik": 6.792
+    },
+    "b18-a2-4": {
+      "kunci": "e0b545f3bdb81cc3dd0c",
+      "teksSha256": "432f7e04cb7e1df8de9c1ae4fa4ff3f8ba73fd4f05ce46410ff2c5191f460c9a",
+      "wavSha256": "6fff6cab4cb7ba260b8bc26a67bf1eecf5da60b4d50c7d951811b09e4825d288",
+      "durasiDetik": 5.376
+    },
+    "b18-a3-1": {
+      "kunci": "bb49ae6bf0e421890ba3",
+      "teksSha256": "638cd40fa31fee3872a6dd4b545e2c82ac9480b39fb41c4168e6265a2ffcde65",
+      "wavSha256": "384503d2cc6879fb5b6390413a50e8572714c3e1e8faa9222a4f073a06d3e8dd",
+      "durasiDetik": 3.696
+    },
+    "b18-a3-2": {
+      "kunci": "0ac2a5e5f01e2bb4f934",
+      "teksSha256": "04525010ca10e8381adf0d48f5b5d9ad7212d48d4982a05cf305382cf15e6c0b",
+      "wavSha256": "b7186c5cabd66835ae79d02fee4b6f5c103beb733929166d956c1496f1be744a",
+      "durasiDetik": 3.912
+    },
+    "b18-a3-3": {
+      "kunci": "43863614fba8108919a7",
+      "teksSha256": "af4f6fa639a7368476ff01e3bb42fd9de887eeac22df63ae498dc8c428f3ee6a",
+      "wavSha256": "d08bc0f503a0c818f6154fdf65715b491d8f18728c227f44ef7371b533493efa",
+      "durasiDetik": 4.416
+    },
+    "b18-a3-4": {
+      "kunci": "4b43f528d28bdf2f7975",
+      "teksSha256": "0c602eae1bfcf0403f3f9f964ff8e4e27ff65e7d17658814726db56eb70d6f5e",
+      "wavSha256": "da3ebb78b0ffebedd780a0dfc156c144bb936dd5aca048e8d393e47303927623",
+      "durasiDetik": 7.416
+    },
+    "b18-a3-5": {
+      "kunci": "d53ff568db35c153468f",
+      "teksSha256": "493813d0985657ffb180f852b53d8cbce18d553aa0622e127d63473b95f43338",
+      "wavSha256": "4fc4610cafdc417dc827e3c90e59015d28007754f3a21e68080e2b31b6de8502",
+      "durasiDetik": 7.032
+    },
+    "b18-a3-6": {
+      "kunci": "2106dbd3221981183d9b",
+      "teksSha256": "7adb9ecb7b08acf8db17aadc4f93122d5f733c94de94a024a68657833a3d2bad",
+      "wavSha256": "93af0d2cfe73467fa69d38e6e5520c91ce474d59af24442438871936a66c45fb",
+      "durasiDetik": 5.064
+    },
+    "b18-a4-1": {
+      "kunci": "43685528a1360ee9af0d",
+      "teksSha256": "9bf7cab25f787d5bdf6954e6cf91af22c660c98a280b8e8138c7fedb05532605",
+      "wavSha256": "feef8dac2e32be380e453ac270ca868b3a9a7efb6b60bf6009b67f135704d1cf",
+      "durasiDetik": 7.584
+    },
+    "b18-a4-2": {
+      "kunci": "ea82f699b65ae56143cd",
+      "teksSha256": "922ca4c056a6b1c218bd249524f3d1ad4d7e60e492659d88df5126611bda6da1",
+      "wavSha256": "94ca66072ea30cee98edbd05835c585e91f6cbb322c182569e674e07d600334a",
+      "durasiDetik": 5.04
+    },
+    "b18-a4-3": {
+      "kunci": "9079660a832b0468ff4f",
+      "teksSha256": "ed6b12b7710eef65af0c9143b9a752bd4a743f85e0b352e07065661910c02791",
+      "wavSha256": "d552d5d386d438d015aaeafb959aae7d8d540a95d78012acba44c4817af1e108",
+      "durasiDetik": 8.112
+    },
+    "b18-a4-4": {
+      "kunci": "66a5be415c52aef122ae",
+      "teksSha256": "2ec898b58b8232027fc5c67811daff0612f58bf6643827c4a6baa4fdf783e47e",
+      "wavSha256": "51416d8359b4340129ef38fe5cb47acc77182eba71726be9a56439d9d0031e60",
+      "durasiDetik": 5.64
+    },
+    "b18-a5-1": {
+      "kunci": "8683366d5c8b9e256797",
+      "teksSha256": "15b9d655ea5d56c32b3a2c41685f1018075e4e6c9931b20569eea5d5c7181f94",
+      "wavSha256": "feb46125e2ddafe8d2560b65da8fd1b18e496874ffa16e67883d64ba191c4943",
+      "durasiDetik": 6.384
+    },
+    "b18-a5-2": {
+      "kunci": "fee61eedddbac7c378a5",
+      "teksSha256": "7c3f226e6e1c6a73d10ef532113c93bdb0b7cf01b96d65907abca48c43165f3f",
+      "wavSha256": "0744c52b6fcdeac7e587e422ec5296ac57c5e0ab75a4c64b2fd106b326ecb50f",
+      "durasiDetik": 4.2
+    },
+    "b18-a5-3": {
+      "kunci": "ef8dab92d9cbd5359316",
+      "teksSha256": "d97bd3f101bae08de23c5ad1f8edaf0c657f4512532a59fa39a176460eaa1f75",
+      "wavSha256": "072cc0459ebbbac83a5bf98383400b73b9d6140eba3bf28146cd283a5b52250a",
+      "durasiDetik": 6.264
+    },
+    "b18-a6-1": {
+      "kunci": "b8ec883d8571e1928579",
+      "teksSha256": "1201c7edd068e516a35ac95902936df8d9c47f29f4f6982195174d3b995c881a",
+      "wavSha256": "96fca49776b8a87b838c210b05b96a52594cb1b459b9f30890a3351d0512ba5e",
+      "durasiDetik": 5.184
+    },
+    "b18-a6-2": {
+      "kunci": "a55228e9b59d2b0477cf",
+      "teksSha256": "9e133f9b85c96a60903f71beeae3f91f85512474e743131269af03a5d89e2e05",
+      "wavSha256": "e8ae7abf5999fdff3842e41d6ffd105c94a931bbc5b461298cfd32f04cc38ceb",
+      "durasiDetik": 3.864
+    },
+    "b18-a6-3": {
+      "kunci": "3ca53d613a4d78e742f1",
+      "teksSha256": "eb59ab5cadf571ea5a64550e87cedc5e7f3e072dbf2d9875e358da81ccdb4212",
+      "wavSha256": "8bacd082140123833b4f31fd1731ba9ff4686a888989dd8e81a3d0fec678e796",
+      "durasiDetik": 3.696
+    },
+    "b19-k-1": {
+      "kunci": "b1bbc85966de66bb3eb3",
+      "teksSha256": "d6975e742fa9232ea0b60034f442cd5b2bcf76878cd6c87a7dfc9dcec8ed9516",
+      "wavSha256": "446fd8b2ae8b399baa04ebf2d7437c3c814fabf0b224968664c42f82c70bc68b",
+      "durasiDetik": 5.328
+    },
+    "b19-a1-1": {
+      "kunci": "7b626a24b3eb352eb3d4",
+      "teksSha256": "da412cfbd3535a5a10eedb7c4d9acbdf60b35e0984df250c5c9dcbd1f14254af",
+      "wavSha256": "2409929257d4075b82475a438e49aa4c9a8a566315a61e7b4a7c44cf33d0dbc0",
+      "durasiDetik": 4.704
+    },
+    "b19-a1-2": {
+      "kunci": "49876f5e53f29af1b28e",
+      "teksSha256": "e4d04a7715df82adc1bbebf45980d67cea8e156a6a9cf596536f0ba7878e99dc",
+      "wavSha256": "cc982f48dce9797a4d6888f1f25487321bb93b6087d9ba648a97627014a5d0e2",
+      "durasiDetik": 5.28
+    },
+    "b19-a1-3": {
+      "kunci": "cada04ef459c934d057d",
+      "teksSha256": "b91e4effcbab84086ba52693e1a8ed4ca5af3073e42763b4cd50527600363168",
+      "wavSha256": "734ec10f43e64a513524f9135065cc8a29b5b904c4809a9e051b199965d1c7da",
+      "durasiDetik": 8.112
+    },
+    "b19-a1-4": {
+      "kunci": "373692c822d75971aebb",
+      "teksSha256": "df568be719d03e03b60c06f960dba8d3b9cd779f2dc990da65ea519d5986f2a3",
+      "wavSha256": "38f2444215979fe4153f18d0f966a2281463b2d4e404ba18acb5c20ced1134f5",
+      "durasiDetik": 6.792
+    },
+    "b19-a1-5": {
+      "kunci": "c02bc3580cad4cfbbd9d",
+      "teksSha256": "8eec000ee06f055ef9201f3700fa2045d1f050f9ced9f5919ab2eae549e4cd10",
+      "wavSha256": "58d6c12fedc7528ce53413823fcc9f50b96ea9e8153ef1c6a4ab15b258e52748",
+      "durasiDetik": 7.584
+    },
+    "b19-a1r-1": {
+      "kunci": "26003a2d81b16cf7dba4",
+      "teksSha256": "b8a63fcfc00964a7f3e115ef34fe78dd2b04715bc4188508010d213db13f0799",
+      "wavSha256": "b42d40b1a338236bc2bc0bf189487b084ace7640cf4e8098f3c28cf0dbd63978",
+      "durasiDetik": 5.376
+    },
+    "b19-a1r-2": {
+      "kunci": "1fe12e916cccf4992fd0",
+      "teksSha256": "0dab1c48d08df8b6107a356d0cdced7a59581f0cfd5acd0693e822d8c21c1f38",
+      "wavSha256": "9685665dd87ae891373d2e4882f09e27184cf2424d68690ccf7c3084c0f7ecd0",
+      "durasiDetik": 6.192
+    },
+    "b19-a1r-3": {
+      "kunci": "dd7107f310d9f32b56d0",
+      "teksSha256": "8155c59266e0070e4be3127c6e140c1b7660c2fec4ff4ef7b0ba031ab70e19b1",
+      "wavSha256": "ac89205779265f92e344212c30ec84d56b1d2e69b411fa52c7ccce3eb88711ce",
+      "durasiDetik": 4.128
+    },
+    "b19-a1r-4": {
+      "kunci": "983c0dbeeee2784f89a5",
+      "teksSha256": "b5913cb4c283e7089be2c4f10d25f346d7613ce0b8af8ff9c29104d409f1d584",
+      "wavSha256": "434abb3a85e781d6ae69b38b9adf3155ee94aa9b98c65df9bd387fd2f494f3cd",
+      "durasiDetik": 9.744
+    },
+    "b19-a2-1": {
+      "kunci": "2d1d2d63e4e5b814da8d",
+      "teksSha256": "d976339c8b3ef76ee7262dfe734917feea838e98921532ee4416ff5ca7713048",
+      "wavSha256": "92b97cf8c5451703c8cb7fad8fde519b84597a2a8d79fb82833cd808022db9ef",
+      "durasiDetik": 4.152
+    },
+    "b19-a2-2": {
+      "kunci": "b526acb6af38e57f8b46",
+      "teksSha256": "695dfe5df5fca92c7724b47d10a01fb6ac6dcf655f26ae5387a38f5be1bbdb1b",
+      "wavSha256": "91c16d92e8c8a464dc3c8955f382cf3c8881a949ac0c5dc897963d033798d69f",
+      "durasiDetik": 4.752
+    },
+    "b19-a2-3": {
+      "kunci": "589417266c7a70f7b219",
+      "teksSha256": "97d8a772827693031a5e3abea80c95cb05d098882e46bfb6331c656169c5d7ab",
+      "wavSha256": "ece448ddc333141266646000ac0745b13239ccb631e67ea9d7ed8b1c2b6cbefa",
+      "durasiDetik": 5.016
+    },
+    "b19-a2-4": {
+      "kunci": "4c7c5deccb5017f20a5d",
+      "teksSha256": "4972096fa9885a1082ac6deab762a71ae989fcc7ef8577f6cb53be2978cbe30c",
+      "wavSha256": "5e6a953ac67b07bdddf3d302717c7062006b21873da4e0fc0608dc65539251ba",
+      "durasiDetik": 4.8
+    },
+    "b19-a2-5": {
+      "kunci": "241d29247a4f8c8cca26",
+      "teksSha256": "946199dadced2ff1382ea1ece096fe6b0147173168509c58809cb88306f1d712",
+      "wavSha256": "c22ee5f30d3ad979e88b344ec864020e7d895cbb4590b26395b6ece17e441550",
+      "durasiDetik": 11.736
+    },
+    "b20-k-1": {
+      "kunci": "6be9052106be8fa40749",
+      "teksSha256": "28caf0ba7f68c7d14b7f191605ecf5cd597a6f95ba9f40d1c24b75365cc3ff9f",
+      "wavSha256": "22be7873b582883f4260d872e5821bbd58f7f5a3dd78a7b1eb3e26803597b873",
+      "durasiDetik": 4.488
+    },
+    "b20-a1-1": {
+      "kunci": "8ba848a2152db3f19ac5",
+      "teksSha256": "f02382e5ae45191c26bcfba5f752752a83e8582667dec35b39db8209af043693",
+      "wavSha256": "377b17e611532ebb933e07c9072cace168f4f45d8d011d7343232448f11db40b",
+      "durasiDetik": 7.656
+    },
+    "b20-a1-2": {
+      "kunci": "33f33d460e36cd641c4b",
+      "teksSha256": "1a573ed82d1572632c7f23cd28f9bb6380b4a8389af180d6ace120659a990472",
+      "wavSha256": "d6e3f7b815e46d8ce55e6febf9e5c67f909e6d6a2bebcc588adde05a9646098f",
+      "durasiDetik": 7.368
+    },
+    "b20-a1-3": {
+      "kunci": "88be3ee9091d42382da7",
+      "teksSha256": "a092885042ed61e19f0f561a20e30a6ac3e1e84968898b20e62a977c95de77ea",
+      "wavSha256": "6887f7edbc82b8c7a4eb6138bff796070d4362047e0e55b3e2703ffda25f73eb",
+      "durasiDetik": 3.96
+    },
+    "b20-a1-4": {
+      "kunci": "85d0d6b7abe87b6abffc",
+      "teksSha256": "ec89c941e1c42b0e80aa43a1299c34203f2a816dcf6f591bf32783d8b6fa58fc",
+      "wavSha256": "b84c4626ef67b54b085f24d3871b3e6569adddfb2a02b5488e9b8a8fcf7540af",
+      "durasiDetik": 6.528
+    },
+    "b20-a1-5": {
+      "kunci": "fbfd0c622d36d7f4a938",
+      "teksSha256": "1743d2cc1a16776387ff73213ed8411658a767d0a477a0963d65ea3dfc31f1bb",
+      "wavSha256": "6dcdf27b32d2b057fc095d104bc9483429c5fa146d0c3ba1cd012c21fa81e6e1",
+      "durasiDetik": 5.832
+    },
+    "b20-a1-6": {
+      "kunci": "af62e7f20b43782cb251",
+      "teksSha256": "e8079a17ed1d15fcf0c0f186ac1e27153887335089359e700d54651d414ac17d",
+      "wavSha256": "80fd193ab2d3986fa0e1fb54e17d144f59017a5714a73fc9e4ad9f2c2197e75c",
+      "durasiDetik": 3.936
+    },
+    "b20-a1-7": {
+      "kunci": "519cfb48b27d3f7ecb6e",
+      "teksSha256": "5ff95d561cd788b91d7def935e40cac17046b6aefebd9609ccf35db6db7bb973",
+      "wavSha256": "e1b40178e017ce0e76bcd7a972b63a32f8a7c7bc13c70bdbb90783457a438def",
+      "durasiDetik": 6.024
+    },
+    "b20-a1-8": {
+      "kunci": "18ccdaec2afda806e1d5",
+      "teksSha256": "bf7da7ba9660f10378a04bc7932f5489ac96bfa5b284219140974fdf1ac3500b",
+      "wavSha256": "0ea8c5ee2ecf6912a30a9c64d3f5f41a2ea00d79b1b02a5108c3c36e2d7f2142",
+      "durasiDetik": 8.472
+    },
+    "b20-a2-1": {
+      "kunci": "0525355aebe43616f164",
+      "teksSha256": "f2c82b52a1b90698dd549a301b88df8c04e88ec283c211a3cd25f94a93725956",
+      "wavSha256": "941e331768e815d25123fcec5935b47d9086b66f7e4df8886c561db734ea26d2",
+      "durasiDetik": 4.056
+    },
+    "b20-a2-2": {
+      "kunci": "e3edacd82e39548ace42",
+      "teksSha256": "7c1c744e10408246771d80398f7417020c10cbbd3b83cecf576380a111174348",
+      "wavSha256": "cd4b4a9d89a0add70f81992af96cf6a55db32601ec761591113d59ca534cd65c",
+      "durasiDetik": 5.952
+    },
+    "b20-a2-3": {
+      "kunci": "cb37d8c09eafcade6108",
+      "teksSha256": "177b086a5b6a30ac92c18a50084cf23d9e97b9c4701b87d194d11986c0f40afe",
+      "wavSha256": "b7e4d24383341804d669fb12e249ce4b595593876e89a6f86c97d881e6bd3ccc",
+      "durasiDetik": 9.096
+    },
+    "b20-a2-4": {
+      "kunci": "c00551a0b7684dcb7541",
+      "teksSha256": "e468dda577be05aca78e575c2194084d05370c821fd67a7cd76e98c4b18d7a4c",
+      "wavSha256": "c374e8a26fcebf47ccaa58459b57225a57cbc06e2bd6065659f9f93237dca66c",
+      "durasiDetik": 9.336
+    },
+    "gc-1": {
+      "kunci": "af972db7112b166d551d",
+      "teksSha256": "142d14bec2fcad6a423b5faccb489330c409ccd385c098c13a4bbaa5bd9b10a1",
+      "wavSha256": "b5d597788ff2bb66bb6df29aa44036e57756cfe4cd29b97ae2377336b0dda808",
+      "durasiDetik": 3.216
+    },
+    "gc-2": {
+      "kunci": "903f54af42f53251be54",
+      "teksSha256": "a7d066ba97b5e9c468ce9eb7bbb8d504c16938895286cb06d65210858da0da8c",
+      "wavSha256": "0d0af1fda0348803b3afb60c45bc17a1b4da85f34f48e70232557dc2308da8fe",
+      "durasiDetik": 5.592
+    },
+    "b21-k-1": {
+      "kunci": "061012caa0436876e19d",
+      "teksSha256": "a4c8428f68922ffb502549fe60009de70676cfe3d1fbd5a85de8a051d1940101",
+      "wavSha256": "05c1a6ad3d9b8f40c593ab4ff8737249ad72d59aadbe9ab52d54019c489b608a",
+      "durasiDetik": 5.184
+    },
+    "b21-a1-1": {
+      "kunci": "8907fb0b0d4cdc636020",
+      "teksSha256": "bb1a355b289970d7c1aee2a5b32c06ffc9a56499ec307236301dd9659ef41df9",
+      "wavSha256": "8c431bce26ab1b5916a0eae507e3f08d328a069615f1eaa6e44e7edcd4fa73a8",
+      "durasiDetik": 5.088
+    },
+    "b21-a1-2": {
+      "kunci": "4be126b7a1cbe2b282f3",
+      "teksSha256": "a6f365dfeadab6dd7962b512a9eb3ff280d07b424a8e13520d22276533ce4bf8",
+      "wavSha256": "5237a7c63e1180fbb375e3fbfd2855c4429d564d677af8d9909e27d13429f7bd",
+      "durasiDetik": 7.416
+    },
+    "b21-a1-3": {
+      "kunci": "2bbf562e7fee68d631a6",
+      "teksSha256": "be83f230419e2991f529717960fee382f8e69117e27c9927a9ec2cffe31bfab9",
+      "wavSha256": "26e5761621b58d5912b6ff4aed4dddd198269dde9831179c0479ceec9475b353",
+      "durasiDetik": 7.08
+    },
+    "b21-a1-4": {
+      "kunci": "fda22788a0188c37cf1d",
+      "teksSha256": "e43f99b8efcd3675fb9cf5643c441a8aa4cc3181412d9dca7a7d7f25160e8d45",
+      "wavSha256": "1341d67f3e0f9de6989023f39272b2828df1971636e982e5e0045f75d2f29f4a",
+      "durasiDetik": 5.76
+    },
+    "b21-a1-5": {
+      "kunci": "9d68b71cfd0398be2a7c",
+      "teksSha256": "32eabc9d8bb026890da17eeccf7b5cf6eb03c064c0f861d7245d45ac9cf81915",
+      "wavSha256": "da651ee370bae80e3b29bb54359e71f93810ae397638a672273df5174f4742f8",
+      "durasiDetik": 6.48
+    },
+    "b21-a1-6": {
+      "kunci": "8026296fab863549fcc9",
+      "teksSha256": "36b6d17071bcf215cc838c1b9212275fb4b762e06cd2383bd45ee08f7c829316",
+      "wavSha256": "f9ba46a52b642dfa6f56e047882e092605b44c9ed019a55453f7c0d5db2e8222",
+      "durasiDetik": 6.096
+    },
+    "b21-a1-7": {
+      "kunci": "5f43ebc6279a2b58c4aa",
+      "teksSha256": "a4ec76bec93d599c1bbf8c8057b3bf1d0f183637941a4815c22c7bda6715139e",
+      "wavSha256": "e37fdeabbfe679af4ea86db401d85b76e02525cf546e9b88d82ea42ec3cbf004",
+      "durasiDetik": 6.384
+    },
+    "b22-k-1": {
+      "kunci": "ada89f892bf79f7d5c1a",
+      "teksSha256": "52ce887f92c7c83f44d7a2cdef83df6d91fe5007c9eca3c5e6c9addd0221f804",
+      "wavSha256": "1e88ed625ebcb34dc32f5379384e4926c3acf65f52e845ba4c9299c39bfbf5a9",
+      "durasiDetik": 5.76
+    },
+    "b22-a1-1": {
+      "kunci": "502e78e054658f8ee26c",
+      "teksSha256": "acc9805bf2528052e20989264ffef9cfad27a17ed6c8c1c6b87510a7c43f5172",
+      "wavSha256": "9af53ece25a901fb28ec50ca648a961db90ded89e05277caf235ef7ae73c7f2c",
+      "durasiDetik": 3.48
+    },
+    "b22-a1-2": {
+      "kunci": "a1753a7ad88750df1ff4",
+      "teksSha256": "c6db384b46b94e4856ba30a22b0bb1c06498bc63ccb23d020f87ef1b8596e2a1",
+      "wavSha256": "c193ba98e7b85694306a1bf6a1094ca7959af2462210378fb84fd9bbcee1a78c",
+      "durasiDetik": 6.504
+    },
+    "b22-a1-3": {
+      "kunci": "072fd56897cf8e0c6093",
+      "teksSha256": "da9d58528870dccac3d3af2536000eb6e1ccf8292416449c1c63bbd1bf9ea371",
+      "wavSha256": "0bb05c66117a9022f9665aa248db28314240a9e7d734812ff8687c01c6425d51",
+      "durasiDetik": 7.752
+    },
+    "b22-a1-4": {
+      "kunci": "c7adb0fe507bf5246c68",
+      "teksSha256": "8124c7e3e18c0c1638c06fd65c09b2066b5cc85843dde2316db5ce52a6520010",
+      "wavSha256": "30f05d7bad95c21e405344930108a1976532d288c45f0224ce091d5c7a3df33e",
+      "durasiDetik": 6.72
+    },
+    "b22-a1-5": {
+      "kunci": "ad57dac40abf9d574767",
+      "teksSha256": "148dd3b06856a2ff41fc1b7e298b5d471923ae99e9ecd51a8cf892cf216b9436",
+      "wavSha256": "2af2bc9e81b7ad5d10fd24f00ecad5d05487d5b0523ec914ed9aa838cd01c64b",
+      "durasiDetik": 8.4
+    },
+    "b22-a1-6": {
+      "kunci": "bd0590af2d421ee1d871",
+      "teksSha256": "384a98c2d03a703b1f7ba74018ad520fb82683a83d440e7e1434ce7cbbafb49f",
+      "wavSha256": "11939d2d7ef879e6206dc25425a57a1aa34a087611e6fdf5cc7c184a179ccf0c",
+      "durasiDetik": 6.744
+    },
+    "b22-a2-1": {
+      "kunci": "0ecb010c5104023a8395",
+      "teksSha256": "a35155169b78d769e613d1b50aa6f69803c784315f027f11daad6ce528cf5c0c",
+      "wavSha256": "85481db138553ef86a2bcbcb6cebeae833cf1d124fab3f303a163cd3a5ffd37b",
+      "durasiDetik": 4.44
+    },
+    "b22-a2-2": {
+      "kunci": "8fb309bf8a761ee41484",
+      "teksSha256": "15036b1884d6fb8698eac773a9e885976ee5f927f56f7addebafd33773a0b218",
+      "wavSha256": "95b7d1928c678b8e332110d508ff20af887cc11f02fccb35a2cb6ecafeb391af",
+      "durasiDetik": 6.552
+    },
+    "b22-a2-3": {
+      "kunci": "33fd1b0bad72d5b11092",
+      "teksSha256": "e4b04c8bb8a564bcee78960eae8f55d68ec4e334b9dec6af93546d5f377a19f7",
+      "wavSha256": "65bd5a53f62f517cd2383e4cd38a0dde251290ee03936d9e9aec7cdc529eff19",
+      "durasiDetik": 6.696
+    },
+    "b22-a2-4": {
+      "kunci": "022631d3d1b199f7cddb",
+      "teksSha256": "0fb7e6460cc960defd87043f5b7b42bf4c8638d05d06c778f2de3c340a3d6494",
+      "wavSha256": "922b7f465036b224180840ee73816cc97297240f8f008bfb84aec670381147e2",
+      "durasiDetik": 3.336
+    }
+  }
+}

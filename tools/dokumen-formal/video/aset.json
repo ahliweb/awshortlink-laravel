@@ -1,0 +1,30 @@
+{
+  "skema": 1,
+  "proyek": { "tujuan": "nonkomersial", "jenisVideo": "formal" },
+  "aset": [
+    {
+      "id": "brand-logo",
+      "jenis": "logo",
+      "berkas": "aset/brand-logo.png",
+      "sha256": "e17610095737bd7324b0fa36420bedb9ad9b47c56f4cd451135e7a7dd52415ae",
+      "judul": "Logo AhliWeb (lingkaran biru dengan dua cincin)",
+      "pencipta": "AhliWeb",
+      "sumberUrl": "https://ahliweb.com/",
+      "lisensi": "milik-sendiri:AhliWeb",
+      "tanggalAkses": "2026-12-07",
+      "perubahan": "tidak ada",
+      "atribusiTampil": "akhir",
+      "teksAlternatif": "Logo AhliWeb",
+      "merek": {
+        "kategori": "organisasi-swasta",
+        "pemilik": "AhliWeb",
+        "aturan": { "ukuranMinPx": 96, "larangan": ["distorsi", "rotasi", "ubah-warna"] }
+      },
+      "izin": { "jenis": "pedoman-publik" },
+      "bukti": "https://ahliweb.com/",
+      "ai": { "status": "tidak" },
+      "tampil": { "lebar": 208, "tinggi": 208, "fit": "contain" },
+      "catatan": "Logo organisasi pemilik deployment. Berkas sama dengan public/assets/images/brand-logo.png yang tampil di aplikasi dan di dokumen formal. Organisasi lain mengganti berkas ini (dan sha256) dengan logonya sendiri; persetujuan hukum (izin.persetujuanHukum) diisi oleh pemilik, bukan oleh AI."
+    }
+  ]
+}
