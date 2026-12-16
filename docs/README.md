@@ -27,6 +27,7 @@
 | [../design/mock-server/](../design/mock-server/README.md) | Contract-generated OpenAPI mock server & Gate 9 verifier (`verify-contract.mjs`) | 8, 9 |
 | workflow-gates.md | DoR and release Go/No-Go checklists | 9,15 |
 | deployment-no-ssh.md | Host audit, packaging, install, migration, rollback | 13-17 |
+| ai-quality-adoption.md | AI output quality checks and licence boundaries of external concept sources (reference, proposed) | 11-17 |
 | testing-quality.md | Test pyramid, security, performance, acceptance | 11-17 |
 | operations-runbook.md | Monitor, security response, backup & restore | 18 |
 | sop-pengelolaan-tautan.md | Templat Standar Operasional Prosedur (SOP) untuk organisasi pemilik deployment, mengacu UU PDP dan UU ITE; DRAF templat, nomor, tanggal efektif, tanda tangan dan stempel diisi manual oleh pemilik; PDF/HTML berversi `sop-pengelolaan-tautan-vX.Y.Z`; dibangun `bash scripts/generate-dokumen-formal.sh` | 18 |

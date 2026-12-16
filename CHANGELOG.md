@@ -1,5 +1,12 @@
 # Changelog — AW Shortlink Laravel
 
+## [Belum dirilis] — Dokumen kualitas keluaran AI
+
+Klasifikasi: dokumen saja. Tanpa patch database dan tanpa perubahan kode.
+
+### Added
+- `docs/ai-quality-adoption.md`: catatan usulan tentang pemeriksaan kualitas keluaran AI dan batas lisensi sumber konsep eksternal (hanya konsep; tidak ada yang diimpor).
+
 ## [1.5.9] — URL bawaan di akar domain (base path dari `APP_URL`); klien PostgreSQL 18 di CI — 2026-12-08
 
 Klasifikasi: perangkat lunak (routing, paket rilis, skrip deploy), uji, dan dokumen. **Tanpa patch database.** Upgrade dari v1.5.8: kode saja. Instalasi yang tetap berada di subdirektori mempertahankan `APP_URL` dengan path-nya (mis. `https://example.org/buka`) dan memberi `BASE_URL` yang sama saat membangun paket, sehingga `RewriteBase` tetap benar. Pindah ke akar domain berarti mengubah `APP_URL`, document root server, dan membangun ulang paket dengan `BASE_URL` akar. Keputusan: [ADR-0012](docs/adr/0012-base-path-from-app-url-root-default.md), `DEC-036`.
