@@ -6,6 +6,7 @@ Klasifikasi: dokumen saja. Tanpa patch database dan tanpa perubahan kode.
 
 ### Added
 - `docs/ai-quality-adoption.md`: catatan usulan tentang pemeriksaan kualitas keluaran AI dan batas lisensi sumber konsep eksternal (hanya konsep; tidak ada yang diimpor).
+- `docs/input-validation-and-sanitization.md`: standar validasi dan sanitasi masukan (salinan standar lintas-portofolio internal, DL-190) beserta butir aturan di `AGENTS.md`; hanya dokumen, tanpa perubahan kode. Celah hasil audit baca-saja dilacak di issue terpisah.
 
 ## [1.5.9] — URL bawaan di akar domain (base path dari `APP_URL`); klien PostgreSQL 18 di CI — 2026-12-08
 
