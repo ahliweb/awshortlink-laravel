@@ -28,6 +28,7 @@
 | workflow-gates.md | DoR and release Go/No-Go checklists | 9,15 |
 | deployment-no-ssh.md | Host audit, packaging, install, migration, rollback | 13-17 |
 | ai-quality-adoption.md | AI output quality checks and licence boundaries of external concept sources (reference, proposed) | 11-17 |
+| input-validation-and-sanitization.md | Input validation and sanitization standard: server-side allow-list validation, output encoding, safe sinks, negative tests, PR and Gate 9 checklist (reference, internal standard) | 3,8,9,11 |
 | testing-quality.md | Test pyramid, security, performance, acceptance | 11-17 |
 | operations-runbook.md | Monitor, security response, backup & restore | 18 |
 | sop-pengelolaan-tautan.md | Templat Standar Operasional Prosedur (SOP) untuk organisasi pemilik deployment, mengacu UU PDP dan UU ITE; DRAF templat, nomor, tanggal efektif, tanda tangan dan stempel diisi manual oleh pemilik; PDF/HTML berversi `sop-pengelolaan-tautan-vX.Y.Z`; dibangun `bash scripts/generate-dokumen-formal.sh` | 18 |
