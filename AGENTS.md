@@ -53,3 +53,9 @@ Rules:
 - Formal documents (user-guide PDF, SOP PDF, operational video under `docs/`): **AI never signs, never assigns official document numbers and never fills effective dates.** Officials, numbers and effective dates are set by the human document owner; the shipped SOP and guide are templates (DRAF).
 - Do not run production deploy, DNS, environment or database-provisioning actions; the deployment path is operator-assisted per [docs/deployment-no-ssh.md](docs/deployment-no-ssh.md) after a signed Gate 15.
 - Deployment identity (organisation name, logo, root unit code) comes from environment variables (`BRAND_ORG_NAME`, `BRAND_ORG_SHORT`, `BRAND_ROOT_UNIT_CODE`, `BRAND_LOGO_PATH`, `BRAND_LOGO_URL`); never embed a specific organisation in code or docs.
+
+## Bahasa Kode (Inggris AS)
+
+> Standar lintas-portofolio internal pemilik (DL-165, EKS-27; penegakan DL-185).
+
+- **EKS-27 Bahasa kode Inggris AS (DL-165).** Kode, skrip, komentar, dan teks lain di dalam kode (identifier, log, pesan galat teknis, keluaran CLI, nama uji, nama job CI) yang baru ditulis atau diubah WAJIB berbahasa Inggris ejaan Amerika Serikat, **walaupun perintah memakai bahasa lain**. Cakupannya mencakup juga nama berkas dan skrip, subperintah dan flag CLI, nama variabel lingkungan dan berkas state, serta kata kerja protokol; meniru gaya skrip lama berbahasa Indonesia bukan pengecualian. Agent menjawab dan melapor dalam bahasa prompt pengguna. Teks pengguna akhir produk mengikuti i18n produk, dan dokumen di luar kode, pesan commit, PR, serta issue tidak diatur butir ini. Identifier lama TIDAK BOLEH diganti nama di PR yang tujuannya lain, dan kontrak publik (skema basis data, API, event, variabel lingkungan, flag CLI) hanya diganti lewat migrasi kompatibel dan ADR/DL repo ini. Bila repo ini punya aturan bahasa kode lokal yang bertentangan, agent berhenti dan melapor.
